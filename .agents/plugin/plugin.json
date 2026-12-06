@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prune-tests",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Review duplicate JavaScript and TypeScript tests and find service rules tested through a web browser.",
   "author": {
     "name": "Urbelis",
@@ -13,7 +13,7 @@
     "com.openai": {
       "publication": {
         "countries": [],
-        "release_notes": "Find checks that can move to a lower test layer. Each run ends with the change to approve or the diff to review."
+        "release_notes": "The README walks through a read-only audit, a proposed test diff, and how to approve one edit while keeping another test."
       },
       "interface": {
         "displayName": "Prune Tests",
