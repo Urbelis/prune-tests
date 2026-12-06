@@ -21,6 +21,16 @@ Follow INSTALL.md and test it.
 
 [Installation steps for agents](INSTALL.md)
 
+<details>
+<summary>Install as a Codex plugin</summary>
+
+```sh
+codex plugin marketplace add Urbelis/prune-tests
+codex plugin add prune-tests@urbelis
+```
+
+</details>
+
 ## Audit a repository
 
 In the repository you want to review, try this prompt.
