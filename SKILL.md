@@ -3,7 +3,7 @@ name: prune-tests
 description: Find duplicated JavaScript and TypeScript tests, review backend rules exercised through a web UI, and verify proposed cuts with Jest reports.
 ---
 
-Run `node <skill-dir>/scripts/scan.mjs index --repo <checkout> --out <temporary-index.json>`. Use `query --index <temporary-index.json> --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Compare setup, inputs, assertions, and the behavior of the survivor before recommending a cut. Use the inventory view to review browser tests for misplaced service checks.
+From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The scanner creates a fresh temporary index. Use its returned `indexPath` in `query --index "<indexPath>" --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Compare setup, inputs, assertions, and the behavior of the survivor before recommending a cut. Use the inventory view to review browser tests for misplaced service checks.
 
 For each proposed move, follow the actual input through client validation and the outgoing request to the code that decides the result. Name the outcomes for each actor or state and the browser assertion that must survive. If equivalent service coverage is missing, keep the current test until the replacement passes.
 

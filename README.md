@@ -3,7 +3,7 @@
   Prune Tests
 </h1>
 
-<p align="center">A Codex skill for finding duplicate JavaScript and TypeScript tests and spotting backend rules tested through the browser.</p>
+<p align="center">An agent skill for finding duplicate JavaScript and TypeScript tests and spotting backend rules tested through the browser.</p>
 
 ![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
 

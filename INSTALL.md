@@ -1,11 +1,11 @@
 # Install Prune Tests for your agent
 
-Install the skill in the active harness. Use its configured skills directory and the scope the user requests. For a personal install, these are the usual locations.
+Install for the agent running this request, in the scope the user chose. In Claude Code (`CLAUDECODE=1` in its shell), clone a project install into `.claude/skills/prune-tests`.
 
 | Harness | Personal skills | Project skills |
 | --- | --- | --- |
-| Codex | `~/.agents/skills/` | `.agents/skills/` |
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
 | Other agents that support `SKILL.md` | Use the harness’s skills directory | Use its project skills directory, if supported |
 
 1. Use the harness’s skill installer to install the **root** of `https://github.com/Urbelis/prune-tests` as `prune-tests`. You can also clone the repository into a new `prune-tests` folder in the chosen skills directory. The installed folder must contain `SKILL.md`, `package.json`, `package-lock.json`, `scripts/`, `agents/`, and `assets/`.
