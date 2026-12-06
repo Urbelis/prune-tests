@@ -1,0 +1,14 @@
+{
+  "name": "prune-tests",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/scan.test.mjs"
+  },
+  "dependencies": {
+    "typescript": "5.7.3"
+  }
+}

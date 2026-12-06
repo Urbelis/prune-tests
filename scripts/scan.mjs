@@ -1,0 +1,656 @@
+#!/usr/bin/env node
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import ts from 'typescript'
+import { parseSource } from './scan-source.mjs'
+import { sourceReader, editBoundary, validateSourceEdit } from './scan-edit.mjs'
+
+const sourceFile = /\.[cm]?[jt]sx?$/i
+const namedSpec = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
+const runners = ['jest', 'vitest', 'playwright']
+const strong = ['shared-registration', 'identical-body', 'body-prefix']
+const navigationKind = 'observed-navigation'
+const reviewKinds = [...strong, navigationKind]
+const indirect = ['identical-assertions', 'assertion-prefix']
+const runnerModules = new Map([
+  ['@jest/globals', 'jest'],
+  ['vitest', 'vitest'],
+  ['@playwright/test', 'playwright'],
+  ['playwright/test', 'playwright'],
+])
+const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
+const slash = (name) => name.split(path.sep).join('/')
+
+function git(repo, ...args) {
+  return execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', repo, ...args], {
+    encoding: 'utf8',
+    maxBuffer: 128 * 1024 * 1024,
+  })
+}
+
+function trackedFiles(repo) {
+  const paths = []
+  for (const row of git(repo, 'ls-files', '--stage', '-z').split('\0')) {
+    if (!row) continue
+    const tab = row.indexOf('\t')
+    const [mode, , stage] = row.slice(0, tab).split(' ')
+    if (stage !== '0') throw new Error('Resolve conflicted files before scanning.')
+    if (mode === '100644' || mode === '100755') paths.push(row.slice(tab + 1))
+  }
+  return paths.sort(compareText)
+}
+
+function resolver(root, tracked) {
+  const configs = new Map(),
+    directories = new Map()
+  return function resolve(specifier, importer) {
+    const directory = path.dirname(importer)
+    if (!directories.has(directory)) {
+      const file = ts.findConfigFile(directory, ts.sys.fileExists)
+      const config = file && !path.relative(root, file).startsWith('..' + path.sep) ? file : undefined
+      if (!configs.has(config)) {
+        let options = {}
+        if (config) {
+          const data = ts.readConfigFile(config, ts.sys.readFile)
+          if (!data.error)
+            options = ts.parseJsonConfigFileContent(
+              data.config,
+              { ...ts.sys, readDirectory: () => [] },
+              path.dirname(config),
+              {},
+              config
+            ).options
+        }
+        configs.set(config, { options, cache: ts.createModuleResolutionCache(root, (x) => x, options) })
+      }
+      directories.set(directory, configs.get(config))
+    }
+    const { options, cache } = directories.get(directory)
+    const result = ts.resolveModuleName(specifier, importer, options, ts.sys, cache).resolvedModule
+    if (!result) return
+    const relative = slash(path.relative(root, result.resolvedFileName))
+    if (tracked.has(relative)) return relative
+  }
+}
+
+function runnerDirectory(files, root) {
+  const hints = new Map()
+  for (const filename of files) {
+    const name = path.posix.basename(filename)
+    const dir = path.posix.dirname(filename)
+    const config = /^(jest|vitest|playwright)(?:\.[\w-]+)?\.config\.[cm]?[jt]s$/.exec(name)
+    if (config) {
+      if (!hints.has(dir)) hints.set(dir, new Set())
+      hints.get(dir).add(config[1])
+    } else if (name === 'package.json') {
+      let pkg
+      try {
+        pkg = JSON.parse(fs.readFileSync(path.join(root, filename), 'utf8'))
+      } catch {
+        continue
+      }
+      const script = pkg?.scripts?.test
+      if (typeof script !== 'string') continue
+      for (const runner of runners) {
+        if (new RegExp('(?:^|[^\\w.-])' + runner + '(?:$|[^\\w.-])').test(script)) {
+          if (!hints.has(dir)) hints.set(dir, new Set())
+          hints.get(dir).add(runner)
+        }
+      }
+    }
+  }
+  return (filename) => {
+    let dir = path.posix.dirname(filename)
+    while (true) {
+      if (hints.has(dir)) return hints.get(dir).size === 1 ? [...hints.get(dir)][0] : 'unknown'
+      if (dir === '.') return 'unknown'
+      dir = path.posix.dirname(dir)
+    }
+  }
+}
+
+function comparison(left, right) {
+  const n = Math.min(left.length, right.length)
+  if (!n) return
+  for (let i = 0; i < n; i++) if (left[i] !== right[i]) return
+  return left.length === right.length ? 'equal' : 'prefix'
+}
+
+function caseRef(c) {
+  return { title: c.title, line: c.line, end: c.end, suite: c.scope ?? c.suite, parameterized: c.parameterized }
+}
+
+function localCandidates(filename, runner, cases) {
+  const contexts = new Map(),
+    result = []
+  for (const c of cases) {
+    if (c.inactive || !c.eager || !c.resolved || !c.statements.length) continue
+    if (!contexts.has(c.context)) contexts.set(c.context, [])
+    contexts.get(c.context).push(c)
+  }
+  for (const siblings of contexts.values()) {
+    for (let i = 0; i < siblings.length; i++)
+      for (let j = i + 1; j < siblings.length; j++) {
+        let a = siblings[i],
+          b = siblings[j]
+        const body = comparison(a.statements, b.statements)
+        const matcher = comparison(a.assertions, b.assertions)
+        if (!body && !matcher) continue
+        const kind = body
+          ? body === 'equal'
+            ? 'identical-body'
+            : 'body-prefix'
+          : matcher === 'equal'
+            ? 'identical-assertions'
+            : 'assertion-prefix'
+        if (
+          (body && a.statements.length > b.statements.length) ||
+          (!body && a.assertions.length > b.assertions.length)
+        )
+          [a, b] = [b, a]
+        const matchedStatements = body ? Math.min(a.statements.length, b.statements.length) : 0
+        const matchedAssertions = matcher ? Math.min(a.assertions.length, b.assertions.length) : 0
+        // Rank assertion-bearing matches ahead of shared setup. Cap length's influence.
+        const strength =
+          (matchedAssertions ? 100 : 0) +
+          Math.min(matchedAssertions, 4) * 8 +
+          Math.min(matchedStatements, 8) -
+          (a.parameterized || b.parameterized ? 20 : 0)
+        result.push({
+          kind,
+          path: filename,
+          runner,
+          cases: [caseRef(a), caseRef(b)],
+          matchedStatements,
+          matchedAssertions,
+          statements: [a.statements.length, b.statements.length],
+          assertions: [a.assertions.length, b.assertions.length],
+          strength,
+        })
+      }
+  }
+  return result
+}
+
+function importingSpecs(start, reverse, named) {
+  const parent = new Map([[start, null]]),
+    queue = [start],
+    results = []
+  for (let i = 0; i < queue.length; i++)
+    for (const importer of reverse.get(queue[i]) ?? []) {
+      if (parent.has(importer)) continue
+      parent.set(importer, queue[i])
+      queue.push(importer)
+      if (named.has(importer)) results.push(importer)
+    }
+  const exampleChain = []
+  for (let p = results[0]; p; p = parent.get(p)) exampleChain.push(p)
+  return { importers: results.sort(compareText), exampleChain }
+}
+
+function navigationCandidates(tests, helpers, reverse, named) {
+  const result = []
+  const byName = new Map()
+  for (const helper of helpers) {
+    const key = [helper.member, helper.name].join(':')
+    if (!byName.has(key)) byName.set(key, [])
+    byName.get(key).push(helper)
+  }
+  const reachable = new Map()
+  for (const { file, facts, imports } of tests) {
+    for (const [i, navigation] of facts.entries()) {
+      if (!navigation) continue
+      const c = file.declarations[i]
+      const { observed, invocations, stubs } = navigation
+      function add(source, observation, link, callSite) {
+        const { observer, trigger, completion, resultAssertions } = observation
+        const routeStubs = stubs.filter((stub) => stub.routeLine < callSite.line)
+        result.push({
+          kind: navigationKind,
+          path: file.path,
+          runner: file.runner,
+          cases: [caseRef(c)],
+          source,
+          link,
+          callSite,
+          observation,
+          routeStubs,
+          strength:
+            (routeStubs.length ? 8 : 0) + (resultAssertions.length ? 4 : 0) + (link === 'inline' ? 1 : 0),
+        })
+        c.observedNavigations ??= []
+        c.observedNavigations.push({
+          source,
+          link,
+          callLine: callSite.line,
+          observerLine: observer.line,
+          trigger: trigger.api,
+          triggerLine: trigger.line,
+          completionLine: completion.line,
+        })
+      }
+      for (const observation of observed) add(file.path, observation, 'inline', observation.trigger)
+      for (const call of invocations) {
+        const binding = !call.member && imports.get(call.name)
+        const key = [call.member, binding?.original ?? call.name].join(':')
+        for (const helper of byName.get(key) ?? []) {
+          if (call.member) {
+            if (!reachable.has(helper.path))
+              reachable.set(helper.path, new Set(importingSpecs(helper.path, reverse, named).importers))
+            if (file.path !== helper.path && !reachable.get(helper.path).has(file.path)) continue
+          } else if (helper.path !== (binding ? binding.path : file.path)) continue
+          const link = call.member ? 'possible-member' : binding ? 'named-import' : 'local-name'
+          for (const observation of helper.observed) add(helper.path, observation, link, call)
+        }
+      }
+    }
+  }
+  return result
+}
+
+function sharedObserver(row, rows) {
+  return rows.some(
+    (other) =>
+      other !== row &&
+      other.kind === navigationKind &&
+      other.source === row.source &&
+      other.observation.observer.line === row.observation.observer.line
+  )
+}
+
+export function buildIndex(directory) {
+  const root = git(directory, 'rev-parse', '--show-toplevel').trim()
+  const tracked = trackedFiles(root),
+    pathSet = new Set(tracked)
+  const resolve = resolver(root, pathSet)
+  const selectRunner = runnerDirectory(tracked, root)
+  const tests = [],
+    helpers = [],
+    files = [],
+    candidates = [],
+    diagnostics = [],
+    reverse = new Map(),
+    named = new Set()
+  let parsed = 0
+  for (const filename of tracked.filter((p) => sourceFile.test(p))) {
+    const absolute = path.join(root, filename)
+    if (
+      !fs.existsSync(absolute) ||
+      !fs.lstatSync(absolute).isFile() ||
+      path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
+    ) {
+      diagnostics.push({ path: filename, reason: 'Missing or non-regular tracked source' })
+      continue
+    }
+    const result = parseSource(filename, fs.readFileSync(absolute, 'utf8'))
+    parsed++
+    if (result.errors.length) {
+      diagnostics.push({ path: filename, reason: 'Parse error', errors: result.errors })
+      continue
+    }
+    const targets = new Map()
+    for (const specifier of result.imports) {
+      const target = resolve(specifier, absolute)
+      if (!target) continue
+      targets.set(specifier, target)
+      if (!reverse.has(target)) reverse.set(target, new Set())
+      reverse.get(target).add(filename)
+    }
+    for (const helper of result.navigationHelpers) helpers.push({ ...helper, path: filename })
+    const isNamed = namedSpec.test(filename)
+    if (isNamed) named.add(filename)
+    if (!isNamed && !result.cases.length) continue
+    const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
+    const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
+    const declarations = result.cases.map((c) => ({
+      ...caseRef(c),
+      inactive: c.inactive,
+      eager: c.eager,
+      resolved: c.resolved,
+      statements: c.statements.length,
+      assertions: c.assertions.length,
+      variedCalls: c.variedCalls,
+    }))
+    const file = { path: filename, runner, named: isNamed, declarations }
+    files.push(file)
+    const imports = new Map(
+      [...result.namedImports].map(([local, binding]) => [
+        local,
+        { original: binding.original, path: targets.get(binding.module) },
+      ])
+    )
+    tests.push({ file, facts: result.cases.map((c) => c.navigation), imports })
+    candidates.push(...localCandidates(filename, runner, result.cases))
+  }
+  for (const diagnostic of diagnostics) {
+    if (namedSpec.test(diagnostic.path)) {
+      files.push({
+        path: diagnostic.path,
+        runner: selectRunner(diagnostic.path),
+        named: true,
+        diagnostic: diagnostic.reason,
+        declarations: [],
+      })
+    }
+  }
+  for (const file of files.filter((f) => !f.named)) {
+    const { importers, exampleChain } = importingSpecs(file.path, reverse, named)
+    if (!importers.length) continue
+    for (const c of file.declarations.filter((c) => c.eager && !c.inactive)) {
+      candidates.push({
+        kind: 'shared-registration',
+        path: file.path,
+        runner: file.runner,
+        cases: [c],
+        importers,
+        exampleChain,
+        strength: importers.length,
+      })
+    }
+  }
+  const sources = sourceReader(
+    (filename) => fs.readFileSync(path.join(root, filename), 'utf8'),
+    (specifier, importer) => resolve(specifier, path.join(root, importer))
+  )
+  const navigation = navigationCandidates(tests, helpers, reverse, named)
+  for (const row of navigation) {
+    row.editBoundary = editBoundary(row, sources, sharedObserver(row, navigation))
+    candidates.push(row)
+  }
+  return {
+    version: 1,
+    revision: git(root, 'rev-parse', 'HEAD').trim(),
+    trackedChanges: Boolean(git(root, 'status', '--porcelain', '--untracked-files=no').trim()),
+    compiler: ts.version,
+    trackedFiles: tracked.length,
+    parsedSources: parsed,
+    files,
+    candidates,
+    diagnostics,
+  }
+}
+
+function roundRobin(buckets) {
+  const out = []
+  for (let i = 0, any = true; any; i++) {
+    any = false
+    for (const rows of buckets)
+      if (i < rows.length) {
+        out.push(rows[i])
+        any = true
+      }
+  }
+  return out
+}
+
+function rankedByKind(rows) {
+  rows.sort(
+    (a, b) => b.strength - a.strength || compareText(a.path, b.path) || a.cases[0].line - b.cases[0].line
+  )
+  const files = new Map()
+  for (const row of rows) {
+    if (!files.has(row.path)) files.set(row.path, [])
+    files.get(row.path).push(row)
+  }
+  return roundRobin([...files.values()])
+}
+
+function countBy(rows, key) {
+  const counts = {}
+  for (const row of rows) counts[row[key]] = (counts[row[key]] ?? 0) + 1
+  return counts
+}
+
+export function queryIndex(index, options = {}) {
+  if (index.version !== 1) throw new Error('Unsupported index version.')
+  const { view = 'candidates', runner, kind, paths, offset = 0, limit = 20, details = false } = options
+  if (!['candidates', 'inventory'].includes(view)) throw new Error('Unknown view.')
+  if (runner && ![...runners, 'unknown'].includes(runner)) throw new Error('Unknown runner.')
+  if (kind && ![...reviewKinds, ...indirect].includes(kind)) throw new Error('Unknown candidate kind.')
+  if (kind && view !== 'candidates') throw new Error('--kind applies to candidates.')
+  if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1)
+    throw new Error('Use a nonnegative offset and a positive limit.')
+  if (paths && (!Array.isArray(paths) || !paths.every((p) => typeof p === 'string')))
+    throw new Error('Expected an array of repository-relative paths.')
+  const selected = paths ? new Set(paths) : null
+  let rows, counts
+  if (view === 'candidates') {
+    const eligible = index.candidates.filter(
+      (c) =>
+        (!runner || c.runner === runner) &&
+        (!selected || selected.has(c.path) || c.importers?.some((p) => selected.has(p)))
+    )
+    counts = countBy(eligible, 'kind')
+    const buckets = new Map([...reviewKinds, ...indirect].map((k) => [k, []]))
+    for (const row of eligible) if (!kind || row.kind === kind) buckets.get(row.kind).push(row)
+    for (const [k, items] of buckets) buckets.set(k, rankedByKind(items))
+    rows = [
+      ...roundRobin(reviewKinds.map((k) => buckets.get(k))),
+      ...roundRobin(indirect.map((k) => buckets.get(k))),
+    ]
+  } else {
+    rows = index.files
+      .filter((f) => (!runner || f.runner === runner) && (!selected || selected.has(f.path)))
+      .map((file) => {
+        const active = file.declarations.filter((c) => !c.inactive && c.eager)
+        const variedCalls = active.reduce((count, c) => count + c.variedCalls.length, 0)
+        const tableCases = active.filter((c) => c.parameterized).length
+        return {
+          path: file.path,
+          runner: file.runner,
+          named: file.named,
+          caseCount: file.declarations.length,
+          ...(file.diagnostic ? { diagnostic: file.diagnostic } : {}),
+          tableCases,
+          variedCalls,
+          ...(active.some(c => c.observedNavigations) ? { observedNavigations: active.reduce((n,c) => n + (c.observedNavigations?.length ?? 0), 0) } : {}),
+          ...(details ? { declarations: file.declarations } : {}),
+        }
+      })
+    rows.sort(
+      (a, b) =>
+        b.tableCases - a.tableCases || b.variedCalls - a.variedCalls || compareText(a.path, b.path)
+    )
+    counts = countBy(rows, 'runner')
+  }
+  return {
+    view,
+    total: rows.length,
+    counts,
+    offset,
+    limit,
+    more: offset + limit < rows.length,
+    rows: rows.slice(offset, offset + limit),
+  }
+}
+
+const help = `Scan tracked JavaScript and TypeScript without running project code.
+
+  node scripts/scan.mjs index --repo DIR --out FILE
+  node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
+  node scripts/scan.mjs query --index FILE [--view candidates|inventory]
+      [--runner jest|playwright|vitest|unknown] [--kind KIND] [--paths FILE]
+      [--offset N] [--limit N] [--details]
+
+--paths takes a JSON array of repository-relative paths. A shared module also matches
+its importing specs. --details adds test titles, suite names, lines and calls to inventory.
+Kinds: shared-registration, identical-body, body-prefix, observed-navigation, identical-assertions, assertion-prefix.
+
+Observed navigation rows show a request or response waiter, a navigation on the same receiver,
+and where the test awaits the waiter. The scanner recognizes adjacent statements or an awaited
+two-item Promise.all. Conditional branches, optional calls, and tests with explicit skip/fixme
+are omitted from these leads. Stubs require an earlier source line and an awaited route.
+A member name in an imported file is a possible call target. A route
+fulfillment in the test does not prove which response satisfied the waiter.
+
+The default page alternates structural and observed-navigation kinds before assertion-only matches. Within each kind
+it rotates files, starting with longer assertion-bearing matches. Inventory lists case tables
+and repeated literal calls first. Runner labels use imports, configuration names, and
+package test commands. The index destination must be a new file outside Git metadata. Test declarations are static, not expanded runner results. Static
+imports can be conditional or type-erased. Pairs share a lexical scope and registration inputs.
+Matching assertion text can still exercise different setup or conditions. Follow helpers and
+requests before assigning service ownership or removing a check.`
+
+function newIndexPath(repo, destination) {
+  const parent = fs.realpathSync(path.dirname(path.resolve(destination)))
+  const out = path.join(parent, path.basename(destination))
+  for (const flag of ['--git-dir', '--git-common-dir']) {
+    const metadata = fs.realpathSync(path.resolve(repo, git(repo, 'rev-parse', flag).trim()))
+    const relative = path.relative(metadata, out)
+    if (
+      !relative ||
+      (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))
+    )
+      throw new Error('Choose an output path outside Git metadata.')
+  }
+  if (fs.lstatSync(out, { throwIfNoEntry: false }))
+    throw new Error('Choose a new output file. The destination already exists.')
+  if (trackedFiles(repo).includes(slash(path.relative(repo, out))))
+    throw new Error('Choose an untracked output file.')
+  return out
+}
+
+export function checkEdit(index, directory, filename, callLine) {
+  const refuse = (reason) => ({ accepted: false, reason })
+  if (index.version !== 1 || index.trackedChanges || !/^[0-9a-f]{40,64}$/.test(index.revision))
+    return refuse('A clean committed baseline index is required.')
+  const choices = index.candidates.filter(
+    (c) => c.kind === navigationKind && c.path === filename && c.callSite.line === callLine
+  )
+  if (choices.length !== 1)
+    return refuse('Choose one unambiguous navigation candidate by its test path and call line.')
+  const row = choices[0]
+  if (!row.editBoundary) return refuse('Rebuild the baseline index with edit-boundary support.')
+  const root = git(directory, 'rev-parse', '--show-toplevel').trim()
+  const tracked = new Set(trackedFiles(root))
+  if (![row.path, row.source].every((f) => tracked.has(f)))
+    return refuse('A protected source file moved or was removed.')
+  const changed = git(
+    root,
+    'diff',
+    '--no-ext-diff',
+    '--name-only',
+    '--no-renames',
+    '-z',
+    index.revision,
+    '--'
+  )
+    .split('\0')
+    .filter(Boolean)
+  if (changed.some((f) => f !== row.source))
+    return refuse(
+      'A protected caller or another tracked file changed: ' + changed.find((f) => f !== row.source)
+    )
+  const raw = git(
+    root,
+    'diff',
+    '--raw',
+    '--no-ext-diff',
+    '--no-renames',
+    '-z',
+    index.revision,
+    '--',
+    row.source
+  )
+  if (raw && raw.slice(1, 7) !== raw.slice(8, 14)) return refuse('The tracked helper file mode changed.')
+  const abs = path.join(root, row.source)
+  if (!fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile() || fs.realpathSync(abs) !== abs)
+    return refuse('The proposed helper must be a regular tracked file.')
+  const resolve = resolver(root, tracked)
+  const sources = sourceReader(
+    (f) => git(root, 'show', index.revision + ':' + f),
+    (specifier, importer) => resolve(specifier, path.join(root, importer))
+  )
+  const boundary = editBoundary(row, sources, sharedObserver(row, index.candidates))
+  if (JSON.stringify(boundary) !== JSON.stringify(row.editBoundary))
+    return refuse('Baseline fixture evidence does not match the stored plan.')
+  const before = sources.read(row.source)
+  const after = ts.createSourceFile(row.source, fs.readFileSync(abs, 'utf8'), ts.ScriptTarget.Latest, true)
+  return validateSourceEdit(row, before, after, boundary)
+}
+
+function main(argv) {
+  if (!argv.length || argv.includes('--help') || argv.includes('-h')) {
+    console.log(help)
+    return
+  }
+  const [command, ...args] = argv
+  const opts = Object.fromEntries(
+    ['repo', 'out', 'index', 'view', 'runner', 'kind', 'paths', 'offset', 'limit', 'path', 'line'].map(
+      (name) => [name, { type: 'string' }]
+    )
+  )
+  opts.details = { type: 'boolean' }
+  const { values } = parseArgs({ args, options: opts })
+  if (command === 'index' && values.repo && values.out) {
+    const root = git(values.repo, 'rev-parse', '--show-toplevel').trim()
+    const out = newIndexPath(root, values.out)
+    const index = buildIndex(root)
+    const temp = fs.mkdtempSync(path.join(path.dirname(out), '.scan-'))
+    try {
+      const file = path.join(temp, 'index.json')
+      fs.writeFileSync(file, JSON.stringify(index) + '\n')
+      fs.linkSync(file, out) // Publish atomically and fail if another writer created the destination.
+    } finally {
+      fs.rmSync(temp, { recursive: true, force: true })
+    }
+    console.log(
+      JSON.stringify({
+        version: index.version,
+        revision: index.revision,
+        trackedChanges: index.trackedChanges,
+        parsedSources: index.parsedSources,
+        inventoryFiles: index.files.length,
+        candidates: index.candidates.length,
+        diagnosticFiles: index.diagnostics.length,
+        byKind: countBy(index.candidates, 'kind'),
+      })
+    )
+  } else if (
+    command === 'check-edit' &&
+    values.index &&
+    values.repo &&
+    values.path &&
+    Number.isSafeInteger(Number(values.line)) &&
+    Number(values.line) > 0
+  ) {
+    const report = checkEdit(
+      JSON.parse(fs.readFileSync(values.index, 'utf8')),
+      values.repo,
+      values.path,
+      Number(values.line)
+    )
+    console.log(JSON.stringify(report))
+    if (!report.accepted) process.exitCode = 1
+  } else if (command === 'query' && values.index) {
+    const index = JSON.parse(fs.readFileSync(values.index, 'utf8'))
+    const paths = values.paths ? JSON.parse(fs.readFileSync(values.paths, 'utf8')) : undefined
+    console.log(
+      JSON.stringify(
+        queryIndex(index, {
+          ...values,
+          paths,
+          offset: Number(values.offset ?? 0),
+          limit: Number(values.limit ?? 20),
+        })
+      )
+    )
+  } else throw new Error('Expected index, query, or check-edit. See --help.')
+}
+
+const entry = process.argv[1]
+if (
+  entry &&
+  fs.existsSync(entry) &&
+  fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url))
+) {
+  try {
+    main(process.argv.slice(2))
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+}

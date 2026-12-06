@@ -1,4 +1,0 @@
-interface:
-  display_name: "Prune tests"
-  short_description: "Find duplicate tests and move checks to the right layer"
-  default_prompt: "Use $prune-tests to review this feature for duplicate tests and checks that belong at a cheaper layer."

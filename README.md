@@ -1,49 +1,58 @@
 # Prune tests
 
-Use this skill to find tests you can remove or simplify while keeping coverage for specific failures. It also spots tests that pass when the behavior they claim to protect breaks.
+Find overlapping test behavior, review service rules exercised through a browser, and check which tests still catch a defect after a cut.
 
-## Quick use
+## Install
 
-To install the skill, copy `SKILL.md` and the `agents/` folder into `~/.codex/skills/prune-tests/`. Open a new Codex chat and give the skill one feature or test suite to inspect.
+The scanner uses Node.js 20 or later and the TypeScript parser shipped with the skill. The Jest report checkers use Python 3. Run the following commands from a clone of this repository.
 
-> Use $prune-tests to review these tests. For each proposed cut, name a defect and show which remaining test catches it.
+```sh
+skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/prune-tests"
+mkdir -p "$skill_dir/scripts"
+cp SKILL.md package.json package-lock.json "$skill_dir/"
+cp scripts/*.mjs scripts/*.py "$skill_dir/scripts/"
+(cd "$skill_dir" && npm ci --omit=dev --ignore-scripts)
+```
 
-For a cleanup, ask it to make and test the changes.
+Open a new chat and ask `$prune-tests` to audit a repository.
 
-> Use $prune-tests to apply the verified cuts. Run the affected tests before and after the changes.
+## Scan a checkout
 
-## Examples
+```sh
+index_dir=$(mktemp -d)
+node "$skill_dir/scripts/scan.mjs" index --repo . --out "$index_dir/index.json"
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --view candidates
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --view inventory
+```
 
-These examples illustrate how to review a test. They use fictional inputs and outcomes.
+The scanner reads tracked JavaScript and TypeScript. Its output can contain private paths and test titles. The candidate view locates shared registrations and repeated statements or assertions. Compare setup and inputs before removing a case. Use the inventory view to find browser checks whose outcome is decided by a service.
 
-### Remove a duplicate
+This query finds request or response waits around a navigation.
 
-One test opens a help panel and checks its heading. Another opens the same panel, checks the same heading, and closes it. Keep the second test. Temporarily prevent the panel from opening and make sure that the remaining test fails.
+```sh
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --kind observed-navigation
+```
 
-### Strengthen a test that always passes
+A reload can prove that the page asks for a resource again. Keep its caller and rendered assertions. Arm the same request or response wait, perform the reload, then await the match. Use the candidate’s `editBoundary` to locate possible mock comparisons. Trace their expected status and values to the active route fixture at every call site before removing them.
 
-A mock keeps a numeric field empty. A test types a letter and expects an empty field. First type a valid digit and make sure it appears. Then type the letter and check that the digit remains. This catches a handler that clears valid input.
+Apply the proposed cut in a checkout of the indexed revision. Pass the original index, the candidate’s test path, and the reported call line to the checker.
 
-### Check the right field
+```sh
+node "$skill_dir/scripts/scan.mjs" check-edit --index "$index_dir/index.json" \
+  --repo "$edited_checkout" --path "$candidate_path" --line "$call_line"
+```
 
-Suppose a dialog shows a start date and an end date. Looking for both dates anywhere in the dialog misses a swap. In a component test, check each date beside its own label.
+The check compares the actual patch against the allowed removals. Run the edited browser test with the refetch suppressed to confirm the retained observation still fails.
 
-### Put a calculation in the service that owns it
+## Verify a cut or a deliberate fault
 
-Suppose a scheduling service calculates the next reminder date. Cover month boundaries in the service tests. In the browser, choose a schedule and check that the returned date appears beside the right reminder.
+Capture each Jest run with `jest --json --outputFile=<file>`. Run the checkers from the reported checkout or pass the corresponding checkout roots.
 
-### Compare requests before moving a check
+```sh
+python3 "$skill_dir/scripts/check_cuts.py" --before before.json --after after.json --plan cuts.json
+python3 "$skill_dir/scripts/check_fault.py" --help
+```
 
-Two tests can call the same endpoint with different inputs. Check the starting state, request body, and expected result. If one test sends an optional field and the other omits it, verify both cases before removing either one.
+The cut checker verifies that a named survivor passed after the change. The fault checker verifies a single expected failure from its suite, test name, source line, and diagnostic. Use `--matcher` for a native Jest matcher or `--query-error` for a Testing Library query failure. If the stack omits the query name, pass `--query-error missing` or `--query-error multiple` to verify the error category and source line. See the command help for the exact message format.
 
-### Keep the browser interaction
-
-A service test can show that a job finished. A browser test can show that the completion event enables the download button. Both checks matter if the page can show a stale job state.
-
-### Find out which layer rejects the input
-
-A form can accept a well-formed reference number that the service does not recognize. Test the service decision with that input. Also check that the page displays the returned error.
-
-### Keep test declarations out of shared fixtures
-
-If a fixture declares a test, each suite that imports the fixture can register another copy. Put the declaration in a dedicated spec and verify that the runner lists it once.
+[Runnable coverage examples](tests/test_pruning_examples.py)
