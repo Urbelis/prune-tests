@@ -33,7 +33,16 @@ This query finds request or response waits around a navigation.
 node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --kind observed-navigation
 ```
 
-Check the listener, action, and awaited result in source. A response supplied by a stub can still prove that a page requested the right resource after reload. Keep that observation and the checks on what the page displays. Remove comparisons that only read back the stub’s own status or payload.
+A reload can prove that the page asks for a resource again. Keep its caller and rendered assertions. Arm the same request or response wait, perform the reload, then await the match. Use the candidate’s `editBoundary` to locate possible mock comparisons. Trace their expected status and values to the active route fixture at every call site before removing them.
+
+Apply the proposed cut in a checkout of the indexed revision. Pass the original index, the candidate’s test path, and the reported call line to the checker.
+
+```sh
+node "$skill_dir/scripts/scan.mjs" check-edit --index "$index_dir/index.json" \
+  --repo "$edited_checkout" --path "$candidate_path" --line "$call_line"
+```
+
+The check compares the actual patch against the allowed removals. Run the edited browser test with the refetch suppressed to confirm the retained observation still fails.
 
 ## Verify a cut or a deliberate fault
 

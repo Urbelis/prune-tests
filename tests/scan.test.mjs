@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { buildIndex, queryIndex } from '../scripts/scan.mjs'
+import { buildIndex, checkEdit, queryIndex } from '../scripts/scan.mjs'
 
 const cli = fileURLToPath(new URL('../scripts/scan.mjs', import.meta.url))
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'test-scan-'))
@@ -316,4 +316,114 @@ test('unreachable call', async ({page}) => {
   const inventory = queryIndex(browser, { view: 'inventory', paths: ['desk.spec.ts'], details: true }).rows[0]
   assert.equal(inventory.observedNavigations, 4)
   assert.equal(inventory.declarations[0].observedNavigations[0].triggerLine, 6)
+})
+
+test('the edit guard permits only literal response echoes and preserves the caller, observer, and fixture', () => {
+  const directory = path.join(workspace, 'edits')
+  fs.mkdirSync(directory)
+  const write = (name, text) => fs.writeFileSync(path.join(directory, name), text)
+  const caller = `import {test} from '@playwright/test'
+import {readFrame} from './frame'
+import {sample} from './sample'
+test('loads a frame', async ({page}) => {
+  await page.route('**/v2/frame', route => route.fulfill({ status:200, body:JSON.stringify(sample) }))
+  await page.goto('/studio')
+  await expect(page.getByText('line')).toBeVisible()
+  await readFrame(page)
+})`
+  const helper = `import type {Frame} from './types'
+export async function readFrame(page) {
+  const pending = page.waitForResponse(r => r.url().includes('/frame') && r.request().method() === 'GET')
+  await page.reload()
+  const response = await pending
+  expect(response.status(), 'status').toBe(200)
+  const body = (await response.json()) as Frame
+  expect(body.layer.style).toBe('line')
+}`
+  const fixture = "export const sample = {layer: {style: 'line'}}"
+  write('diagram.spec.ts', caller)
+  write('frame.ts', helper)
+  write('sample.ts', fixture)
+  write('types.ts', 'export interface Frame { layer: { style: string } }')
+  const git = (...args) => execFileSync('git', ['-C', directory, ...args], { stdio: 'pipe' })
+  git('init', '-q')
+  git('add', '.')
+  git(
+    '-c',
+    'user.name=Tester',
+    '-c',
+    'user.email=tester@example.invalid',
+    '-c',
+    'commit.gpgSign=false',
+    'commit',
+    '-qm',
+    'Fixture'
+  )
+  const original = buildIndex(directory)
+  const row = original.candidates.find((c) => c.kind === 'observed-navigation')
+  const { editBoundary: plan } = row
+  assert.equal(plan.status, 'bounded')
+  assert.deepEqual(
+    plan.permittedComparisons.map((a) => [a.line, a.fixture.value, a.fixture.path]),
+    [
+      [6, 200, 'diagram.spec.ts'],
+      [8, 'line', 'sample.ts'],
+    ]
+  )
+  assert.match(plan.provenance, /Independent fixture provenance/)
+  assert.deepEqual(
+    plan.mustKeep.slice(-3).map((s) => s.line),
+    [3, 4, 5]
+  )
+  const check = () => checkEdit(original, directory, row.path, row.callSite.line)
+  const cut = helper
+    .split('\n')
+    .filter((_, i) => ![0, 5, 6, 7].includes(i))
+    .join('\n')
+    .replace('const response = await pending', 'await pending')
+  write('frame.ts', cut)
+  const success = check()
+  assert.equal(success.accepted, true, success.reason)
+  assert.deepEqual(
+    success.removedComparisons.map((x) => x.line),
+    [6, 8]
+  )
+  assert.equal(success.cleanup.length, 3)
+  for (const unsafe of [
+    cut.replace('page.reload()', "page.goto('/studio')"),
+    cut.replace('await page.reload()', 'if (wanted) await page.reload()'),
+    cut.replace("=== 'GET'", "=== 'POST'"),
+    cut.replace("'/frame'", "'/other'"),
+    cut.replace('await pending', 'void pending'),
+  ]) {
+    write('frame.ts', unsafe)
+    assert.equal(check().accepted, false)
+  }
+  write('frame.ts', cut)
+  write('diagram.spec.ts', caller.replace("  await expect(page.getByText('line')).toBeVisible()\n", ''))
+  assert.match(check().reason, /caller or another tracked file/)
+  write('diagram.spec.ts', caller)
+  write('sample.ts', fixture.replace("'line'", "'dot'"))
+  assert.equal(check().accepted, false)
+  write('sample.ts', fixture)
+  write(
+    'frame.ts',
+    helper
+      .replace("expect(response.status(), 'status')", 'expect(response.status(), record())')
+      .replace("expect(body.layer.style).toBe('line')", "expect(body.layer.style).not.toBe('line')")
+  )
+  assert.equal(
+    buildIndex(directory).candidates.find((c) => c.kind === 'observed-navigation').editBoundary.status,
+    'keep'
+  )
+  write('frame.ts', helper)
+  write('diagram.spec.ts', caller.replace('**/v2/frame', '**/unrelated'))
+  assert.equal(
+    buildIndex(directory).candidates.find((c) => c.kind === 'observed-navigation').editBoundary.status,
+    'keep'
+  )
+  write('diagram.spec.ts', caller + "\ntest('live', async ({page}) => { await readFrame(page) })")
+  const shared = buildIndex(directory).candidates.filter((c) => c.kind === 'observed-navigation')
+  assert.equal(shared.length, 2)
+  assert.ok(shared.every((c) => c.editBoundary.status === 'keep'))
 })

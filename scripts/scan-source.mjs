@@ -57,7 +57,7 @@ function callChain(node) {
 
 // Hash syntax, including identifiers, operators, literal values, and child order.
 // A trailing semicolon, a comment, or another quote style has no effect.
-function syntaxHash(source) {
+export function syntaxHash(source) {
   const hashes = new WeakMap()
   function hash(node) {
     if (hashes.has(node)) return hashes.get(node)

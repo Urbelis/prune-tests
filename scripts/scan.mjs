@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import ts from 'typescript'
 import { parseSource } from './scan-source.mjs'
+import { sourceReader, editBoundary, validateSourceEdit } from './scan-edit.mjs'
 
 const sourceFile = /\.[cm]?[jt]sx?$/i
 const namedSpec = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
@@ -250,6 +251,16 @@ function navigationCandidates(tests, helpers, reverse, named) {
   return result
 }
 
+function sharedObserver(row, rows) {
+  return rows.some(
+    (other) =>
+      other !== row &&
+      other.kind === navigationKind &&
+      other.source === row.source &&
+      other.observation.observer.line === row.observation.observer.line
+  )
+}
+
 export function buildIndex(directory) {
   const root = git(directory, 'rev-parse', '--show-toplevel').trim()
   const tracked = trackedFiles(root),
@@ -340,7 +351,15 @@ export function buildIndex(directory) {
       })
     }
   }
-  candidates.push(...navigationCandidates(tests, helpers, reverse, named))
+  const sources = sourceReader(
+    (filename) => fs.readFileSync(path.join(root, filename), 'utf8'),
+    (specifier, importer) => resolve(specifier, path.join(root, importer))
+  )
+  const navigation = navigationCandidates(tests, helpers, reverse, named)
+  for (const row of navigation) {
+    row.editBoundary = editBoundary(row, sources, sharedObserver(row, navigation))
+    candidates.push(row)
+  }
   return {
     version: 1,
     revision: git(root, 'rev-parse', 'HEAD').trim(),
@@ -451,6 +470,7 @@ export function queryIndex(index, options = {}) {
 const help = `Scan tracked JavaScript and TypeScript without running project code.
 
   node scripts/scan.mjs index --repo DIR --out FILE
+  node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory]
       [--runner jest|playwright|vitest|unknown] [--kind KIND] [--paths FILE]
       [--offset N] [--limit N] [--details]
@@ -493,6 +513,65 @@ function newIndexPath(repo, destination) {
   return out
 }
 
+export function checkEdit(index, directory, filename, callLine) {
+  const refuse = (reason) => ({ accepted: false, reason })
+  if (index.version !== 1 || index.trackedChanges || !/^[0-9a-f]{40,64}$/.test(index.revision))
+    return refuse('A clean committed baseline index is required.')
+  const choices = index.candidates.filter(
+    (c) => c.kind === navigationKind && c.path === filename && c.callSite.line === callLine
+  )
+  if (choices.length !== 1)
+    return refuse('Choose one unambiguous navigation candidate by its test path and call line.')
+  const row = choices[0]
+  if (!row.editBoundary) return refuse('Rebuild the baseline index with edit-boundary support.')
+  const root = git(directory, 'rev-parse', '--show-toplevel').trim()
+  const tracked = new Set(trackedFiles(root))
+  if (![row.path, row.source].every((f) => tracked.has(f)))
+    return refuse('A protected source file moved or was removed.')
+  const changed = git(
+    root,
+    'diff',
+    '--no-ext-diff',
+    '--name-only',
+    '--no-renames',
+    '-z',
+    index.revision,
+    '--'
+  )
+    .split('\0')
+    .filter(Boolean)
+  if (changed.some((f) => f !== row.source))
+    return refuse(
+      'A protected caller or another tracked file changed: ' + changed.find((f) => f !== row.source)
+    )
+  const raw = git(
+    root,
+    'diff',
+    '--raw',
+    '--no-ext-diff',
+    '--no-renames',
+    '-z',
+    index.revision,
+    '--',
+    row.source
+  )
+  if (raw && raw.slice(1, 7) !== raw.slice(8, 14)) return refuse('The tracked helper file mode changed.')
+  const abs = path.join(root, row.source)
+  if (!fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile() || fs.realpathSync(abs) !== abs)
+    return refuse('The proposed helper must be a regular tracked file.')
+  const resolve = resolver(root, tracked)
+  const sources = sourceReader(
+    (f) => git(root, 'show', index.revision + ':' + f),
+    (specifier, importer) => resolve(specifier, path.join(root, importer))
+  )
+  const boundary = editBoundary(row, sources, sharedObserver(row, index.candidates))
+  if (JSON.stringify(boundary) !== JSON.stringify(row.editBoundary))
+    return refuse('Baseline fixture evidence does not match the stored plan.')
+  const before = sources.read(row.source)
+  const after = ts.createSourceFile(row.source, fs.readFileSync(abs, 'utf8'), ts.ScriptTarget.Latest, true)
+  return validateSourceEdit(row, before, after, boundary)
+}
+
 function main(argv) {
   if (!argv.length || argv.includes('--help') || argv.includes('-h')) {
     console.log(help)
@@ -500,10 +579,9 @@ function main(argv) {
   }
   const [command, ...args] = argv
   const opts = Object.fromEntries(
-    ['repo', 'out', 'index', 'view', 'runner', 'kind', 'paths', 'offset', 'limit'].map((name) => [
-      name,
-      { type: 'string' },
-    ])
+    ['repo', 'out', 'index', 'view', 'runner', 'kind', 'paths', 'offset', 'limit', 'path', 'line'].map(
+      (name) => [name, { type: 'string' }]
+    )
   )
   opts.details = { type: 'boolean' }
   const { values } = parseArgs({ args, options: opts })
@@ -531,6 +609,22 @@ function main(argv) {
         byKind: countBy(index.candidates, 'kind'),
       })
     )
+  } else if (
+    command === 'check-edit' &&
+    values.index &&
+    values.repo &&
+    values.path &&
+    Number.isSafeInteger(Number(values.line)) &&
+    Number(values.line) > 0
+  ) {
+    const report = checkEdit(
+      JSON.parse(fs.readFileSync(values.index, 'utf8')),
+      values.repo,
+      values.path,
+      Number(values.line)
+    )
+    console.log(JSON.stringify(report))
+    if (!report.accepted) process.exitCode = 1
   } else if (command === 'query' && values.index) {
     const index = JSON.parse(fs.readFileSync(values.index, 'utf8'))
     const paths = values.paths ? JSON.parse(fs.readFileSync(values.paths, 'utf8')) : undefined
@@ -544,11 +638,15 @@ function main(argv) {
         })
       )
     )
-  } else throw new Error('Expected index --repo DIR --out FILE or query --index FILE. See --help.')
+  } else throw new Error('Expected index, query, or check-edit. See --help.')
 }
 
 const entry = process.argv[1]
-if (entry && fs.existsSync(entry) && fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+if (
+  entry &&
+  fs.existsSync(entry) &&
+  fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url))
+) {
   try {
     main(process.argv.slice(2))
   } catch (error) {
