@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
+import { layerReviews } from './scan-layer-review.mjs'
+import { layerFacts, layerImports } from './scan-layers.mjs'
 import { navigationFacts, navigationHelpers } from './scan-navigation.mjs'
 
 const testNames = ['it', 'test', 'fit', 'xit', 'xtest', 'specify']
@@ -104,7 +106,13 @@ function runtimeModule(node) {
 export function parseSource(filename, text, deadline) {
   let totalBodyBytes = 0
   const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true)
+  const errors = source.parseDiagnostics.map((d) => ({
+    line: source.getLineAndCharacterOfPosition(d.start ?? 0).line + 1,
+    code: d.code,
+  }))
+  if (errors.length) return { cases: [], imports: [], namedImports: new Map(), navigationHelpers: [], errors }
   const hash = syntaxHash(source)
+  const layerBindings = layerImports(source)
   const tests = new Set(testNames),
     suites = new Set(suiteNames)
   const expectations = new Set(['expect']),
@@ -265,6 +273,8 @@ export function parseSource(filename, text, deadline) {
       statements: statements.map(hash),
       assertions: matchers,
       variedCalls,
+      layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source, {parameterized}) : [],
+      layerFacts: fn && !inactive && eager && !parameterized ? layerFacts(fn, layerBindings, expectations, tests, source) : [],
       navigation: fn && !inactive && eager ? navigationFacts(fn.body, expectations, tests, source) : undefined,
     })
   }
@@ -273,6 +283,5 @@ export function parseSource(filename, text, deadline) {
     ts.forEachChild(node, visit)
   }
   visit(source)
-  const errors = source.parseDiagnostics.map((d) => ({ line: line(d.start ?? 0), code: d.code }))
   return { cases, imports: [...imports], namedImports, navigationHelpers: navigationHelpers(source, expectations, tests), errors }
 }

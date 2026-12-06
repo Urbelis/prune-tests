@@ -52,6 +52,11 @@ test('a fresh stdio client lists both tools and verifies positive and negative c
     assert.equal(result.rows[0].kind, 'identical-body')
     assert.deepEqual(result.rows[0].cases.map(c => c.line), [2, 3])
   }
+  const index = path.join(temp, 'inventory.json')
+  const cli = (...args) => JSON.parse(execFileSync(process.execPath, [server, 'scan', ...args], { encoding: 'utf8' }))
+  assert.equal(cli('index', '--repo', temp, '--out', index).parsedSources, 1)
+  assert.equal(cli('query', '--index', index, '--kind', 'layer-overlap').total, 0)
+  assert.equal(cli('query', '--index', index, '--kind', 'identical-body').total, 1)
   const rejected = await client.callTool({ name: 'scan_tests', arguments: { files: [file], repo: temp } })
   assert.equal(rejected.isError, true)
 

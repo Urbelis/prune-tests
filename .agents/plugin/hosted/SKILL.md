@@ -1,8 +1,8 @@
 ---
 name: prune-tests
-description: Review selected JavaScript or TypeScript tests for duplicate coverage and check a surviving Jest assertion against two reports.
+description: Find duplicate JS/TS tests, review end-to-end and integration checks for lower test layers, and verify proposed cuts with Jest reports.
 ---
 
-Call `scan_tests` with the source files the user selected for the hosted service. Compare setup, inputs, and assertions before recommending a cut. If a browser test covers a service rule, identify the service coverage and the browser behavior that must survive.
+Call `scan_tests` with the source files the user selected for the hosted service. Compare setup, inputs, and outcomes. A `layer-overlap` row identifies a possible lower test. A `layer-review` row suggests a replacement to find or write. Move isolated rules to unit tests and interactions between components to integration tests. Keep distinct browser or integration wiring. Before a cut, confirm both tests catch the same fault and pass after restoration. Use `verify_fault` for the surviving Jest assertion.
 
-Call `verify_fault` with the restored and fault reports, the surviving case, and its expected failure location. Report a match as evidence for that assertion. If the evidence fails, keep the test until the intended failure is demonstrated.
+Send only the reports the user selected. If a replacement or fault run is missing, report the move as a proposal and keep the original assertion.

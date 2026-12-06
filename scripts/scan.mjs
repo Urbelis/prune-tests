@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import ts from 'typescript'
+import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
 import { sourceReader, editBoundary, validateSourceEdit } from './scan-edit.mjs'
 
@@ -15,7 +16,7 @@ const namedSpec = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
 const runners = ['jest', 'vitest', 'playwright']
 const strong = ['shared-registration', 'identical-body', 'body-prefix']
 const navigationKind = 'observed-navigation'
-const reviewKinds = [...strong, navigationKind]
+const reviewKinds = [...strong, navigationKind, 'layer-overlap', 'layer-review']
 const indirect = ['identical-assertions', 'assertion-prefix']
 const runnerModules = new Map([
   ['@jest/globals', 'jest'],
@@ -324,6 +325,8 @@ export function buildSourceIndex(files) {
 function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   const deadline = bounded ? Date.now() + 5000 : Infinity
   let pairBudget = 50000
+  const layerCases = [],
+    parsedSources = new Set()
   const tests = [],
     helpers = [],
     files = [],
@@ -350,6 +353,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       diagnostics.push({ path: filename, reason: 'Parse error', errors: result.errors })
       continue
     }
+    parsedSources.add(filename)
     const targets = new Map()
     for (const specifier of result.imports) {
       const target = resolve(specifier, filename)
@@ -381,6 +385,17 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
         { original: binding.original, path: targets.get(binding.module) },
       ])
     )
+    for (const c of result.cases) {
+      const facts = c.layerFacts.filter((fact) => fact.layer !== 'e2e' || runner === 'playwright')
+      for (const fact of facts) if (fact.unitModule) fact.implementation = targets.get(fact.unitModule)
+      if (facts.length) layerCases.push({ path: filename, runner, declaration: caseRef(c), facts })
+      for (const review of c.layerReviews) {
+        if (review.fromLayer === 'e2e' && runner !== 'playwright') continue
+        candidates.push({
+          ...review, kind: 'layer-review', path: filename, runner, cases: [caseRef(c)], reviewOnly: true, strength: 1,
+        })
+      }
+    }
     tests.push({ file, facts: result.cases.map((c) => c.navigation), imports })
     candidates.push(...localCandidates(filename, runner, result.cases))
   }
@@ -410,6 +425,12 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       })
     }
   }
+  for (const entry of layerCases) {
+    entry.facts = entry.facts.filter(
+      (fact) => fact.layer !== 'unit' || (parsedSources.has(fact.implementation) && !/\.d\.[cm]?ts$/i.test(fact.implementation))
+    )
+  }
+  for (const row of layerCandidates(layerCases, bounded)) candidates.push(row)
   const sources = sourceReader(read, resolve)
   const navigation = navigationCandidates(tests, helpers, reverse, named, bounded)
   for (const row of navigation) {
@@ -476,7 +497,7 @@ export function queryIndex(index, options = {}) {
     const eligible = index.candidates.filter(
       (c) =>
         (!runner || c.runner === runner) &&
-        (!selected || selected.has(c.path) || c.importers?.some((p) => selected.has(p)))
+        (!selected || selected.has(c.path) || selected.has(c.lower?.path) || c.importers?.some((p) => selected.has(p)))
     )
     counts = countBy(eligible, 'kind')
     const buckets = new Map([...reviewKinds, ...indirect].map((k) => [k, []]))
@@ -532,7 +553,8 @@ const help = `Scan tracked JavaScript and TypeScript without running project cod
 
 --paths takes a JSON array of repository-relative paths. A shared module also matches
 its importing specs. --details adds test titles, suite names, lines and calls to inventory.
-Kinds: shared-registration, identical-body, body-prefix, observed-navigation, identical-assertions, assertion-prefix.
+Kinds: shared-registration, identical-body, body-prefix, observed-navigation, layer-overlap, layer-review, identical-assertions, assertion-prefix.
+Layer overlaps show concrete inputs and asserted outcomes at two test layers. Review the behavior at each boundary.
 
 Observed navigation rows show a request or response waiter, a navigation on the same receiver,
 and where the test awaits the waiter. The scanner recognizes adjacent statements or an awaited
@@ -713,3 +735,5 @@ if (
     process.exitCode = 1
   }
 }
+
+export { main as runScanner }
