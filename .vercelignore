@@ -1,0 +1,7 @@
+.agents/
+.github/
+agents/
+assets/
+tests/
+tools/
+**/__pycache__/

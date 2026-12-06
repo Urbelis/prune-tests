@@ -5,7 +5,7 @@
 
 <p align="center">Prune Tests helps your agent decide which checks to keep, remove, or move to a lower test layer. For a proposed cut, it can show which remaining test still catches the bug.</p>
 
-<p align="center">The skill includes a scanner for JavaScript and TypeScript tests and two scripts that check proposed cuts against Jest reports.</p>
+<p align="center">The skill includes a JavaScript and TypeScript scanner and two Jest report tools. The Codex plugin lets agents call the scanner and fault checker directly through MCP.</p>
 
 ![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
 
@@ -28,6 +28,23 @@ Follow INSTALL.md and test it.
 codex plugin marketplace add Urbelis/prune-tests
 codex plugin add prune-tests@urbelis
 ```
+
+The plugin exposes two local tools. `scan_tests` finds candidates for review. `verify_fault` checks whether a surviving Jest case passed in the restored run and failed at the expected assertion in the fault run.
+
+Other MCP clients can start the same tools with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs` from a clone of this repository.
+
+</details>
+
+<details>
+<summary>Connect to the hosted MCP tools</summary>
+
+The hosted scanner receives the files you select. The hosted fault checker receives the two Jest reports and the assertion details. Connect an MCP client to `https://prune-tests-mcp.vercel.app/mcp` over Streamable HTTP. In Codex, run this command.
+
+```sh
+codex mcp add prune-tests-hosted --url https://prune-tests-mcp.vercel.app/mcp
+```
+
+[Privacy policy](https://prune-tests-mcp.vercel.app/privacy) · [Terms of service](https://prune-tests-mcp.vercel.app/terms)
 
 </details>
 

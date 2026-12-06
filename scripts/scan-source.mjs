@@ -101,7 +101,8 @@ function runtimeModule(node) {
     return node.arguments[0].text
 }
 
-export function parseSource(filename, text) {
+export function parseSource(filename, text, deadline) {
+  let totalBodyBytes = 0
   const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true)
   const hash = syntaxHash(source)
   const tests = new Set(testNames),
@@ -175,6 +176,12 @@ export function parseSource(filename, text) {
     )
       return
 
+    if (deadline !== undefined) {
+      // A file can register the same large callback many times.
+      if (fn) totalBodyBytes += fn.body.end - fn.body.pos
+      if (totalBodyBytes > 1024 * 1024 || Date.now() > deadline)
+        throw new RangeError('Scan exceeded its processing budget.')
+    }
     const scope = [],
       contexts = []
     let eager = true,

@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+
+const project = fileURLToPath(new URL('../', import.meta.url))
+
+test('a fresh stdio client lists both tools and verifies positive and negative controls', async t => {
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'prune tests MCP '))
+  t.after(() => rm(temp, { recursive: true, force: true }))
+  const archive = path.join(temp, 'plugin.zip')
+  const extracted = path.join(temp, 'installed plugin')
+  execFileSync('python3', [path.join(project, 'tools/package_plugin.py'), archive])
+  execFileSync('python3', ['-m', 'zipfile', '-e', archive, extracted])
+  const server = path.join(extracted, 'server/index.cjs')
+  const client = new Client({ name: 'integration-test', version: '1' })
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [server], cwd: temp }))
+  t.after(() => client.close())
+
+  const { tools } = await client.listTools()
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['scan_tests', 'verify_fault'])
+  for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, true)
+
+  async function call(name, args) {
+    const reply = await client.callTool({ name, arguments: args })
+    assert.ok(!reply.isError, JSON.stringify(reply.content))
+    assert.deepEqual(reply.structuredContent, JSON.parse(reply.content[0].text))
+    return reply.structuredContent
+  }
+
+  const file = {
+    path: 'menu.test.ts',
+    content: [
+      "import { test, expect } from '@jest/globals'",
+      "test('counts choices', () => { expect(menu.count()).toBe(3) })",
+      "test('counts choices again', () => { expect(menu.count()).toBe(3) })",
+      "test('rejects a missing choice', () => { expect(menu.missing()).toBe(false) })",
+    ].join('\n'),
+  }
+  await writeFile(path.join(temp, file.path), file.content)
+  execFileSync('git', ['init', '-q'], { cwd: temp })
+  execFileSync('git', ['add', file.path], { cwd: temp })
+  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'Fixture'], { cwd: temp })
+  for (const input of [{ files: [file] }, { repo: temp }]) {
+    const result = await call('scan_tests', { ...input, kind: 'identical-body' })
+    assert.equal(result.total, 1)
+    assert.equal(result.rows[0].kind, 'identical-body')
+    assert.deepEqual(result.rows[0].cases.map(c => c.line), [2, 3])
+  }
+  const rejected = await client.callTool({ name: 'scan_tests', arguments: { files: [file], repo: temp } })
+  assert.equal(rejected.isError, true)
+
+  const [restoredJson, faultJson] = JSON.parse(execFileSync('python3', ['-c', [
+    "import json, runpy",
+    "fixture = runpy.run_path('tests/test_check_fault.py')['jest_report']",
+    "print(json.dumps([json.dumps(fixture()), json.dumps(fixture(True))]))",
+  ].join('\n')], { cwd: project, encoding: 'utf8' }))
+  const identity = {
+    suite: 'tests/menu.test.js', name: 'menu counts visible choices', line: 8,
+    matcher: 'toBe', message: 'Expected: 3', restoredRoot: '/restored', faultRoot: '/fault',
+  }
+  const restoredPath = path.join(temp, 'restored.json')
+  const faultPath = path.join(temp, 'fault.json')
+  await Promise.all([writeFile(restoredPath, restoredJson), writeFile(faultPath, faultJson)])
+  for (const pair of [{ restoredJson, faultJson }, { restoredPath, faultPath }]) {
+    assert.equal((await call('verify_fault', { ...identity, ...pair })).verified, true)
+    assert.equal((await call('verify_fault', { ...identity, ...pair, line: 9 })).verified, false)
+  }
+})

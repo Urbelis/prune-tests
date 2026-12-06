@@ -3,7 +3,9 @@ name: prune-tests
 description: Find duplicated JavaScript and TypeScript tests, review backend rules exercised through a web UI, and verify proposed cuts with Jest reports.
 ---
 
-Prepare a temporary copy of the audit tools before the first scan. Set `plugin_dir` to the absolute plugin root, two directories above this file. The directory package includes the runtime. A Git marketplace install retrieves the same runtime from the public release.
+Use `scan_tests` for duplicate candidates and `verify_fault` for evidence from two Jest runs. Compare setup, inputs, and assertions before recommending a cut. For a service rule tested through a browser, identify the service coverage and the browser behavior that must survive.
+
+For the full inventory, an edit check, or a Jest cut plan, prepare the command-line tools. Set `plugin_dir` to the absolute plugin root, two directories above this file. The directory package includes the runtime. A Git marketplace install retrieves the same command-line tools from the public release.
 
 ```sh
 set -e

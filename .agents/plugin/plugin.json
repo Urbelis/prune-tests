@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prune-tests",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Review duplicate JavaScript and TypeScript tests and find service rules tested through a web browser.",
   "author": {
     "name": "Urbelis",
@@ -13,12 +13,12 @@
     "com.openai": {
       "publication": {
         "countries": [],
-        "release_notes": "Initial Codex plugin for Prune Tests v0.1.2. Includes the test scanner and Jest report tools."
+        "release_notes": "Agents can now call the scanner and Jest fault checker directly through MCP."
       },
       "interface": {
         "displayName": "Prune Tests",
         "shortDescription": "Decide which tests to keep",
-        "longDescription": "Decide which JavaScript and TypeScript checks to keep, remove, or move to a lower layer. The scanner finds duplicate candidates. Your agent reviews browser tests for backend rules and uses the bundled tools to check proposed cuts against Jest reports. Requires a local Git checkout, Node.js 20 or later, and npm. The report tools use Python 3.9 or later.",
+        "longDescription": "Find duplicate candidates in JavaScript and TypeScript tests. Check whether a surviving Jest case passes in the restored run and fails at the expected assertion under a fault. Agents can call both tools directly on your computer. The skill also guides review of service rules tested through a browser. Local use requires Node.js 20 or later, Git for checkout scans, and Python 3.9 or later for report verification.",
         "developerName": "Urbelis",
         "category": "Developer Tools",
         "capabilities": [
@@ -27,6 +27,7 @@
         "websiteURL": "https://github.com/Urbelis/prune-tests",
         "supportURL": "https://github.com/Urbelis/prune-tests/issues",
         "privacyPolicyURL": "https://github.com/Urbelis/prune-tests/blob/main/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/Urbelis/prune-tests/blob/main/TERMS.md",
         "brandColor": "#15726E",
         "composerIcon": "./assets/prune-tests.png",
         "logo": "./assets/prune-tests.png",
