@@ -1,0 +1,15 @@
+{
+  "name": "urbelis",
+  "interface": {
+    "displayName": "Urbelis"
+  },
+  "plugins": [
+    {
+      "name": "prune-tests",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugin"
+      }
+    }
+  ]
+}

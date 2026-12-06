@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "prune-tests",
+  "version": "0.1.2",
+  "description": "Review duplicate JavaScript and TypeScript tests and find service rules tested through a web browser.",
+  "author": {
+    "name": "Urbelis",
+    "url": "https://github.com/Urbelis"
+  },
+  "homepage": "https://github.com/Urbelis/prune-tests",
+  "repository": "https://github.com/Urbelis/prune-tests",
+  "extensions": {
+    "com.openai": {
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial Codex plugin for Prune Tests v0.1.2. Includes the test scanner and Jest report tools."
+      },
+      "interface": {
+        "displayName": "Prune Tests",
+        "shortDescription": "Decide which tests to keep",
+        "longDescription": "Decide which JavaScript and TypeScript checks to keep, remove, or move to a lower layer. The scanner finds duplicate candidates. Your agent reviews browser tests for backend rules and uses the bundled tools to check proposed cuts against Jest reports. Requires a local Git checkout, Node.js 20 or later, and npm. The report tools use Python 3.9 or later.",
+        "developerName": "Urbelis",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://github.com/Urbelis/prune-tests",
+        "supportURL": "https://github.com/Urbelis/prune-tests/issues",
+        "privacyPolicyURL": "https://github.com/Urbelis/prune-tests/blob/main/PRIVACY.md",
+        "brandColor": "#15726E",
+        "composerIcon": "./assets/prune-tests.png",
+        "logo": "./assets/prune-tests.png",
+        "defaultPrompt": [
+          "Find duplicate tests in this repository and show which remaining tests catch the same bugs.",
+          "Which browser tests could move to a lower layer, and what browser behavior should stay covered?"
+        ]
+      },
+      "requires_local_executor": true
+    }
+  }
+}
