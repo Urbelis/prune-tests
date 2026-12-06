@@ -5,7 +5,7 @@
 
 <p align="center">Prune Tests helps your agent decide which checks to keep, remove, or move to a lower test layer. For a proposed cut, it can show which remaining test still catches the bug.</p>
 
-<p align="center">The skill includes a JavaScript and TypeScript scanner and two Jest report tools. The Codex plugin lets agents call the scanner and fault checker directly through MCP.</p>
+<p align="center">The JavaScript and TypeScript scanner flags browser checks to review at integration or unit level, and integration checks to review at unit level. Two Jest report tools help verify cuts. The Codex plugin lets agents call the scanner and fault checker directly through MCP.</p>
 
 ![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
 

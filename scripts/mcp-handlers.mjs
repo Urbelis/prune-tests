@@ -12,6 +12,8 @@ const kinds = [
   'identical-body',
   'body-prefix',
   'observed-navigation',
+  'layer-overlap',
+  'layer-review',
   'identical-assertions',
   'assertion-prefix',
 ]
@@ -60,7 +62,7 @@ function descriptors(hosted) {
         (hosted
           ? 'Select only files intended for the Prune Tests hosted service. It receives their full contents. '
           : 'Read selected JavaScript or TypeScript files or a local Git checkout. ') +
-        'Find ranked static review candidates without running project code. Include related sources for relative imports. A match needs independent review.',
+        'Find duplicates and possible moves from end-to-end to integration or unit, or from integration to unit. Include related tests and implementation files. Findings require review and do not establish fault coverage.',
       inputSchema: {
         type: 'object',
         additionalProperties: false,
@@ -306,14 +308,30 @@ function trackedSnapshot(repo) {
 
 function candidate(row) {
   const label = (value) => String(value).slice(0, 160)
-  const cases = row.cases.map((c) => ({
+  const caseSummary = (c) => ({
     title: label(c.title),
     line: c.line,
     end: c.end,
     suite: Array.isArray(c.suite) ? c.suite.slice(0, 8).map(label) : label(c.suite ?? ''),
     parameterized: c.parameterized,
-  }))
+  })
+  const cases = row.cases.map(caseSummary)
   const summary = { kind: row.kind, path: row.path, runner: row.runner, cases }
+  if (row.kind === 'layer-overlap' || row.kind === 'layer-review') {
+    const { fromLayer, toLayer, lower, evidence, preserve, requirement } = row
+    // Keep literal input types intact. For large fixtures, return source lines for inspection.
+    const compact = JSON.stringify(evidence).length <= 2400 ? evidence : {
+      abbreviated: true, pattern: evidence.pattern,
+      higherLine: evidence.higherLine, lowerLine: evidence.lowerLine,
+      setupLine: evidence.setupLine, assertionLine: evidence.assertionLine,
+    }
+    return {
+      ...summary, fromLayer, toLayer, reviewOnly: true, evidence: compact,
+      ...(lower ? { lower: { path: lower.path, runner: lower.runner, ...caseSummary(lower) } } : {}),
+      ...(preserve ? { preserve } : {}),
+      ...(requirement ? { requirement } : {}),
+    }
+  }
   if (row.importers)
     return { ...summary, importerCount: row.importers.length, importers: row.importers.slice(0, 5) }
   if (row.observation) {

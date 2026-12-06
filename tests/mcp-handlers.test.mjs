@@ -23,6 +23,49 @@ const suite = [
   '})',
 ].join('\n')
 
+test('local and hosted tool interfaces return both ends of a proposed layer move', async () => {
+  const files = [
+    file('meter.spec.ts', `import { test, expect } from '@playwright/test'
+      test('enter a reading', async ({ page }) => {
+        await page.getByLabel('Meter').fill('orange')
+        await expect(page.getByRole('alert')).toHaveText('Use a numeric reading')
+      })`),
+    file('rules.ts', "export const message = (value: string) => isNaN(Number(value)) ? 'Use a numeric reading' : ''"),
+    file('rules.test.ts', `import { test, expect } from '@jest/globals'
+      import { message } from './rules'
+      test('rejects a word', () => { expect(message('orange')).toBe('Use a numeric reading') })`),
+  ]
+  for (const scan of [scanTests, callScan]) {
+    const result = await scan({ files, kind: 'layer-overlap' })
+    assert.equal(result.total, 1)
+    const [row] = result.rows
+    assert.equal(row.path, 'meter.spec.ts')
+    assert.equal(row.fromLayer, 'e2e')
+    assert.equal(row.toLayer, 'unit')
+    assert.equal(row.lower.path, 'rules.test.ts')
+    assert.equal(row.lower.title, 'rejects a word')
+    assert.equal(row.evidence.outcome, 'Use a numeric reading')
+    assert.equal(row.reviewOnly, true)
+  }
+})
+
+test('a hosted review lead asks for a replacement without naming a survivor', async () => {
+  const files = [file('desk.spec.ts', `import { test, expect } from '@playwright/test'
+    test('shows an offline notice', async ({ page }) => {
+      await page.route('**/open', route => route.fulfill({ status: 503 }))
+      await page.goto('/desk')
+      await expect(page.getByText('Temporarily offline')).toBeVisible()
+    })`)]
+  const { rows } = await callScan({ files, kind: 'layer-review' })
+  assert.equal(rows.length, 1)
+  const [row] = rows
+  assert.equal(row.reviewOnly, true)
+  assert.equal(row.toLayer, 'integration')
+  assert.equal(row.evidence.status, 503)
+  assert.ok(row.preserve && row.requirement)
+  assert.equal(row.lower, undefined)
+})
+
 function temp(t) {
   const result = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'prune-handler-')))
   t.after(() => fs.rmSync(result, { recursive: true, force: true }))
