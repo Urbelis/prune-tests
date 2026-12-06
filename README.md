@@ -3,71 +3,9 @@
   Prune Tests
 </h1>
 
-<p align="center">Prune Tests helps your agent decide which checks to keep, remove, or move to a lower test layer. For a proposed cut, it can show which remaining test still catches the bug.</p>
+> Can I remove the zero-night test? Which other test would fail if a guest could book zero nights?
 
-<p align="center">The JavaScript and TypeScript scanner flags browser checks to review at integration or unit level, and integration checks to review at unit level. Two Jest report tools help verify cuts. The Codex plugin lets agents call the scanner and fault checker directly through MCP.</p>
-
-![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
-
-[Install with your agent](#install-with-your-agent) · [Walk through a review](#audit-a-repository)
-
-## Install with your agent
-
-Paste this into Codex, Claude Code, or another agent that supports skills.
-
-```text
-Install this skill for me.
-github.com/Urbelis/prune-tests
-Follow INSTALL.md and test it.
-```
-
-[Installation steps for agents](INSTALL.md)
-
-<details>
-<summary>Install as a Codex plugin</summary>
-
-```sh
-codex plugin marketplace add Urbelis/prune-tests
-codex plugin add prune-tests@urbelis
-```
-
-The plugin exposes two local tools. `scan_tests` finds pruning candidates and test quality warnings. `verify_fault` checks whether a surviving Jest case passed in the restored run and failed at the expected assertion in the fault run.
-
-Other MCP clients can start the same tools with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs` from a clone of this repository.
-
-</details>
-
-<details>
-<summary>Connect to the hosted MCP tools</summary>
-
-The hosted scanner receives the files you select. The hosted fault checker receives the two Jest reports and the assertion details. Connect an MCP client to `https://prune-tests-mcp.vercel.app/mcp` over Streamable HTTP. In Codex, run this command.
-
-```sh
-codex mcp add prune-tests-hosted --url https://prune-tests-mcp.vercel.app/mcp
-```
-
-[Privacy policy](https://prune-tests-mcp.vercel.app/privacy) · [Terms of service](https://prune-tests-mcp.vercel.app/terms)
-
-</details>
-
-## Audit a repository
-
-Start with a read-only audit. You can inspect a proposed diff, approve individual edits, or stop after the report.
-
-> **You:** Use prune-tests to audit this repo. Leave my working tree unchanged. Show me what you would change, which test still catches the bug, and what needs to stay.
-
-### Example review for a fictional booking app
-
-**Agent:** I reviewed 200 tests and tried two changes in a temporary copy. Your working tree is unchanged.
-
-| Proposed change | What I checked |
-| --- | --- |
-| Remove the zero-night test in `tests/stay.test.ts`. | Another test in the same file already checks zero and negative stays. Both tests failed when I made zero nights valid. |
-| Move fee rounding from `tests/checkout.spec.ts` to `tests/fees.test.ts`. | The browser test and the replacement unit test both caught a fee rounded down by a cent. The checkout journey would still check the price shown to the guest. |
-
-> **You:** Show me the diff for the zero-night test first.
-
-**Agent:** Here is the proposed edit to `tests/stay.test.ts`.
+Prune Tests helps your agent review JavaScript and TypeScript tests. In this fictional booking app, the agent proposes one deletion.
 
 ```diff
 -test('rejects a zero-night stay', () => {
@@ -79,11 +17,73 @@ Start with a read-only audit. You can inspect a proposed diff, approve individua
  })
 ```
 
-> **You:** Apply that diff. Leave fee rounding in the browser.
+The second test covers both `0` and `-1`. In a temporary copy, the agent changes the booking rule to allow zero nights. The standalone test and the `0` row both fail. After the deletion, the `0` row still catches the bug.
 
-**Final report:** Removed one duplicate from `tests/stay.test.ts`. All 199 remaining tests passed. The checkout suite still covers fee rounding.
+## What does a warning look like?
 
-**Decision:** Review the applied change with `git diff -- tests/stay.test.ts` before committing.
+Prune Tests also flags problems in the tests you keep. This Jest assertion from SWR checks the result of a cache update.
+
+```js
+expect(globalMutate(key, Promise.resolve('data'))).resolves.toBe('data')
+```
+
+> High · `discarded-async-assertion` · `test/use-swr-local-mutation.test.tsx:320:5`
+>
+> This code discards the assertion promise. Await or return it so Jest waits for the result.
+
+Here, add `await` before `expect` so Jest waits for the result and the test continues to its next assertion. [See the original SWR test.](https://github.com/vercel/swr/blob/8148ef012fd5b317d1e8ec2da4b2ca0673f63c0f/test/use-swr-local-mutation.test.tsx#L317-L326)
+
+## Install with your agent
+
+Paste this into Codex, Claude Code, or another agent that supports skills.
+
+```text
+Install the Prune Tests skill from https://github.com/Urbelis/prune-tests
+Follow INSTALL.md and check that the scanner runs.
+```
+
+[Full installation instructions](INSTALL.md)
+
+<details>
+<summary>Install as a Codex plugin</summary>
+
+```sh
+codex plugin marketplace add Urbelis/prune-tests
+codex plugin add prune-tests@urbelis
+```
+
+The plugin runs two tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward.
+
+Other MCP clients can start the same tools from a clone of this repository with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs`.
+
+</details>
+
+<details>
+<summary>Connect to the hosted MCP tools</summary>
+
+The hosted scanner receives the files you select. To check a proposed test removal, send the hosted fault checker two Jest reports and the assertion details. Connect an MCP client to `https://prune-tests-mcp.vercel.app/mcp` over Streamable HTTP. Use this command in Codex.
+
+```sh
+codex mcp add prune-tests-hosted --url https://prune-tests-mcp.vercel.app/mcp
+```
+
+[Privacy policy](https://prune-tests-mcp.vercel.app/privacy) · [Terms of service](https://prune-tests-mcp.vercel.app/terms)
+
+</details>
+
+## Audit a repository
+
+Open your repository and ask for a read-only review.
+
+> Review my tests and leave my working tree unchanged. Show me one test I can remove, which other test catches the same bug, and any warnings I should review.
+
+You can also ask which checks belong in integration or unit tests. In the booking app, the agent tries moving fee rounding from a browser test to a unit test. Rounding a fee down by one cent makes both tests fail. The browser test can still check the price shown to the guest.
+
+After reviewing both proposals, you can approve just one.
+
+> Apply the zero-night diff. Leave the fee-rounding check in the browser test.
+
+Ask the agent to rerun the affected tests, then inspect the edit with `git diff -- tests/stay.test.ts`.
 
 <details>
 <summary>Run the scanner from the command line</summary>
@@ -102,7 +102,7 @@ node "$scanner" query --index "$index" --view warnings
 
 ### Test quality warnings
 
-The scan summary counts warnings by level. Open the warnings view to see each location and suggested fix. In MCP, call `scan_tests` with the same files or checkout and `view: "warnings"`.
+The scan summary counts warnings by level. Ask your agent to show the warnings to see each location and suggested fix. With an MCP client, call `scan_tests` with the same files or checkout and `view: "warnings"`.
 
 | Level | Warning | Suggested fix |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ The scan summary counts warnings by level. Open the warnings view to see each lo
 
 Playwright collects focused tests even inside skipped suites. The scanner reports those focus markers because they can trigger `--forbid-only`.
 
-The MCP tool accepts individual JavaScript and TypeScript files. For tests that use globals such as `it`, include the runner configuration file, such as `jest.config.js`. If only the `test` script in `package.json` identifies the runner, scan the local Git checkout. For a test that imports an extended Playwright runner, include its fixture module.
+When supplying individual JavaScript or TypeScript files, include the runner configuration for tests that use globals such as `it`. If only the `test` script in `package.json` identifies the runner, scan the local Git checkout. If a test imports an extended Playwright runner, include its fixture module.
 
 To keep an intentional exception, place a comment directly above the reported line. Name the warning and give the reason.
 
@@ -121,4 +121,4 @@ To keep an intentional exception, place a comment directly above the reported li
 await page.waitForTimeout(100)
 ```
 
-[Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py)
+[Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py) · [Animated test pyramid](assets/test-pyramid.gif)
