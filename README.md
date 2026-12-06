@@ -56,6 +56,14 @@ In the repository you want to review, try this prompt.
 
 Your agent reports what changed, which test still covers each cut, and which checks ran. Look for the **Decision** line at the end. It names the proposal to approve, links the edit to review when available, or says “Nothing to approve.”
 
+### Example run (redacted)
+
+> I reviewed the browser test for a saved address. It compares the response status and address fields with the values supplied by its own mock.
+>
+> In a temporary copy, I removed those comparisons. The test passed in Chromium. It still failed when the page showed the wrong name or skipped the address GET on reload.
+>
+> **Decision:** Approve removing the mock response comparisons. Keep the checks for the address on screen and the GET on reload.
+
 <details>
 <summary>Run the scanner from the command line</summary>
 
