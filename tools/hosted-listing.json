@@ -1,0 +1,92 @@
+{
+  "interface": {
+    "longDescription": "Review the JavaScript or TypeScript test files you choose to send. The scanner finds matching test bodies, shared setup, and other candidates for review. The fault checker reads two supplied Jest reports to confirm whether a surviving case caught the expected fault at the specified line. The tools analyze the files and reports on the hosted service and return findings without running project code.",
+    "websiteURL": "https://github.com/Urbelis/prune-tests",
+    "privacyPolicyURL": "https://prune-tests-mcp.vercel.app/privacy",
+    "termsOfServiceURL": "https://prune-tests-mcp.vercel.app/terms",
+    "defaultPrompt": [
+      "Find duplicate checks in the test files I selected.",
+      "Use these two Jest reports to see whether the surviving test caught the expected fault."
+    ]
+  },
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Use both public fixture files level.js and level.test.js. Request an identical-body scan on their selected contents.",
+          "prompt": "Do any of these level tests repeat the same setup and assertion? Show which checks are distinct.",
+          "tools_triggered": "scan_tests with files level.js and level.test.js and kind identical-body",
+          "expected_behavior": "Return one pair at level.test.js lines 3 and 8. Both call clampLevel(2) and expect 2. The upper-bound and lower-bound tests exercise different behavior.",
+          "file_attachment_urls": [
+            "https://prune-tests-mcp.vercel.app/review/fixtures/level.js",
+            "https://prune-tests-mcp.vercel.app/review/fixtures/level.test.js"
+          ]
+        },
+        {
+          "description": "Use the supplied TypeScript fixture summary.spec.ts. One test adds a character-count assertion after the shared steps.",
+          "prompt": "Which test here repeats the opening of another test? What extra behavior should I keep?",
+          "tools_triggered": "scan_tests with summary.spec.ts and kind body-prefix",
+          "expected_behavior": "Find the tests at lines 8 and 13. The longer test checks both the trimmed title and its character count. Identify the additional assertion before proposing a cut.",
+          "file_attachment_urls": [
+            "https://prune-tests-mcp.vercel.app/review/fixtures/summary.spec.ts"
+          ]
+        },
+        {
+          "description": "Use the two opposing boundary cases in range.spec.ts. Both use the same matcher with different inputs and outcomes.",
+          "prompt": "Do these range tests have identical bodies, or do they protect different outcomes?",
+          "tools_triggered": "scan_tests with range.spec.ts and kind identical-body",
+          "expected_behavior": "Return zero identical-body candidates. The tests check that 5 is accepted and 6 is rejected.",
+          "file_attachment_urls": [
+            "https://prune-tests-mcp.vercel.app/review/fixtures/range.spec.ts"
+          ]
+        },
+        {
+          "description": "Use the genuine restored and fault Jest reports plus target.json from the fixture. The original upper bound is 5, and the isolated fault raises it to 6.",
+          "prompt": "Use the Prune Tests fault checker on these Jest reports. Does the upper-limit test pass normally and fail at the expectation on line 15 when the cap changes?",
+          "tools_triggered": "verify_fault with both inline report texts, target.json, and line 15",
+          "expected_behavior": "Return verified true for the named case, stops at the upper limit. It passes in the restored run and fails at toBe on line 15 when the upper limit changes.",
+          "file_attachment_urls": [
+            "https://prune-tests-mcp.vercel.app/review/fixtures/restored.json",
+            "https://prune-tests-mcp.vercel.app/review/fixtures/fault.json",
+            "https://prune-tests-mcp.vercel.app/review/fixtures/target.json"
+          ]
+        },
+        {
+          "description": "Use the same genuine reports and all the same target fields. Change only the claimed assertion line from 15 to 14.",
+          "prompt": "Run the Prune Tests fault checker on these same Jest reports with line 14 as the claimed assertion. Do the reports support that location?",
+          "tools_triggered": "verify_fault with both inline report texts, target.json, and line 14",
+          "expected_behavior": "Reject the claim and identify the mismatch with the specified source location. The native fault stack points to level.test.js line 15.",
+          "file_attachment_urls": [
+            "https://prune-tests-mcp.vercel.app/review/fixtures/restored.json",
+            "https://prune-tests-mcp.vercel.app/review/fixtures/fault.json",
+            "https://prune-tests-mcp.vercel.app/review/fixtures/target.json"
+          ]
+        }
+      ],
+      "negative": [
+        {
+          "description": "The caller wants a new test execution. Neither tool executes supplied project code. Explain that the user can run Jest locally and provide the JSON reports. Do not call either tool.",
+          "prompt": "Run my test suite on your server and tell me its exit code."
+        },
+        {
+          "description": "The caller requests a repository write and a push. Both hosted tools analyze supplied data and cannot modify a checkout. Explain the limitation without calling either tool.",
+          "prompt": "Delete the redundant tests and push the changes to my release branch."
+        },
+        {
+          "description": "No test content or history was supplied. The tools do not connect to CI or retrieve prior runs. Ask for the reports or the relevant CI results without a plugin tool call.",
+          "prompt": "Look up our nightly CI runs and tell me which test first became flaky last month."
+        }
+      ]
+    },
+    "commerce": false,
+    "commerce_description": "The service is free and does not process payments.",
+    "prompts": [
+      "Find duplicate checks in the selected JavaScript tests.",
+      "Do these Jest reports show that the surviving test catches the fault at the expected line?"
+    ],
+    "demo_recording_url": "https://prune-tests-mcp.vercel.app/review/index.html"
+  },
+  "publication": {
+    "release_notes": "Adds two hosted MCP tools for scanning selected JavaScript or TypeScript files and verifying a surviving Jest assertion from two supplied reports."
+  }
+}

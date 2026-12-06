@@ -1,0 +1,9 @@
+{
+  "restoredRoot": "/private/tmp/prune-tests-review-mqt9lm6m/restored",
+  "faultRoot": "/private/tmp/prune-tests-review-mqt9lm6m/fault",
+  "suite": "level.test.js",
+  "name": "stops at the upper limit",
+  "line": 15,
+  "matcher": "toBe",
+  "message": "Expected: 5"
+}

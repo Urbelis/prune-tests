@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "mkdir -p public && cp PRIVACY.md TERMS.md public/",
+  "outputDirectory": "public",
+  "functions": {
+    "api/mcp.js": { "maxDuration": 30 },
+    "api/fault.py": { "maxDuration": 15, "includeFiles": "scripts/*.py", "excludeFiles": "{node_modules/**,.agents/**,tests/**,assets/**}" }
+  },
+  "redirects": [
+    { "source": "/", "destination": "https://github.com/Urbelis/prune-tests", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/privacy", "destination": "/PRIVACY.md" },
+    { "source": "/terms", "destination": "/TERMS.md" }
+  ],
+  "headers": [
+    { "source": "/(privacy|terms)", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] },
+    { "source": "/review/fixtures/:file*", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }
+  ]
+}

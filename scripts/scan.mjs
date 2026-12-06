@@ -78,7 +78,7 @@ function resolver(root, tracked) {
   }
 }
 
-function runnerDirectory(files, root) {
+function runnerDirectory(files, read) {
   const hints = new Map()
   for (const filename of files) {
     const name = path.posix.basename(filename)
@@ -90,7 +90,7 @@ function runnerDirectory(files, root) {
     } else if (name === 'package.json') {
       let pkg
       try {
-        pkg = JSON.parse(fs.readFileSync(path.join(root, filename), 'utf8'))
+        pkg = JSON.parse(read(filename))
       } catch {
         continue
       }
@@ -193,7 +193,7 @@ function importingSpecs(start, reverse, named) {
   return { importers: results.sort(compareText), exampleChain }
 }
 
-function navigationCandidates(tests, helpers, reverse, named) {
+function navigationCandidates(tests, helpers, reverse, named, bounded = false) {
   const result = []
   const byName = new Map()
   for (const helper of helpers) {
@@ -209,6 +209,7 @@ function navigationCandidates(tests, helpers, reverse, named) {
       const { observed, invocations, stubs } = navigation
       function add(source, observation, link, callSite) {
         const { observer, trigger, completion, resultAssertions } = observation
+        if (bounded && result.length >= 500) throw new RangeError('Too many navigation observations in this scan.')
         const routeStubs = stubs.filter((stub) => stub.routeLine < callSite.line)
         result.push({
           kind: navigationKind,
@@ -268,7 +269,61 @@ export function buildIndex(directory) {
   const tracked = trackedFiles(root),
     pathSet = new Set(tracked)
   const resolve = resolver(root, pathSet)
-  const selectRunner = runnerDirectory(tracked, root)
+  const read = (filename) => fs.readFileSync(path.join(root, filename), 'utf8')
+  const readSource = (filename) => {
+    const absolute = path.join(root, filename)
+    if (
+      !fs.existsSync(absolute) ||
+      !fs.lstatSync(absolute).isFile() ||
+      path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
+    ) return undefined
+    return read(filename)
+  }
+  const index = indexCatalog(
+    tracked, readSource, (specifier, importer) => resolve(specifier, path.join(root, importer)),
+    runnerDirectory(tracked, read)
+  )
+  return {
+    version: index.version,
+    revision: git(root, 'rev-parse', 'HEAD').trim(),
+    trackedChanges: Boolean(git(root, 'status', '--porcelain', '--untracked-files=no').trim()),
+    ...index,
+  }
+}
+
+// Resolve relative module names against this snapshot only. Never consult host configuration or packages.
+export function buildSourceIndex(files) {
+  const tracked = [...files.keys()].sort(compareText)
+  const folders = new Set(['/'])
+  for (const filename of tracked) {
+    let folder = path.posix.dirname('/' + filename)
+    while (!folders.has(folder)) {
+      folders.add(folder)
+      folder = path.posix.dirname(folder)
+    }
+  }
+  const host = {
+    fileExists: (name) => files.has(name.slice(1)),
+    readFile: (name) => files.get(name.slice(1)),
+    directoryExists: (dir) => folders.has(dir),
+    getCurrentDirectory: () => '/',
+    useCaseSensitiveFileNames: true,
+  }
+  const options = { moduleResolution: ts.ModuleResolutionKind.Node10 }
+  const cache = ts.createModuleResolutionCache('/', (name) => name, options)
+  function resolve(specifier, importer) {
+    if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined
+    const result = ts.resolveModuleName(specifier, '/' + importer, options, host, cache).resolvedModule
+    const name = result?.resolvedFileName.slice(1)
+    return files.has(name) ? name : undefined
+  }
+  const read = (name) => files.get(name)
+  return indexCatalog(tracked, read, resolve, runnerDirectory(tracked, read), true)
+}
+
+function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
+  const deadline = bounded ? Date.now() + 5000 : Infinity
+  let pairBudget = 50000
   const tests = [],
     helpers = [],
     files = [],
@@ -278,16 +333,18 @@ export function buildIndex(directory) {
     named = new Set()
   let parsed = 0
   for (const filename of tracked.filter((p) => sourceFile.test(p))) {
-    const absolute = path.join(root, filename)
-    if (
-      !fs.existsSync(absolute) ||
-      !fs.lstatSync(absolute).isFile() ||
-      path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
-    ) {
+    const content = read(filename)
+    if (content === undefined) {
       diagnostics.push({ path: filename, reason: 'Missing or non-regular tracked source' })
       continue
     }
-    const result = parseSource(filename, fs.readFileSync(absolute, 'utf8'))
+    if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+    const result = parseSource(filename, content, bounded ? deadline : undefined)
+    if (bounded) {
+      const count = result.cases.length
+      pairBudget -= count * (count - 1) / 2
+      if (pairBudget < 0) throw new RangeError('Too many test comparisons in this scan.')
+    }
     parsed++
     if (result.errors.length) {
       diagnostics.push({ path: filename, reason: 'Parse error', errors: result.errors })
@@ -295,7 +352,7 @@ export function buildIndex(directory) {
     }
     const targets = new Map()
     for (const specifier of result.imports) {
-      const target = resolve(specifier, absolute)
+      const target = resolve(specifier, filename)
       if (!target) continue
       targets.set(specifier, target)
       if (!reverse.has(target)) reverse.set(target, new Set())
@@ -353,19 +410,15 @@ export function buildIndex(directory) {
       })
     }
   }
-  const sources = sourceReader(
-    (filename) => fs.readFileSync(path.join(root, filename), 'utf8'),
-    (specifier, importer) => resolve(specifier, path.join(root, importer))
-  )
-  const navigation = navigationCandidates(tests, helpers, reverse, named)
+  const sources = sourceReader(read, resolve)
+  const navigation = navigationCandidates(tests, helpers, reverse, named, bounded)
   for (const row of navigation) {
+    if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
     row.editBoundary = editBoundary(row, sources, sharedObserver(row, navigation))
     candidates.push(row)
   }
   return {
     version: 1,
-    revision: git(root, 'rev-parse', 'HEAD').trim(),
-    trackedChanges: Boolean(git(root, 'status', '--porcelain', '--untracked-files=no').trim()),
     compiler: ts.version,
     trackedFiles: tracked.length,
     parsedSources: parsed,
@@ -649,6 +702,7 @@ function main(argv) {
 const entry = process.argv[1]
 if (
   entry &&
+  import.meta.url &&
   fs.existsSync(entry) &&
   fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url))
 ) {
