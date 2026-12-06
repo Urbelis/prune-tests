@@ -87,6 +87,6 @@
     "demo_recording_url": "https://prune-tests-mcp.vercel.app/review/index.html"
   },
   "publication": {
-    "release_notes": "Adds two hosted MCP tools for scanning selected JavaScript or TypeScript files and verifying a surviving Jest assertion from two supplied reports."
+    "release_notes": "Find checks in the selected files that can move to a lower test layer. Each run ends with a review and a decision."
   }
 }
