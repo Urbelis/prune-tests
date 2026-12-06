@@ -125,7 +125,28 @@ test('CLI starts through a symlinked scripts directory', () => {
   const alias = path.join(workspace, 'linked scripts')
   fs.symlinkSync(path.dirname(cli), alias, 'dir')
   const help = execFileSync(process.execPath, [path.join(alias, 'scan.mjs'), '--help'], { encoding: 'utf8' })
-  assert.match(help, /scan\.mjs index --repo DIR --out FILE/)
+  assert.match(help, /scan\.mjs index --repo DIR \[--out FILE\]/)
+})
+
+test('successive audits get distinct, queryable indexes in the temporary directory', () => {
+  const tmp = fs.mkdtempSync(path.join(workspace, 'audits with spaces-'))
+  const existing = path.join(tmp, 'test-index.json')
+  fs.writeFileSync(existing, 'earlier audit')
+  const env = { ...process.env, TMPDIR: tmp, TMP: tmp, TEMP: tmp }
+  const scan = (...args) => {
+    const result = spawnSync(process.execPath, [cli, ...args], { cwd: repo, env, encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  const first = scan('index', '--repo', '.').indexPath
+  const second = scan('index', '--repo', '.').indexPath
+  assert.notEqual(first, second)
+  for (const file of [first, second]) {
+    assert.equal(path.dirname(fs.realpathSync(file)), fs.realpathSync(tmp))
+    if (process.platform !== 'win32') assert.equal(fs.statSync(file).mode & 0o077, 0)
+    assert.ok(scan('query', '--index', file, '--kind', 'identical-body').total > 0)
+  }
+  assert.equal(fs.readFileSync(existing, 'utf8'), 'earlier audit')
 })
 
 test('CLI indexes a clean checkout, pages from a path list, and preserves existing files and Git metadata', () => {

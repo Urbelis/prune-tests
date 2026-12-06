@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -469,7 +471,7 @@ export function queryIndex(index, options = {}) {
 
 const help = `Scan tracked JavaScript and TypeScript without running project code.
 
-  node scripts/scan.mjs index --repo DIR --out FILE
+  node scripts/scan.mjs index --repo DIR [--out FILE]
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory]
       [--runner jest|playwright|vitest|unknown] [--kind KIND] [--paths FILE]
@@ -489,7 +491,8 @@ fulfillment in the test does not prove which response satisfied the waiter.
 The default page alternates structural and observed-navigation kinds before assertion-only matches. Within each kind
 it rotates files, starting with longer assertion-bearing matches. Inventory lists case tables
 and repeated literal calls first. Runner labels use imports, configuration names, and
-package test commands. The index destination must be a new file outside Git metadata. Test declarations are static, not expanded runner results. Static
+package test commands. By default, index creates a temporary file and reports its absolute path in indexPath.
+With --out, choose a new file outside Git metadata. Test declarations are static, not expanded runner results. Static
 imports can be conditional or type-erased. Pairs share a lexical scope and registration inputs.
 Matching assertion text can still exercise different setup or conditions. Follow helpers and
 requests before assigning service ownership or removing a check.`
@@ -585,20 +588,22 @@ function main(argv) {
   )
   opts.details = { type: 'boolean' }
   const { values } = parseArgs({ args, options: opts })
-  if (command === 'index' && values.repo && values.out) {
+  if (command === 'index' && values.repo) {
     const root = git(values.repo, 'rev-parse', '--show-toplevel').trim()
-    const out = newIndexPath(root, values.out)
+    const destination = values.out ?? path.join(os.tmpdir(), `prune-tests-${randomUUID()}.json`)
+    const out = newIndexPath(root, destination)
     const index = buildIndex(root)
     const temp = fs.mkdtempSync(path.join(path.dirname(out), '.scan-'))
     try {
       const file = path.join(temp, 'index.json')
-      fs.writeFileSync(file, JSON.stringify(index) + '\n')
+      fs.writeFileSync(file, JSON.stringify(index) + '\n', { mode: values.out === undefined ? 0o600 : 0o666 })
       fs.linkSync(file, out) // Publish atomically and fail if another writer created the destination.
     } finally {
       fs.rmSync(temp, { recursive: true, force: true })
     }
     console.log(
       JSON.stringify({
+        ...(values.out === undefined ? { indexPath: out } : {}),
         version: index.version,
         revision: index.revision,
         trackedChanges: index.trackedChanges,
