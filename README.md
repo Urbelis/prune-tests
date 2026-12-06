@@ -1,23 +1,41 @@
 # Prune tests
 
-Install the skill from a clone of this repository.
+Find overlapping test behavior, review service rules exercised through a browser, and check which tests still catch a defect after a cut.
+
+## Install
+
+The scanner uses Node.js 20 or later and the TypeScript parser shipped with the skill. The Jest report checkers use Python 3. Run the following commands from a clone of this repository.
 
 ```sh
 skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/prune-tests"
 mkdir -p "$skill_dir/scripts"
-cp SKILL.md "$skill_dir/"
-cp scripts/check_cuts.py scripts/check_fault.py "$skill_dir/scripts/"
+cp SKILL.md package.json package-lock.json "$skill_dir/"
+cp scripts/*.mjs scripts/*.py "$skill_dir/scripts/"
+npm ci --prefix "$skill_dir" --omit=dev --ignore-scripts
 ```
 
-Open a new chat and ask `$prune-tests` to review a suite.
+Open a new chat and ask `$prune-tests` to audit a repository.
 
-Both commands use Python 3 and Jest reports saved with `jest --json --outputFile=<file>`. Run them from the reported checkout or pass the checkout roots listed in their help.
+## Scan a checkout
 
 ```sh
-python3 scripts/check_cuts.py --before before.json --after after.json --plan cuts.json
-python3 scripts/check_fault.py --help
+index_dir=$(mktemp -d)
+node "$skill_dir/scripts/scan.mjs" index --repo . --out "$index_dir/index.json"
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --view candidates
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --view inventory
 ```
 
-`check_cuts.py --help` includes a cut plan. `check_fault.py` checks whether a named survivor failed at the expected assertion under a deliberate fault.
+The scanner reads tracked JavaScript and TypeScript. Its output can contain private paths and test titles. The candidate view locates shared registrations and repeated statements or assertions. Compare setup and inputs before removing a case. Use the inventory view to find browser checks whose outcome is decided by a service.
 
-Run the three examples with `python3 tests/test_pruning_examples.py -v`. They compare the faults each proposed suite catches. [Executable examples](tests/test_pruning_examples.py)
+## Verify a cut or a deliberate fault
+
+Capture each Jest run with `jest --json --outputFile=<file>`. Run the checkers from the reported checkout or pass the corresponding checkout roots.
+
+```sh
+python3 "$skill_dir/scripts/check_cuts.py" --before before.json --after after.json --plan cuts.json
+python3 "$skill_dir/scripts/check_fault.py" --help
+```
+
+The cut checker verifies that a named survivor passed after the change. The fault checker verifies a single expected failure from its suite, test name, source line, and diagnostic. Use `--matcher` for a native Jest matcher or `--query-error` for a Testing Library query failure. If the stack omits the query name, pass `--query-error missing` or `--query-error multiple` to verify the error category and source line. See the command help for the exact message format.
+
+[Runnable coverage examples](tests/test_pruning_examples.py)
