@@ -283,5 +283,5 @@ export function parseSource(filename, text, deadline) {
     ts.forEachChild(node, visit)
   }
   visit(source)
-  return { cases, imports: [...imports], namedImports, navigationHelpers: navigationHelpers(source, expectations, tests), errors }
+  return { source, cases, imports: [...imports], namedImports, navigationHelpers: navigationHelpers(source, expectations, tests), errors }
 }

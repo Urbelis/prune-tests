@@ -9,6 +9,9 @@ import { parseArgs } from 'node:util'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { testWarnings } from './scan-warnings.mjs'
+import { playwrightFixtureResolver } from './scan-fixtures.mjs'
+import { unsuppressedWarnings } from './warning-suppressions.mjs'
 import { sourceReader, editBoundary, validateSourceEdit } from './scan-edit.mjs'
 
 const sourceFile = /\.[cm]?[jt]sx?$/i
@@ -18,6 +21,9 @@ const strong = ['shared-registration', 'identical-body', 'body-prefix']
 const navigationKind = 'observed-navigation'
 const reviewKinds = [...strong, navigationKind, 'layer-overlap', 'layer-review']
 const indirect = ['identical-assertions', 'assertion-prefix']
+export const candidateKinds = [...reviewKinds, ...indirect]
+export const warningKinds = ['focused-test', 'discarded-async-assertion', 'fixed-browser-wait']
+export const warningLevels = ['high', 'medium', 'review']
 const runnerModules = new Map([
   ['@jest/globals', 'jest'],
   ['vitest', 'vitest'],
@@ -324,6 +330,7 @@ export function buildSourceIndex(files) {
 
 function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   const deadline = bounded ? Date.now() + 5000 : Infinity
+  const isFixtureTest = playwrightFixtureResolver(read, resolve)
   let pairBudget = 50000
   const layerCases = [],
     parsedSources = new Set()
@@ -331,6 +338,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     helpers = [],
     files = [],
     candidates = [],
+    warnings = [],
     diagnostics = [],
     reverse = new Map(),
     named = new Set()
@@ -365,9 +373,22 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     for (const helper of result.navigationHelpers) helpers.push({ ...helper, path: filename })
     const isNamed = namedSpec.test(filename)
     if (isNamed) named.add(filename)
-    if (!isNamed && !result.cases.length) continue
     const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
+    if (!isNamed && !result.cases.length && !importedRunners.size) continue
     const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
+    const warningRunners = new Set(importedRunners)
+    if (runner !== 'unknown') warningRunners.add(runner)
+    // A project fixture can identify a Playwright test even in a directory configured for Jest.
+    if (targets.size) warningRunners.add('playwright')
+    const fixtureTest = (moduleName, name, requireStandardPage) =>
+      isFixtureTest(filename, moduleName, name, requireStandardPage)
+    for (const warningRunner of warningRunners) {
+      const observed = testWarnings(result.source, warningRunner, fixtureTest, warningRunner === runner)
+      for (const warning of unsuppressedWarnings(result.source, observed))
+        warnings.push({ ...warning, path: filename, runner: warningRunner })
+    }
+    if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+    if (!isNamed && !result.cases.length) continue
     const declarations = result.cases.map((c) => ({
       ...caseRef(c),
       inactive: c.inactive,
@@ -445,6 +466,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     parsedSources: parsed,
     files,
     candidates,
+    warnings,
     diagnostics,
   }
 }
@@ -482,18 +504,36 @@ function countBy(rows, key) {
 
 export function queryIndex(index, options = {}) {
   if (index.version !== 1) throw new Error('Unsupported index version.')
-  const { view = 'candidates', runner, kind, paths, offset = 0, limit = 20, details = false } = options
-  if (!['candidates', 'inventory'].includes(view)) throw new Error('Unknown view.')
+  const { view = 'candidates', runner, kind, level, paths, offset = 0, limit = 20, details = false } = options
+  if (!['candidates', 'inventory', 'warnings'].includes(view)) throw new Error('Unknown view.')
   if (runner && ![...runners, 'unknown'].includes(runner)) throw new Error('Unknown runner.')
-  if (kind && ![...reviewKinds, ...indirect].includes(kind)) throw new Error('Unknown candidate kind.')
-  if (kind && view !== 'candidates') throw new Error('--kind applies to candidates.')
+  if (kind && view === 'inventory') throw new Error('--kind applies to candidates or warnings.')
+  if (kind && !(view === 'warnings' ? warningKinds : candidateKinds).includes(kind))
+    throw new Error(`Unknown kind for the ${view} view.`)
+  if (level && (view !== 'warnings' || !warningLevels.includes(level)))
+    throw new Error('Select high, medium, or review in the warnings view.')
+  if (view === 'warnings' && !Array.isArray(index.warnings))
+    throw new Error('Rebuild the index to scan for warnings.')
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1)
     throw new Error('Use a nonnegative offset and a positive limit.')
   if (paths && (!Array.isArray(paths) || !paths.every((p) => typeof p === 'string')))
     throw new Error('Expected an array of repository-relative paths.')
   const selected = paths ? new Set(paths) : null
+  const warnings = (index.warnings ?? []).filter((row) => {
+    if (runner && row.runner !== runner) return false
+    if (selected && !selected.has(row.path)) return false
+    if (view === 'warnings' && kind && row.kind !== kind) return false
+    return !level || row.level === level
+  })
   let rows, counts
-  if (view === 'candidates') {
+  if (view === 'warnings') {
+    rows = warnings.sort(
+      (a, b) =>
+        warningLevels.indexOf(a.level) - warningLevels.indexOf(b.level) ||
+        compareText(a.path, b.path) || a.line - b.line || a.column - b.column || compareText(a.kind, b.kind)
+    )
+    counts = countBy(rows, 'kind')
+  } else if (view === 'candidates') {
     const eligible = index.candidates.filter(
       (c) =>
         (!runner || c.runner === runner) &&
@@ -534,6 +574,7 @@ export function queryIndex(index, options = {}) {
   }
   return {
     view,
+    ...(view === 'warnings' || warnings.length ? { warningCounts: countBy(warnings, 'level') } : {}),
     total: rows.length,
     counts,
     offset,
@@ -547,13 +588,15 @@ const help = `Scan tracked JavaScript and TypeScript without running project cod
 
   node scripts/scan.mjs index --repo DIR [--out FILE]
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
-  node scripts/scan.mjs query --index FILE [--view candidates|inventory]
-      [--runner jest|playwright|vitest|unknown] [--kind KIND] [--paths FILE]
+  node scripts/scan.mjs query --index FILE [--view candidates|inventory|warnings]
+      [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
 
 --paths takes a JSON array of repository-relative paths. A shared module also matches
 its importing specs. --details adds test titles, suite names, lines and calls to inventory.
-Kinds: shared-registration, identical-body, body-prefix, observed-navigation, layer-overlap, layer-review, identical-assertions, assertion-prefix.
+Candidate kinds: ${candidateKinds.join(', ')}.
+Warning kinds: ${warningKinds.join(', ')}.
+Warnings list higher levels first. Use --level to show one level. Each warning includes a source location and a suggested action.
 Layer overlaps show concrete inputs and asserted outcomes at two test layers. Review the behavior at each boundary.
 
 Observed navigation rows show a request or response waiter, a navigation on the same receiver,
@@ -657,7 +700,7 @@ function main(argv) {
   }
   const [command, ...args] = argv
   const opts = Object.fromEntries(
-    ['repo', 'out', 'index', 'view', 'runner', 'kind', 'paths', 'offset', 'limit', 'path', 'line'].map(
+    ['repo', 'out', 'index', 'view', 'runner', 'kind', 'level', 'paths', 'offset', 'limit', 'path', 'line'].map(
       (name) => [name, { type: 'string' }]
     )
   )
@@ -687,6 +730,7 @@ function main(argv) {
         candidates: index.candidates.length,
         diagnosticFiles: index.diagnostics.length,
         byKind: countBy(index.candidates, 'kind'),
+        ...(index.warnings.length ? { warningCounts: countBy(index.warnings, 'level') } : {}),
       })
     )
   } else if (

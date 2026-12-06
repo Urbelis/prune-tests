@@ -31,7 +31,7 @@ codex plugin marketplace add Urbelis/prune-tests
 codex plugin add prune-tests@urbelis
 ```
 
-The plugin exposes two local tools. `scan_tests` finds candidates for review. `verify_fault` checks whether a surviving Jest case passed in the restored run and failed at the expected assertion in the fault run.
+The plugin exposes two local tools. `scan_tests` finds pruning candidates and test quality warnings. `verify_fault` checks whether a surviving Jest case passed in the restored run and failed at the expected assertion in the fault run.
 
 Other MCP clients can start the same tools with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs` from a clone of this repository.
 
@@ -95,8 +95,30 @@ scanner="$skill_dir/scripts/scan.mjs"
 index="$(mktemp -d)/index.json"
 node "$scanner" index --repo . --out "$index"
 node "$scanner" query --index "$index" --view candidates
+node "$scanner" query --index "$index" --view warnings
 ```
 
 </details>
+
+### Test quality warnings
+
+The scan summary counts warnings by level. Open the warnings view to see each location and suggested fix. In MCP, call `scan_tests` with the same files or checkout and `view: "warnings"`.
+
+| Level | Warning | Suggested fix |
+| --- | --- | --- |
+| High | `focused-test` | Remove the Jest, Vitest, or Playwright focus marker and rerun the suite so the other tests can run. |
+| High | `discarded-async-assertion` | Await or return the Jest promise assertion so the runner observes its result. |
+| Medium | `fixed-browser-wait` | Wait for the visible result or event. Keep the delay when elapsed time is part of the test. |
+
+Playwright collects focused tests even inside skipped suites. The scanner reports those focus markers because they can trigger `--forbid-only`.
+
+The MCP tool accepts individual JavaScript and TypeScript files. For tests that use globals such as `it`, include the runner configuration file, such as `jest.config.js`. If only the `test` script in `package.json` identifies the runner, scan the local Git checkout. For a test that imports an extended Playwright runner, include its fixture module.
+
+To keep an intentional exception, place a comment directly above the reported line. Name the warning and give the reason.
+
+```js
+// prune-tests-ignore-next-line fixed-browser-wait -- This test samples the UI after real time has elapsed.
+await page.waitForTimeout(100)
+```
 
 [Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py)
