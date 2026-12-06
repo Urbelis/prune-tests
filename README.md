@@ -4,7 +4,7 @@
 
 Find overlapping test behavior, review service rules exercised through a browser, and check which tests still catch a defect after a cut.
 
-![Sixteen duplicates disappear from a 48-test pyramid. Eight end-to-end checks move to unit, leaving 4 end-to-end, 8 integration, and 20 unit tests.](assets/test-pyramid.gif)
+![Sixteen duplicate tests disappear. Four end-to-end checks move to integration and four to unit. The pyramid ends with 4 end-to-end, 12 integration, and 16 unit tests.](assets/test-pyramid.gif)
 
 ## Install
 
