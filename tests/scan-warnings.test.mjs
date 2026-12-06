@@ -8,6 +8,32 @@ function scan(text, runner = 'jest', filename = 'cases/example.spec.ts') {
   return testWarnings(source, runner)
 }
 
+test('reports focus only when a logical expression can register the test', () => {
+  const conditions = [
+    ['false &&', false], ['true &&', true], ['enabled &&', true], ['(false as const) &&', false],
+    ['true ||', false], ['false ||', true], ['enabled ||', true],
+    ['true ??', false], ['false ??', false], ['null ??', true], ['value ??', true],
+    ["'' &&", false], ['0 ||', true],
+  ]
+  for (const [condition, reachable] of conditions) {
+    const source = `${condition} test.only('example', () => {})`
+    assert.deepEqual(scan(source).map((w) => w.kind), reachable ? ['focused-test'] : [], source)
+  }
+  assert.deepEqual(scan("test.only('left operand', () => {}) || enabled").map((w) => w.kind), ['focused-test'])
+})
+
+test('checks only reachable logical operands in Playwright test bodies', () => {
+  const source = `import { test } from '@playwright/test'
+test('loads the page', async ({page}) => {
+  false && await page.waitForTimeout(60000)
+  true && await page.waitForTimeout(100)
+  enabled && await page.waitForTimeout(200)
+})`
+  assert.deepEqual(scan(source, 'playwright').map(({kind, line}) => [kind, line]), [
+    ['fixed-browser-wait', 4], ['fixed-browser-wait', 5],
+  ])
+})
+
 test('marks focused Jest suites and tests once, including parameterized declarations and aliases', () => {
   const warnings = scan(`import { fdescribe as group, test as check } from '@jest/globals'
 group('fruit', () => {

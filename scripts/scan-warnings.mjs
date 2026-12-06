@@ -283,17 +283,44 @@ export function testWarnings(source, runner, isFixtureTest = () => false, allowG
     return [statement.thenStatement, statement.elseStatement]
   }
 
+  /** @param {ts.Expression} expression @returns {boolean} */
+  function unconditionalSkip(expression) {
+    const call = unwrap(expression)
+    if (ts.isBinaryExpression(call))
+      return unconditionalSkip(call.left) || (rightOperandRuns(call) === true && unconditionalSkip(call.right))
+    if (!ts.isCallExpression(call) || (call.arguments.length && unwrap(call.arguments[0]).kind !== ts.SyntaxKind.TrueKeyword)) return false
+    const method = api(call.expression)?.join('.')
+    return method === 'test.skip' || method === 'test.fixme'
+  }
+
   /** @param {ts.Statement} statement @param {boolean} inTest @returns {boolean} */
   function endsPath(statement, inTest) {
     if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement) ||
         ts.isContinueStatement(statement) || ts.isBreakStatement(statement)) return true
     if (ts.isBlock(statement)) return statement.statements.some((child) => endsPath(child, inTest))
     if (ts.isIfStatement(statement)) return possibleBranches(statement).every((branch) => branch && endsPath(branch, inTest))
-    if (!inTest || runner !== 'playwright' || !ts.isExpressionStatement(statement)) return false
-    const call = unwrap(statement.expression)
-    if (!ts.isCallExpression(call) || (call.arguments.length && unwrap(call.arguments[0]).kind !== ts.SyntaxKind.TrueKeyword)) return false
-    const method = api(call.expression)?.join('.')
-    return method === 'test.skip' || method === 'test.fixme'
+    return inTest && runner === 'playwright' && ts.isExpressionStatement(statement) && unconditionalSkip(statement.expression)
+  }
+
+  /** Return undefined when the left operand can select either path.
+   * @param {ts.BinaryExpression} node
+   */
+  function rightOperandRuns(node) {
+    const operator = node.operatorToken.kind
+    if (operator === ts.SyntaxKind.AmpersandAmpersandEqualsToken || operator === ts.SyntaxKind.BarBarEqualsToken ||
+        operator === ts.SyntaxKind.QuestionQuestionEqualsToken) return
+    if (operator !== ts.SyntaxKind.AmpersandAmpersandToken && operator !== ts.SyntaxKind.BarBarToken &&
+        operator !== ts.SyntaxKind.QuestionQuestionToken) return true
+    const left = unwrap(node.left)
+    let value
+    if (ts.isStringLiteralLike(left)) value = left.text
+    else if (ts.isNumericLiteral(left)) value = Number(left.text)
+    else if (left.kind === ts.SyntaxKind.NullKeyword) value = null
+    else if (left.kind === ts.SyntaxKind.TrueKeyword) value = true
+    else if (left.kind === ts.SyntaxKind.FalseKeyword) value = false
+    else return
+    if (operator === ts.SyntaxKind.QuestionQuestionToken) return value === null
+    return operator === ts.SyntaxKind.AmpersandAmpersandToken ? Boolean(value) : !value
   }
 
   /** @param {ts.Node} node @param {(child: ts.Node) => void} visit @param {boolean} [inTest] */
@@ -306,6 +333,9 @@ export function testWarnings(source, runner, isFixtureTest = () => false, allowG
     } else if (ts.isIfStatement(node)) {
       visit(node.expression)
       for (const branch of possibleBranches(node)) if (branch) visit(branch)
+    } else if (ts.isBinaryExpression(node)) {
+      visit(node.left)
+      if (rightOperandRuns(node) !== false) visit(node.right)
     } else {
       ts.forEachChild(node, visit)
     }
@@ -333,6 +363,23 @@ export function testWarnings(source, runner, isFixtureTest = () => false, allowG
     }
     visit(body)
     return standardPage
+  }
+
+  /** @param {ts.Node} node @returns {boolean} */
+  function canLeaveSuite(node) {
+    if (ts.isFunctionLike(node) || ts.isClassLike(node)) return false
+    return ts.isReturnStatement(node) || ts.isThrowStatement(node) || !!ts.forEachChild(node, canLeaveSuite)
+  }
+
+  // A static annotation applies to every test in this suite if registration reaches it on every path.
+  /** @param {ts.Node} node @param {boolean} [skipsAfter] @returns {boolean} */
+  function suiteSkipsTests(node, skipsAfter = false) {
+    if (ts.isSourceFile(node) || ts.isBlock(node))
+      return node.statements.reduceRight((after, statement) => suiteSkipsTests(statement, after), skipsAfter)
+    if (ts.isIfStatement(node))
+      return possibleBranches(node).every((branch) => branch ? suiteSkipsTests(branch, skipsAfter) : skipsAfter)
+    if (ts.isExpressionStatement(node)) return unconditionalSkip(node.expression) || skipsAfter
+    return skipsAfter && !canLeaveSuite(node)
   }
 
   /** @param {TestCallback} fn
@@ -421,6 +468,15 @@ export function testWarnings(source, runner, isFixtureTest = () => false, allowG
     registrations(body, active, standardPage)
   }
 
+  /** @param {ts.Node} body @param {boolean} active @param {boolean} standardPage */
+  function registerSuite(body, active, standardPage) {
+    if (active && runner === 'playwright') {
+      active = !suiteSkipsTests(body)
+      standardPage = standardPage && active && scopePreservesPage(body)
+    }
+    registerBody(body, active, standardPage)
+  }
+
   /** @param {ts.Node} node @param {boolean} active @param {boolean} standardPage */
   function registrations(node, active, standardPage) {
     if (ts.isFunctionLike(node) || ts.isClassLike(node)) return
@@ -465,10 +521,10 @@ export function testWarnings(source, runner, isFixtureTest = () => false, allowG
     }
     if (suite) {
       const skipped = parts.includes('skip') || parts.includes('fixme')
-      registerBody(fn.body, active && !skipped, standardPage && (runner !== 'playwright' || scopePreservesPage(fn.body)))
+      registerSuite(fn.body, active && !skipped, standardPage)
     }
   }
-  registerBody(source, true, runner !== 'playwright' || scopePreservesPage(source))
+  registerSuite(source, true, true)
   for (const [fn, standardPage] of callbacks) inspectTest(fn, standardPage)
   return warnings.sort((a, b) => a.line - b.line || a.column - b.column)
 }

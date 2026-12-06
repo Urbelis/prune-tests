@@ -112,7 +112,7 @@ The scan summary counts warnings by level. Open the warnings view to see each lo
 
 Playwright collects focused tests even inside skipped suites. The scanner reports those focus markers because they can trigger `--forbid-only`.
 
-When supplying individual files, include the runner configuration for tests that use global functions such as `it`. Include the fixture module for a test that imports an extended Playwright runner.
+The MCP tool accepts individual JavaScript and TypeScript files. For tests that use globals such as `it`, include the runner configuration file, such as `jest.config.js`. If only the `test` script in `package.json` identifies the runner, scan the local Git checkout. For a test that imports an extended Playwright runner, include its fixture module.
 
 To keep an intentional exception, place a comment directly above the reported line. Name the warning and give the reason.
 
