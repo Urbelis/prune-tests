@@ -1,9 +1,11 @@
 ---
 name: prune-tests
-description: Find duplicate JS/TS tests, review end-to-end and integration checks for lower test layers, and verify proposed cuts with Jest reports.
+description: Find test quality warnings and duplicate JS/TS tests, review checks for lower test layers, and verify proposed cuts with Jest reports.
 ---
 
 From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The scanner creates a fresh temporary index. Use its returned `indexPath` in `query --index "<indexPath>" --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Compare setup, inputs, assertions, and the behavior of the survivor before recommending a cut. Use the inventory view to inspect browser and integration suites for moves the scanner missed.
+
+If the scan returns `warningCounts`, query `--view warnings`. Page through the warnings and report the level, location, and suggested fix. A quality warning alone gives no reason to remove the test.
 
 Review the assertion that can move. A unit test can cover a rule in isolation. Use an integration test when the result depends on components working together, such as a request handler and serializer. Keep higher-level checks for wiring, rendered outcomes, navigation, and persistence that the replacement cannot exercise.
 

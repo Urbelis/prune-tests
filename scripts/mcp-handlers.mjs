@@ -3,20 +3,10 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { buildSourceIndex, queryIndex } from './scan.mjs'
+import { buildSourceIndex, candidateKinds, queryIndex, warningKinds, warningLevels } from './scan.mjs'
 
 const KiB = 1024
 const MiB = KiB * KiB
-const kinds = [
-  'shared-registration',
-  'identical-body',
-  'body-prefix',
-  'observed-navigation',
-  'layer-overlap',
-  'layer-review',
-  'identical-assertions',
-  'assertion-prefix',
-]
 const sourceExtension = /\.[cm]?[jt]sx?$/i
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
 const string = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength })
@@ -35,7 +25,17 @@ const fileArray = {
   },
 }
 const page = {
-  kind: { type: 'string', enum: kinds },
+  view: {
+    type: 'string',
+    enum: ['candidates', 'warnings'],
+    description: 'Defaults to pruning candidates. Select warnings for test quality findings.',
+  },
+  kind: {
+    type: 'string',
+    enum: [...candidateKinds, ...warningKinds],
+    description: 'A finding kind from the selected view.',
+  },
+  level: { type: 'string', enum: warningLevels, description: 'Show only warnings at this level.' },
   offset: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
   limit: { type: 'integer', minimum: 1, maximum: 20 },
 }
@@ -62,7 +62,7 @@ function descriptors(hosted) {
         (hosted
           ? 'Select only files intended for the Prune Tests hosted service. It receives their full contents. '
           : 'Read selected JavaScript or TypeScript files or a local Git checkout. ') +
-        'Find duplicates and possible moves from end-to-end to integration or unit, or from integration to unit. Include related tests and implementation files. Findings require review and do not establish fault coverage.',
+        'Find duplicates and possible moves from end-to-end to integration or unit, or from integration to unit. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
       inputSchema: {
         type: 'object',
         additionalProperties: false,
@@ -276,6 +276,7 @@ function trackedSnapshot(repo) {
       'Could not enumerate this Git index. For split-index or SHA-256 repositories, supply selected source files.'
     )
     const sources = new Map()
+    const manifests = []
     let bytes = 0,
       missingTrackedSources = 0
     for (const row of result.stdout.split('\0')) {
@@ -284,7 +285,12 @@ function trackedSnapshot(repo) {
       const [mode, , stage] = row.slice(0, sep).split(' ')
       requireInput(stage === '0', 'Resolve conflicted index entries before scanning this checkout.')
       const name = row.slice(sep + 1)
-      if (!['100644', '100755'].includes(mode) || !sourceExtension.test(name)) continue
+      if (!['100644', '100755'].includes(mode)) continue
+      if (!sourceExtension.test(name)) {
+        if (path.posix.basename(name) === 'package.json' && relativeName(name) && manifests.length < 4000)
+          manifests.push(name)
+        continue
+      }
       requireInput(relativeName(name), 'This checkout contains an unsupported source path.')
       requireInput(
         sources.size + missingTrackedSources < 4000,
@@ -298,6 +304,18 @@ function trackedSnapshot(repo) {
       const content = regularBytes(absolute, 512 * KiB)
       bytes += content.length
       requireInput(bytes <= 16 * MiB, 'Checkout sources exceed 16 MiB. Supply a smaller selection.')
+      sources.set(name, content.toString('utf8'))
+    }
+    // Package scripts supply optional runner hints. Reserve the scan budget for tracked sources first.
+    for (const name of manifests.slice(0, 4000 - sources.size - missingTrackedSources)) {
+      if (bytes >= 16 * MiB) break
+      let content
+      try {
+        content = regularBytes(path.join(root, name), Math.min(512 * KiB, 16 * MiB - bytes))
+      } catch {
+        continue
+      }
+      bytes += content.length
       sources.set(name, content.toString('utf8'))
     }
     return { sources, missingTrackedSources }
@@ -374,13 +392,19 @@ function candidate(row) {
 }
 
 export async function scanTests(args, { allowLocalPaths = true } = {}) {
-  requireInput(keys(args, ['files', 'repo', 'kind', 'offset', 'limit']), 'Unknown scan argument.')
-  const { offset = 0, limit = 20, kind } = args
+  requireInput(keys(args, ['files', 'repo', 'view', 'kind', 'level', 'offset', 'limit']), 'Unknown scan argument.')
+  const { offset = 0, limit = 20, view = 'candidates', kind, level } = args
   requireInput(
     Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 1 && limit <= 20,
     'Use a nonnegative offset and a limit between 1 and 20.'
   )
-  requireInput(kind === undefined || kinds.includes(kind), 'Select a supported candidate kind.')
+  requireInput(['candidates', 'warnings'].includes(view), 'Select the candidates or warnings view.')
+  const kinds = view === 'warnings' ? warningKinds : candidateKinds
+  requireInput(kind === undefined || kinds.includes(kind), 'Select a supported kind for this view.')
+  requireInput(
+    level === undefined || (view === 'warnings' && warningLevels.includes(level)),
+    'Select high, medium, or review in the warnings view.'
+  )
   const local = Object.hasOwn(args, 'repo')
   requireInput(
     local !== Object.hasOwn(args, 'files'),
@@ -390,20 +414,24 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
   try {
     const snapshot = local ? trackedSnapshot(args.repo) : { sources: inlineSnapshot(args.files) }
     const index = buildSourceIndex(snapshot.sources)
-    const { total, counts, more, rows } = queryIndex(index, { kind, offset, limit })
+    const { total, counts, warningCounts, more, rows } = queryIndex(index, { view, kind, level, offset, limit })
     return {
       sourceMode: local ? 'tracked-checkout' : 'supplied-files',
       parsedSources: index.parsedSources,
       ...(local ? { missingTrackedSources: snapshot.missingTrackedSources } : {}),
       diagnosticFiles: index.diagnostics.length,
+      ...(view === 'warnings' ? { view } : {}),
+      ...(warningCounts ? { warningCounts } : {}),
       total,
       counts,
       offset,
       limit,
       more,
-      rows: rows.map(candidate),
+      rows: view === 'warnings' ? rows : rows.map(candidate),
       scope:
-        'Static candidates from selected sources and their relative imports. Package aliases and external runner settings are outside this scan.',
+        view === 'warnings'
+          ? 'Warnings describe patterns in the selected source files. Review each location before editing.'
+          : 'Static candidates from selected sources and their relative imports. Package aliases and external runner settings are outside this scan.',
     }
   } catch (error) {
     if (error instanceof ToolInputError) throw error

@@ -43,7 +43,11 @@ export function registerLater() { it('late', () => expect(1).toBe(1)) }
     "import { test } from '@playwright/test'; test('keyboard', () => expect(1).toBe(1))",
   'ui/playwright.config.ts': "throw Error('Configuration must never execute')",
   'ui/studio.spec.ts': `
+import { test } from '@playwright/test'
 test('play cue', async ({page}) => { await page.press('A'); await page.press('B'); await page.press('B') })
+test.only('wait for the mixer', async ({ page }) => {
+  await page.waitForTimeout(500)
+})
 `,
 }
 
@@ -121,6 +125,30 @@ test('pages retain all eligible results and separate weaker assertion-only leads
   assert.throws(() => queryIndex(index, { limit: -2 }), /positive limit/)
 })
 
+test('warning pages preserve candidate counts and support indexes from earlier scans', () => {
+  const { warnings, ...oldIndex } = index
+  assert.equal(warnings.length, 2)
+  const { warningCounts, ...previousFields } = queryIndex(index)
+  assert.deepEqual(warningCounts, { high: 1, medium: 1 })
+  assert.deepEqual(queryIndex(oldIndex), previousFields)
+  assert.equal(queryIndex(oldIndex, { view: 'inventory' }).total, index.files.length)
+  assert.throws(() => queryIndex(oldIndex, { view: 'warnings' }), /Rebuild the index/)
+  const page = { view: 'warnings', limit: 1 }
+  const first = queryIndex(index, page)
+  assert.equal(first.total, 2)
+  assert.equal(first.more, true)
+  assert.deepEqual(first.counts, { 'focused-test': 1, 'fixed-browser-wait': 1 })
+  assert.equal(first.rows[0].level, 'high')
+  const second = queryIndex(index, { ...page, offset: 1 })
+  assert.equal(second.more, false)
+  assert.equal(second.rows[0].kind, 'fixed-browser-wait')
+  assert.deepEqual(queryIndex(index, { ...page, level: 'medium' }).warningCounts, { medium: 1 })
+  assert.deepEqual(queryIndex(index, { ...page, kind: 'focused-test' }).rows, first.rows)
+  assert.equal(queryIndex(index, { ...page, paths: ['optics.test.ts'] }).total, 0)
+  assert.equal(queryIndex(index, { ...page, runner: 'vitest' }).total, 0)
+  assert.throws(() => queryIndex(index, { level: 'high' }), /warnings view/)
+})
+
 test('CLI starts through a symlinked scripts directory', () => {
   const alias = path.join(workspace, 'linked scripts')
   fs.symlinkSync(path.dirname(cli), alias, 'dir')
@@ -156,6 +184,10 @@ test('CLI indexes a clean checkout, pages from a path list, and preserves existi
   const result = run(...args, output)
   assert.equal(result.status, 0, result.stderr)
   assert.equal(JSON.parse(result.stdout).trackedChanges, false)
+  assert.deepEqual(JSON.parse(result.stdout).warningCounts, { high: 1, medium: 1 })
+  const advisories = run('query', '--index', output, '--view', 'warnings', '--level', 'medium')
+  assert.equal(advisories.status, 0, advisories.stderr)
+  assert.deepEqual(JSON.parse(advisories.stdout).rows, index.warnings.filter(row => row.level === 'medium'))
   const paths = path.join(workspace, 'paths.json')
   fs.writeFileSync(paths, JSON.stringify(['optics.test.ts']))
   const selected = run('query', '--index', output, '--paths', paths, '--kind', 'identical-body')

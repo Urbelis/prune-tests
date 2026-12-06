@@ -23,6 +23,38 @@ const suite = [
   '})',
 ].join('\n')
 
+test('local and hosted scans summarize warnings and page them separately from candidates', async () => {
+  const files = [file('chart.test.ts', suite), file('mixer.spec.ts', [
+    "import { test } from '@playwright/test'",
+    "test.only('wait for the mixer', async ({ page }) => {",
+    '  await page.waitForTimeout(500)',
+    '})',
+  ].join('\n'))]
+  for (const scan of [scanTests, callScan]) {
+    const candidates = await scan({ files })
+    assert.deepEqual(candidates.warningCounts, { high: 1, medium: 1 })
+    assert.equal(candidates.total, 1)
+    assert.equal(candidates.rows[0].kind, 'identical-body')
+    const page = await scan({ files, view: 'warnings', limit: 1, offset: 1 })
+    assert.equal(page.total, 2)
+    assert.equal(page.more, false)
+    assert.deepEqual(page.warningCounts, candidates.warningCounts)
+    assert.deepEqual(page.counts, { 'focused-test': 1, 'fixed-browser-wait': 1 })
+    const [wait] = page.rows
+    assert.equal(wait.path, 'mixer.spec.ts')
+    assert.equal(wait.runner, 'playwright')
+    assert.equal(wait.line, 3)
+    assert.ok(wait.column >= 1 && wait.message.length > 0)
+    const focused = await scan({ files, view: 'warnings', kind: 'focused-test', level: 'high' })
+    assert.equal(focused.total, 1)
+    assert.deepEqual(focused.warningCounts, { high: 1 })
+    assert.deepEqual(focused.counts, { 'focused-test': 1 })
+    assert.equal(focused.rows[0].line, 2)
+    const clean = await scan({ files: files.slice(0, 1) })
+    assert.equal('warningCounts' in clean, false)
+  }
+})
+
 test('local and hosted tool interfaces return both ends of a proposed layer move', async () => {
   const files = [
     file('meter.spec.ts', `import { test, expect } from '@playwright/test'
@@ -136,6 +168,34 @@ test('checkout mode reads only tracked regular sources and avoids project execut
   await assert.rejects(scanTests({ repo: root }), ToolInputError)
 })
 
+test('checkout warnings recognize runner scripts from tracked package files', async (t) => {
+  const root = temp(t)
+  execFileSync('git', ['init', '-q'], { cwd: root })
+  const pathName = 'levels.test.js'
+  const content = "test.only('checks the level', () => expect(readLevel()).toBe(5))"
+  fs.writeFileSync(path.join(root, pathName), content)
+  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: { test: 'jest --runInBand' } }))
+  execFileSync('git', ['add', pathName], { cwd: root })
+  assert.equal((await scanTests({ repo: root, view: 'warnings' })).total, 0)
+  execFileSync('git', ['add', 'package.json'], { cwd: root })
+  const local = await scanTests({ repo: root, view: 'warnings' })
+  assert.equal(local.parsedSources, 1)
+  assert.equal(local.total, 1)
+  assert.equal(local.rows[0].runner, 'jest')
+  const manifest = path.join(root, 'package.json')
+  fs.writeFileSync(manifest, ' '.repeat(512 * 1024 + 1))
+  const oversized = await scanTests({ repo: root, view: 'warnings' })
+  assert.equal(oversized.parsedSources, 1)
+  assert.equal(oversized.total, 0)
+  fs.unlinkSync(manifest)
+  fs.symlinkSync(pathName, manifest)
+  assert.equal((await scanTests({ repo: root, view: 'warnings' })).parsedSources, 1)
+  const vitest = file('levels.test.ts', "import { test } from 'vitest'\n" + content)
+  const hosted = await callScan({ files: [vitest], view: 'warnings' })
+  assert.equal(hosted.total, 1)
+  assert.equal(hosted.rows[0].runner, 'vitest')
+})
+
 test('hosted tools reject host paths, ambiguous input, and input over their budgets', async () => {
   assert.equal(hostedToolDefinitions.length, 2)
   for (const spec of hostedToolDefinitions) {
@@ -153,6 +213,12 @@ test('hosted tools reject host paths, ambiguous input, and input over their budg
     { files: [file('data.json', '')] },
     { files: [f], limit: 21 },
     { files: [f], kind: 'delete' },
+    { files: [f], kind: 'focused-test' },
+    { files: [f], view: 'warnings', kind: 'identical-body' },
+    { files: [f], view: 'warnings', level: 'critical' },
+    { files: [f], view: 'warnings', limit: 21 },
+    { files: [f], level: 'high' },
+    { files: [f], view: 'unsupported' },
     { files: [file('a.js', 'é'.repeat(65537))] },
     { files: [file('a.test.js', "test('a',()=>expect(1).toBe(1));".repeat(319))] },
   ])

@@ -39,7 +39,7 @@ test('a fresh stdio client lists both tools and verifies positive and negative c
       "import { test, expect } from '@jest/globals'",
       "test('counts choices', () => { expect(menu.count()).toBe(3) })",
       "test('counts choices again', () => { expect(menu.count()).toBe(3) })",
-      "test('rejects a missing choice', () => { expect(menu.missing()).toBe(false) })",
+      "test.only('rejects a missing choice', () => { expect(menu.missing()).toBe(false) })",
     ].join('\n'),
   }
   await writeFile(path.join(temp, file.path), file.content)
@@ -51,12 +51,16 @@ test('a fresh stdio client lists both tools and verifies positive and negative c
     assert.equal(result.total, 1)
     assert.equal(result.rows[0].kind, 'identical-body')
     assert.deepEqual(result.rows[0].cases.map(c => c.line), [2, 3])
+    assert.deepEqual(result.warningCounts, { high: 1 })
+    const warnings = await call('scan_tests', { ...input, view: 'warnings' })
+    assert.deepEqual(warnings.rows.map(row => [row.kind, row.line]), [['focused-test', 4]])
   }
   const index = path.join(temp, 'inventory.json')
   const cli = (...args) => JSON.parse(execFileSync(process.execPath, [server, 'scan', ...args], { encoding: 'utf8' }))
   assert.equal(cli('index', '--repo', temp, '--out', index).parsedSources, 1)
   assert.equal(cli('query', '--index', index, '--kind', 'layer-overlap').total, 0)
   assert.equal(cli('query', '--index', index, '--kind', 'identical-body').total, 1)
+  assert.equal(cli('query', '--index', index, '--view', 'warnings', '--level', 'high').total, 1)
   const rejected = await client.callTool({ name: 'scan_tests', arguments: { files: [file], repo: temp } })
   assert.equal(rejected.isError, true)
 
