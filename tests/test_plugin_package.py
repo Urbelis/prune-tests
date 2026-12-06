@@ -8,6 +8,11 @@ from zipfile import ZipFile
 from tools.package_plugin import build, public_endpoint
 
 
+def run_overview(skill):
+    start = skill.index("## Run overview\n") + len("## Run overview\n")
+    return skill[start:].split("\n## ", 1)[0].strip()
+
+
 class PluginPackageTests(unittest.TestCase):
     def test_local_and_hosted_packages_bind_their_shipped_tools(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -15,6 +20,12 @@ class PluginPackageTests(unittest.TestCase):
             build(local)
             endpoint = 'https://tools.example.com/mcp'
             build(remote, endpoint)
+            overview = run_overview((Path(__file__).resolve().parents[1] / 'SKILL.md').read_text())
+            self.assertTrue(overview)
+            for archive in (local, remote):
+                with self.subTest(archive=archive.name), ZipFile(archive) as bundle:
+                    skill = bundle.read('skills/prune-tests/SKILL.md').decode()
+                    self.assertEqual(run_overview(skill), overview)
             with ZipFile(local) as bundle:
                 config = json.loads(bundle.read('mcp.json'))['mcpServers']['prune-tests']
                 self.assertEqual(config['type'], 'stdio')
