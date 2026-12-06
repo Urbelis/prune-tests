@@ -11,7 +11,7 @@ skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/prune-tests"
 mkdir -p "$skill_dir/scripts"
 cp SKILL.md package.json package-lock.json "$skill_dir/"
 cp scripts/*.mjs scripts/*.py "$skill_dir/scripts/"
-npm ci --prefix "$skill_dir" --omit=dev --ignore-scripts
+(cd "$skill_dir" && npm ci --omit=dev --ignore-scripts)
 ```
 
 Open a new chat and ask `$prune-tests` to audit a repository.
