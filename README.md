@@ -54,6 +54,8 @@ In the repository you want to review, try this prompt.
 
 > Use prune-tests to find checks we can remove or move to a lower layer. For each cut, show which test still catches the bug.
 
+Your agent reports what changed, which test still covers each cut, and which checks ran. Look for the **Decision** line at the end. It names the proposal to approve, links the edit to review when available, or says “Nothing to approve.”
+
 <details>
 <summary>Run the scanner from the command line</summary>
 
