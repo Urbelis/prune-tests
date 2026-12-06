@@ -1,6 +1,12 @@
+<img src="assets/prune-tests.png" width="100" alt="Prune Tests logo: three offset pyramid tiers">
+
 # Prune tests
 
 Find overlapping test behavior, review service rules exercised through a browser, and check which tests still catch a defect after a cut.
+
+![Five E2E checks move to unit tests and seven to integration. The pyramid ends with 3 E2E, 17 integration, and 105 unit checks.](assets/test-pyramid.gif)
+
+In this example, 12 of 15 end-to-end tests exercise behavior that a lower layer can verify. Five move to unit tests and seven to integration. Three stay end to end. The suite keeps all 125 checks.
 
 ## Install
 
@@ -8,9 +14,11 @@ The scanner uses Node.js 20 or later and the TypeScript parser shipped with the 
 
 ```sh
 skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/prune-tests"
-mkdir -p "$skill_dir/scripts"
+mkdir -p "$skill_dir/scripts" "$skill_dir/agents" "$skill_dir/assets"
 cp SKILL.md package.json package-lock.json "$skill_dir/"
 cp scripts/*.mjs scripts/*.py "$skill_dir/scripts/"
+cp agents/openai.yaml "$skill_dir/agents/"
+cp assets/prune-tests.png "$skill_dir/assets/"
 (cd "$skill_dir" && npm ci --omit=dev --ignore-scripts)
 ```
 

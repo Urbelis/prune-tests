@@ -1,0 +1,5 @@
+interface:
+  display_name: "Prune Tests"
+  icon_small: "./assets/prune-tests.png"
+  icon_large: "./assets/prune-tests.png"
+  brand_color: "#15726E"
