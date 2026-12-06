@@ -56,13 +56,22 @@ In the repository you want to review, try this prompt.
 
 Your agent reports what changed, which test still covers each cut, and which checks ran. Look for the **Decision** line at the end. It names the proposal to approve, links the edit to review when available, or says “Nothing to approve.”
 
-### Example run (redacted)
+### Example final report for a fictional booking app
 
-> I reviewed the browser test for a saved address. It compares the response status and address fields with the values supplied by its own mock.
->
-> In a temporary copy, I removed those comparisons. The test passed in Chromium. It still failed when the page showed the wrong name or skipped the address GET on reload.
->
-> **Decision:** Approve removing the mock response comparisons. Keep the checks for the address on screen and the GET on reload.
+The review branch removes eight duplicate tests and moves eight checks to a lower layer. All 192 remaining tests passed.
+
+| Test layer | Before | Review branch |
+| --- | ---: | ---: |
+| Browser (end-to-end) | 30 | 20 |
+| Integration | 50 | 48 |
+| Unit | 120 | 124 |
+| **Total** | **200** | **192** |
+
+- Removed four browser tests and four integration tests that repeated booking or cancellation checks. Both journeys still run in the browser.
+- Moved four availability checks from browser to integration tests. When a sold-out room appeared available, the old browser test and its replacement both failed.
+- Moved two fee-rounding checks from browser to unit tests and two date-boundary checks from integration to unit tests. The replacements caught the same faults as the originals, including a fee rounded down by a cent and a checkout date before arrival. The browser still checks the price on the booking confirmation.
+
+**Decision:** Approve the eight deletions and the eight moves with their replacements. Keep the double-click browser test. It was the only test that caught a second booking request.
 
 <details>
 <summary>Run the scanner from the command line</summary>
