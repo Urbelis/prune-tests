@@ -121,6 +121,13 @@ test('pages retain all eligible results and separate weaker assertion-only leads
   assert.throws(() => queryIndex(index, { limit: -2 }), /positive limit/)
 })
 
+test('CLI starts through a symlinked scripts directory', () => {
+  const alias = path.join(workspace, 'linked scripts')
+  fs.symlinkSync(path.dirname(cli), alias, 'dir')
+  const help = execFileSync(process.execPath, [path.join(alias, 'scan.mjs'), '--help'], { encoding: 'utf8' })
+  assert.match(help, /scan\.mjs index --repo DIR --out FILE/)
+})
+
 test('CLI indexes a clean checkout, pages from a path list, and preserves existing files and Git metadata', () => {
   const output = path.join(workspace, 'review.json')
   const args = ['index', '--repo', repo, '--out']

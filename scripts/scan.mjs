@@ -465,7 +465,8 @@ function main(argv) {
   } else throw new Error('Expected index --repo DIR --out FILE or query --index FILE. See --help.')
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const entry = process.argv[1]
+if (entry && fs.existsSync(entry) && fs.realpathSync(entry) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   try {
     main(process.argv.slice(2))
   } catch (error) {
