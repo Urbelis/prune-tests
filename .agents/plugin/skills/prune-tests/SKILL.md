@@ -7,7 +7,7 @@ Prepare a temporary copy of the audit tools before the first scan. Set `plugin_d
 
 ```sh
 set -e
-skill_dir="$(mktemp -d)"
+skill_dir="$(mktemp -d "${TMPDIR:-/tmp}/prune-tests.XXXXXXXX")"
 if [ -d "$plugin_dir/runtime" ]; then
   cp -R "$plugin_dir/runtime/." "$skill_dir/"
 else
