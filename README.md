@@ -13,8 +13,8 @@ Paste this into Codex, Claude Code, or another agent that supports skills.
 
 ```text
 Install this skill for me.
-https://github.com/Urbelis/prune-tests
-Follow INSTALL.md and verify the scanner runs.
+github.com/Urbelis/prune-tests
+Follow INSTALL.md and test it.
 ```
 
 [Installation steps for agents](INSTALL.md)
