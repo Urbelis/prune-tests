@@ -27,6 +27,14 @@ node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --view 
 
 The scanner reads tracked JavaScript and TypeScript. Its output can contain private paths and test titles. The candidate view locates shared registrations and repeated statements or assertions. Compare setup and inputs before removing a case. Use the inventory view to find browser checks whose outcome is decided by a service.
 
+This query finds request or response waits around a navigation.
+
+```sh
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --kind observed-navigation
+```
+
+Check the listener, action, and awaited result in source. A response supplied by a stub can still prove that a page requested the right resource after reload. Keep that observation and the checks on what the page displays. Remove comparisons that only read back the stub’s own status or payload.
+
 ## Verify a cut or a deliberate fault
 
 Capture each Jest run with `jest --json --outputFile=<file>`. Run the checkers from the reported checkout or pass the corresponding checkout roots.

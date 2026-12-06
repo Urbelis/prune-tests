@@ -11,6 +11,8 @@ const sourceFile = /\.[cm]?[jt]sx?$/i
 const namedSpec = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
 const runners = ['jest', 'vitest', 'playwright']
 const strong = ['shared-registration', 'identical-body', 'body-prefix']
+const navigationKind = 'observed-navigation'
+const reviewKinds = [...strong, navigationKind]
 const indirect = ['identical-assertions', 'assertion-prefix']
 const runnerModules = new Map([
   ['@jest/globals', 'jest'],
@@ -117,7 +119,7 @@ function comparison(left, right) {
 }
 
 function caseRef(c) {
-  return { title: c.title, line: c.line, end: c.end, suite: c.scope, parameterized: c.parameterized }
+  return { title: c.title, line: c.line, end: c.end, suite: c.scope ?? c.suite, parameterized: c.parameterized }
 }
 
 function localCandidates(filename, runner, cases) {
@@ -188,13 +190,75 @@ function importingSpecs(start, reverse, named) {
   return { importers: results.sort(compareText), exampleChain }
 }
 
+function navigationCandidates(tests, helpers, reverse, named) {
+  const result = []
+  const byName = new Map()
+  for (const helper of helpers) {
+    const key = [helper.member, helper.name].join(':')
+    if (!byName.has(key)) byName.set(key, [])
+    byName.get(key).push(helper)
+  }
+  const reachable = new Map()
+  for (const { file, facts, imports } of tests) {
+    for (const [i, navigation] of facts.entries()) {
+      if (!navigation) continue
+      const c = file.declarations[i]
+      const { observed, invocations, stubs } = navigation
+      function add(source, observation, link, callSite) {
+        const { observer, trigger, completion, resultAssertions } = observation
+        const routeStubs = stubs.filter((stub) => stub.routeLine < callSite.line)
+        result.push({
+          kind: navigationKind,
+          path: file.path,
+          runner: file.runner,
+          cases: [caseRef(c)],
+          source,
+          link,
+          callSite,
+          observation,
+          routeStubs,
+          strength:
+            (routeStubs.length ? 8 : 0) + (resultAssertions.length ? 4 : 0) + (link === 'inline' ? 1 : 0),
+        })
+        c.observedNavigations ??= []
+        c.observedNavigations.push({
+          source,
+          link,
+          callLine: callSite.line,
+          observerLine: observer.line,
+          trigger: trigger.api,
+          triggerLine: trigger.line,
+          completionLine: completion.line,
+        })
+      }
+      for (const observation of observed) add(file.path, observation, 'inline', observation.trigger)
+      for (const call of invocations) {
+        const binding = !call.member && imports.get(call.name)
+        const key = [call.member, binding?.original ?? call.name].join(':')
+        for (const helper of byName.get(key) ?? []) {
+          if (call.member) {
+            if (!reachable.has(helper.path))
+              reachable.set(helper.path, new Set(importingSpecs(helper.path, reverse, named).importers))
+            if (file.path !== helper.path && !reachable.get(helper.path).has(file.path)) continue
+          } else if (helper.path !== (binding ? binding.path : file.path)) continue
+          const link = call.member ? 'possible-member' : binding ? 'named-import' : 'local-name'
+          for (const observation of helper.observed) add(helper.path, observation, link, call)
+        }
+      }
+    }
+  }
+  return result
+}
+
 export function buildIndex(directory) {
   const root = git(directory, 'rev-parse', '--show-toplevel').trim()
   const tracked = trackedFiles(root),
     pathSet = new Set(tracked)
   const resolve = resolver(root, pathSet)
   const selectRunner = runnerDirectory(tracked, root)
-  const files = [],
+  const tests = [],
+    helpers = [],
+    files = [],
     candidates = [],
     diagnostics = [],
     reverse = new Map(),
@@ -216,18 +280,19 @@ export function buildIndex(directory) {
       diagnostics.push({ path: filename, reason: 'Parse error', errors: result.errors })
       continue
     }
+    const targets = new Map()
     for (const specifier of result.imports) {
       const target = resolve(specifier, absolute)
       if (!target) continue
+      targets.set(specifier, target)
       if (!reverse.has(target)) reverse.set(target, new Set())
       reverse.get(target).add(filename)
     }
+    for (const helper of result.navigationHelpers) helpers.push({ ...helper, path: filename })
     const isNamed = namedSpec.test(filename)
     if (isNamed) named.add(filename)
     if (!isNamed && !result.cases.length) continue
-    const importedRunners = new Set(
-      result.imports.map((name) => runnerModules.get(name)).filter(Boolean)
-    )
+    const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
     const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
     const declarations = result.cases.map((c) => ({
       ...caseRef(c),
@@ -238,7 +303,15 @@ export function buildIndex(directory) {
       assertions: c.assertions.length,
       variedCalls: c.variedCalls,
     }))
-    files.push({ path: filename, runner, named: isNamed, declarations })
+    const file = { path: filename, runner, named: isNamed, declarations }
+    files.push(file)
+    const imports = new Map(
+      [...result.namedImports].map(([local, binding]) => [
+        local,
+        { original: binding.original, path: targets.get(binding.module) },
+      ])
+    )
+    tests.push({ file, facts: result.cases.map((c) => c.navigation), imports })
     candidates.push(...localCandidates(filename, runner, result.cases))
   }
   for (const diagnostic of diagnostics) {
@@ -267,6 +340,7 @@ export function buildIndex(directory) {
       })
     }
   }
+  candidates.push(...navigationCandidates(tests, helpers, reverse, named))
   return {
     version: 1,
     revision: git(root, 'rev-parse', 'HEAD').trim(),
@@ -316,7 +390,7 @@ export function queryIndex(index, options = {}) {
   const { view = 'candidates', runner, kind, paths, offset = 0, limit = 20, details = false } = options
   if (!['candidates', 'inventory'].includes(view)) throw new Error('Unknown view.')
   if (runner && ![...runners, 'unknown'].includes(runner)) throw new Error('Unknown runner.')
-  if (kind && ![...strong, ...indirect].includes(kind)) throw new Error('Unknown candidate kind.')
+  if (kind && ![...reviewKinds, ...indirect].includes(kind)) throw new Error('Unknown candidate kind.')
   if (kind && view !== 'candidates') throw new Error('--kind applies to candidates.')
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1)
     throw new Error('Use a nonnegative offset and a positive limit.')
@@ -331,11 +405,11 @@ export function queryIndex(index, options = {}) {
         (!selected || selected.has(c.path) || c.importers?.some((p) => selected.has(p)))
     )
     counts = countBy(eligible, 'kind')
-    const buckets = new Map([...strong, ...indirect].map((k) => [k, []]))
+    const buckets = new Map([...reviewKinds, ...indirect].map((k) => [k, []]))
     for (const row of eligible) if (!kind || row.kind === kind) buckets.get(row.kind).push(row)
     for (const [k, items] of buckets) buckets.set(k, rankedByKind(items))
     rows = [
-      ...roundRobin(strong.map((k) => buckets.get(k))),
+      ...roundRobin(reviewKinds.map((k) => buckets.get(k))),
       ...roundRobin(indirect.map((k) => buckets.get(k))),
     ]
   } else {
@@ -353,6 +427,7 @@ export function queryIndex(index, options = {}) {
           ...(file.diagnostic ? { diagnostic: file.diagnostic } : {}),
           tableCases,
           variedCalls,
+          ...(active.some(c => c.observedNavigations) ? { observedNavigations: active.reduce((n,c) => n + (c.observedNavigations?.length ?? 0), 0) } : {}),
           ...(details ? { declarations: file.declarations } : {}),
         }
       })
@@ -382,9 +457,16 @@ const help = `Scan tracked JavaScript and TypeScript without running project cod
 
 --paths takes a JSON array of repository-relative paths. A shared module also matches
 its importing specs. --details adds test titles, suite names, lines and calls to inventory.
-Kinds: shared-registration, identical-body, body-prefix, identical-assertions, assertion-prefix.
+Kinds: shared-registration, identical-body, body-prefix, observed-navigation, identical-assertions, assertion-prefix.
 
-The default page alternates strong kinds before assertion-only matches. Within each kind
+Observed navigation rows show a request or response waiter, a navigation on the same receiver,
+and where the test awaits the waiter. The scanner recognizes adjacent statements or an awaited
+two-item Promise.all. Conditional branches, optional calls, and tests with explicit skip/fixme
+are omitted from these leads. Stubs require an earlier source line and an awaited route.
+A member name in an imported file is a possible call target. A route
+fulfillment in the test does not prove which response satisfied the waiter.
+
+The default page alternates structural and observed-navigation kinds before assertion-only matches. Within each kind
 it rotates files, starting with longer assertion-bearing matches. Inventory lists case tables
 and repeated literal calls first. Runner labels use imports, configuration names, and
 package test commands. The index destination must be a new file outside Git metadata. Test declarations are static, not expanded runner results. Static

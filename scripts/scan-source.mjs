@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
+import { navigationFacts, navigationHelpers } from './scan-navigation.mjs'
 
 const testNames = ['it', 'test', 'fit', 'xit', 'xtest', 'specify']
 const suiteNames = ['describe', 'suite', 'fdescribe', 'xdescribe']
@@ -110,6 +111,7 @@ export function parseSource(filename, text) {
   const names = [tests, suites, expectations, assertions]
   const functions = new Map(),
     imports = new Set(),
+    namedImports = new Map(),
     cases = []
   const line = (pos) => source.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -126,6 +128,7 @@ export function parseSource(filename, text) {
     if (bindings && ts.isNamedImports(bindings)) {
       for (const binding of bindings.elements) {
         const original = (binding.propertyName ?? binding.name).text
+        if (module && !binding.isTypeOnly) namedImports.set(binding.name.text, { module, original })
         for (const group of names) if (group.has(original)) group.add(binding.name.text)
       }
     }
@@ -255,6 +258,7 @@ export function parseSource(filename, text) {
       statements: statements.map(hash),
       assertions: matchers,
       variedCalls,
+      navigation: fn && !inactive && eager ? navigationFacts(fn.body, expectations, tests, source) : undefined,
     })
   }
   function visit(node) {
@@ -263,5 +267,5 @@ export function parseSource(filename, text) {
   }
   visit(source)
   const errors = source.parseDiagnostics.map((d) => ({ line: line(d.start ?? 0), code: d.code }))
-  return { cases, imports: [...imports], errors }
+  return { cases, imports: [...imports], namedImports, navigationHelpers: navigationHelpers(source, expectations, tests), errors }
 }
