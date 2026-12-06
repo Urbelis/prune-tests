@@ -67,7 +67,7 @@ pw.test.describe.parallel.only('cart', () => {
   assert.ok(warnings[2].column < warnings[3].column)
 })
 
-test('preserves clocks, assertion timeouts, other fixtures, uncalled functions, and skipped suites', () => {
+test('reports focus in a skipped Playwright suite and ignores waits in its test bodies', () => {
   const text = `import { test as scenario, expect } from '@playwright/test'
 scenario('deadline', async ({ page: tab, service: page }) => {
   await tab.clock.fastForward(2_000)
@@ -79,7 +79,30 @@ scenario('deadline', async ({ page: tab, service: page }) => {
 scenario.describe.skip('disabled', () => {
   scenario.only('disabled wait', async ({page}) => { await page.waitForTimeout(50) })
 })`
-  assert.deepEqual(scan(text, 'playwright'), [])
+  assert.deepEqual(scan(text, 'playwright').map(({kind, line}) => [kind, line]), [['focused-test', 10]])
+})
+
+test('reports a shared Playwright registration once when skipped and live suites both call it', () => {
+  const setup = `import { test } from '@playwright/test'
+function register() {
+  test.fail.only('known issue', async ({page}) => { await page.waitForTimeout(100) })
+  test('ordinary', async ({page}) => { await page.waitForTimeout(200) })
+}
+`
+  const skipped = "test.describe.fixme('disabled', register)"
+  const live = "test.describe('live', register)"
+  const mocked = `test.describe('mock page', () => {
+    ['mock'].forEach(() => test.use({page: override}))
+    test.describe('same tests', register)
+  })`
+  const rows = (code) => scan(setup + code, 'playwright').map(({kind, line}) => [kind, line])
+  assert.deepEqual(rows(skipped), [['focused-test', 3]])
+  assert.deepEqual(rows([skipped, mocked].join('\n')), [['focused-test', 3]])
+  for (const suites of [[skipped, mocked, live], [live, mocked, skipped]]) {
+    assert.deepEqual(rows(suites.join('\n')), [
+      ['focused-test', 3], ['fixed-browser-wait', 3], ['fixed-browser-wait', 4],
+    ])
+  }
 })
 
 test('recognizes destructured CommonJS framework imports and ignores a local require function', () => {
@@ -87,6 +110,22 @@ test('recognizes destructured CommonJS framework imports and ignores a local req
 scenario.only('wait', async ({ page }) => { await page.waitForTimeout(100) })`
   assert.deepEqual(scan(code, 'playwright', 'case.spec.js').map((w) => w.kind), ['focused-test', 'fixed-browser-wait'])
   assert.deepEqual(scan(`const require = loadCustomDSL\n${code}`, 'playwright'), [])
+})
+
+test('finds parameterized registrations in literal arrays and ignores callbacks that never run', () => {
+  const text = `import { test } from '@playwright/test'
+function register(name) {
+  test.only(name, async ({page}) => { await page.waitForTimeout(100) })
+}
+;['red', 'blue'].forEach(register)
+;['green'].forEach(register)
+;[].forEach(() => test.only('empty', () => {}))
+const custom = { forEach() {} }
+custom.forEach(() => test.only('unused', () => {}))
+test('ordinary', async () => {})`
+  assert.deepEqual(scan(text, 'playwright').map(({kind, line}) => [kind, line]), [
+    ['focused-test', 3], ['fixed-browser-wait', 3],
+  ])
 })
 
 test('recognizes Vitest focus with globals and imported aliases without reporting Jest-only assertions', () => {
@@ -97,6 +136,27 @@ group.only('catalog', () => {
 })`, 'vitest')
   assert.deepEqual(warnings.map(({ kind, line }) => [kind, line]), [
     ['focused-test', 2], ['focused-test', 3], ['focused-test', 4],
+  ])
+})
+
+test('reports Vitest focus on a test created with test.extend', () => {
+  const text = `import { test as base } from 'vitest'
+const scenario = base.extend({ value: 1 })
+scenario.only('checks the value', ({value}) => {})
+scenario('also checks the value', ({value}) => {})`
+  assert.deepEqual(scan(text, 'vitest').map(({kind, line}) => [kind, line]), [['focused-test', 3]])
+  assert.deepEqual(scan(text.replace("'vitest'", "'other-runner'"), 'vitest'), [])
+})
+
+test('reports literal Vitest focus options on tests and suites', () => {
+  const text = `import { test, suite } from 'vitest'
+test('focus', { only: true }, () => {})
+suite('group', { ...settings, 'only': true }, () => { test('member', () => {}) })
+test('ordinary', { only: false }, () => {})
+test('unknown', { only: true, ...settings }, () => {})
+test.only('one finding', { only: true }, () => {})`
+  assert.deepEqual(scan(text, 'vitest').map(({kind, line}) => [kind, line]), [
+    ['focused-test', 2], ['focused-test', 3], ['focused-test', 6],
   ])
 })
 

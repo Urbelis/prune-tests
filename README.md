@@ -110,6 +110,8 @@ The scan summary counts warnings by level. Open the warnings view to see each lo
 | High | `discarded-async-assertion` | Await or return the Jest promise assertion so the runner observes its result. |
 | Medium | `fixed-browser-wait` | Wait for the visible result or event. Keep the delay when elapsed time is part of the test. |
 
+Playwright collects focused tests even inside skipped suites. The scanner reports those focus markers because they can trigger `--forbid-only`.
+
 When supplying individual files, include the runner configuration for tests that use global functions such as `it`. Include the fixture module for a test that imports an extended Playwright runner.
 
 To keep an intentional exception, place a comment directly above the reported line. Name the warning and give the reason.

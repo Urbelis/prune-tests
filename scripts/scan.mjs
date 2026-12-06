@@ -376,13 +376,16 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
     if (!isNamed && !result.cases.length && !importedRunners.size) continue
     const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
-    // Playwright requires an imported test binding. A fixture can establish it without a runner config.
-    const warningRunner = runner === 'unknown' ? 'playwright' : runner
-    const observed = testWarnings(result.source, warningRunner, (moduleName, name, requireStandardPage) =>
+    const warningRunners = new Set(importedRunners)
+    if (runner !== 'unknown') warningRunners.add(runner)
+    // A project fixture can identify a Playwright test even in a directory configured for Jest.
+    if (targets.size) warningRunners.add('playwright')
+    const fixtureTest = (moduleName, name, requireStandardPage) =>
       isFixtureTest(filename, moduleName, name, requireStandardPage)
-    )
-    for (const warning of unsuppressedWarnings(result.source, observed)) {
-      warnings.push({ ...warning, path: filename, runner: warningRunner })
+    for (const warningRunner of warningRunners) {
+      const observed = testWarnings(result.source, warningRunner, fixtureTest, warningRunner === runner)
+      for (const warning of unsuppressedWarnings(result.source, observed))
+        warnings.push({ ...warning, path: filename, runner: warningRunner })
     }
     if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
     if (!isNamed && !result.cases.length) continue

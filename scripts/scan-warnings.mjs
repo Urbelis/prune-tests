@@ -15,8 +15,8 @@ const runners = {
   },
   playwright: {
     modules: ['@playwright/test', 'playwright/test'],
-    test: /^test(\.(only|beforeEach|afterEach|beforeAll|afterAll))?$/,
-    suite: /^test\.describe(\.(parallel|serial))?(\.only)?$/,
+    test: /^test(\.(only|fail(\.only)?|beforeEach|afterEach|beforeAll|afterAll))?$/,
+    suite: /^test\.describe(\.(only|skip|fixme|(parallel|serial)(\.only)?))?$/,
   },
   vitest: {
     modules: ['vitest'],
@@ -62,7 +62,8 @@ function localSymbols(source) {
 
 /** @param {ts.Expression} node */
 function unwrap(node) {
-  while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node)) {
+  while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isNonNullExpression(node) ||
+    ts.isSatisfiesExpression(node) || ts.isTypeAssertionExpression(node)) {
     node = node.expression
   }
   return node
@@ -88,30 +89,24 @@ function properties(node) {
 const inlineFunction = (node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node)
 
 /** @param {ts.Expression | undefined} options */
-export function preservesPageFixture(options) {
+function preservesPageFixture(options) {
+  options = options && unwrap(options)
   return !!options && ts.isObjectLiteralExpression(options) && options.properties.every((property) => {
     const name = property.name && staticName(property.name)
     return name !== undefined && name !== 'page'
   })
 }
 
-/** Return source-based findings with one-based locations.
- * @param {import('typescript').SourceFile} source
- * @param {string} runner
- * @param {(moduleSpecifier: string, importedName: string, requireStandardPage: boolean) => boolean} [isFixtureTest]
- * @returns {TestWarning[]}
+/** Resolve framework bindings for both test files and exported fixture declarations.
+ * @param {ts.SourceFile} source
+ * @param {keyof typeof runners} runner
+ * @param {(specifier: string, name: string, standardPage: boolean) => boolean} [isFixtureTest]
+ * @param {boolean} [allowGlobals]
  */
-export function testWarnings(source, runner, isFixtureTest = () => false) {
-  if (runner !== 'jest' && runner !== 'playwright' && runner !== 'vitest') return []
-  if (!/only|fit|fdescribe|resolves|rejects|waitForTimeout/.test(source.text)) return []
+export function testApiBindings(source, runner, isFixtureTest = () => false, allowGlobals = true) {
   const checker = localSymbols(source)
   const rules = runners[runner]
-  /** @type {TestWarning[]} */
-  const warnings = []
-  const seenSuites = new Set()
-  /** @type {Map<TestCallback, boolean>} */
-  const callbacks = new Map()
-
+  const supportsFixtures = runner === 'playwright' || runner === 'vitest'
   /** @param {ts.Identifier} id */
   function declaration(id) {
     const declarations = checker.getSymbolAtLocation(id)?.declarations
@@ -125,11 +120,23 @@ export function testWarnings(source, runner, isFixtureTest = () => false) {
    */
   function api(node, requireStandardPage = false, seen = new Set()) {
     const chain = properties(node)
-    if (!chain || !ts.isIdentifier(chain.root)) return
+    if (!chain) return
+    if (supportsFixtures && ts.isCallExpression(chain.root)) {
+      const extend = chain.root
+      if (ts.isPropertyAccessExpression(extend.expression) && extend.expression.name.text === 'extend' &&
+        extend.arguments.length === 1 && (!requireStandardPage || preservesPageFixture(extend.arguments[0])) &&
+        api(extend.expression.expression, requireStandardPage, seen)?.join('.') === 'test') return ['test', ...chain.members]
+      return
+    }
+    if (!ts.isIdentifier(chain.root)) return
     const { root, members } = chain
     const symbol = checker.getSymbolAtLocation(root)
-    if (!symbol) return runner !== 'playwright' ? [root.text, ...members] : undefined
-    const binding = symbol.declarations?.length === 1 && symbol.declarations[0]
+    if (!symbol) return allowGlobals && runner !== 'playwright' ? [root.text, ...members] : undefined
+    let binding = symbol.declarations?.length === 1 && symbol.declarations[0]
+    if (binding && ts.isExportSpecifier(binding)) {
+      const target = checker.getExportSpecifierLocalTargetSymbol(binding)
+      binding = target?.declarations?.length === 1 && target.declarations[0]
+    }
     if (!binding) return
     const origin = importOrigin(binding)
     if (origin) {
@@ -140,13 +147,10 @@ export function testWarnings(source, runner, isFixtureTest = () => false) {
       if (origin.name === 'default') return runner === 'playwright' ? ['test', ...members] : undefined
       return [origin.name, ...members]
     }
-    if (runner === 'playwright' && ts.isVariableDeclaration(binding) && binding.parent.flags & ts.NodeFlags.Const) {
-      const init = binding.initializer && unwrap(binding.initializer)
-      if (!init || !ts.isCallExpression(init) || !ts.isPropertyAccessExpression(init.expression) ||
-        init.expression.name.text !== 'extend' || init.arguments.length !== 1 || (requireStandardPage && !preservesPageFixture(init.arguments[0]))) return
-      if (seen.has(binding) || seen.size >= 16) return
+    if (supportsFixtures && ts.isVariableDeclaration(binding) && binding.parent.flags & ts.NodeFlags.Const) {
+      if (!binding.initializer || seen.has(binding) || seen.size >= 16) return
       seen.add(binding)
-      if (api(init.expression.expression, requireStandardPage, seen)?.join('.') === 'test') return ['test', ...members]
+      if (api(binding.initializer, requireStandardPage, seen)?.join('.') === 'test') return ['test', ...members]
       return
     }
     if (!ts.isBindingElement(binding) || !ts.isObjectBindingPattern(binding.parent)) return
@@ -159,6 +163,28 @@ export function testWarnings(source, runner, isFixtureTest = () => false) {
       initializer.arguments.length === 1 && ts.isStringLiteralLike(initializer.arguments[0]) &&
       rules.modules.includes(initializer.arguments[0].text)) return [name, ...members]
   }
+
+  return { checker, api, declaration }
+}
+
+/** Return source-based findings with one-based locations.
+ * @param {import('typescript').SourceFile} source
+ * @param {string} runner
+ * @param {(moduleSpecifier: string, importedName: string, requireStandardPage: boolean) => boolean} [isFixtureTest]
+ * @param {boolean} [allowGlobals]
+ * @returns {TestWarning[]}
+ */
+export function testWarnings(source, runner, isFixtureTest = () => false, allowGlobals = true) {
+  if (runner !== 'jest' && runner !== 'playwright' && runner !== 'vitest') return []
+  if (!/only|fit|fdescribe|resolves|rejects|waitForTimeout/.test(source.text)) return []
+  const { checker, api, declaration } = testApiBindings(source, runner, isFixtureTest, allowGlobals)
+  const rules = runners[runner]
+  /** @type {TestWarning[]} */
+  const warnings = []
+  const seenBodies = { skipped: new Set(), customPage: new Set(), standardPage: new Set() }
+  const focusedCalls = new Set()
+  /** @type {Map<TestCallback, boolean>} */
+  const callbacks = new Map()
 
   /** @param {ts.Node} node */
   function location(node) {
@@ -191,14 +217,122 @@ export function testWarnings(source, runner, isFixtureTest = () => false) {
   }
 
   /** @param {ts.Expression} expression */
-  function reactAct(expression) {
+  function globalPromise(expression) {
+    return ts.isIdentifier(expression) && expression.text === 'Promise' && !checker.getSymbolAtLocation(expression)
+  }
+
+  /** @param {ts.Expression} expression */
+  function globalPromiseMethod(expression) {
     const chain = properties(expression)
-    if (!chain || !ts.isIdentifier(chain.root)) return false
+    if (chain?.members.length === 1 && globalPromise(chain.root)) return chain.members[0]
+  }
+
+  /** @param {ts.Expression} expression */
+  function nativePromise(expression) {
+    // Limit local alias and method chains, including circular const initializers in incomplete sources.
+    for (let depth = 0; depth < 16; depth++) {
+      const value = unwrap(expression)
+      if (ts.isNewExpression(value)) return globalPromise(unwrap(value.expression))
+      if (ts.isIdentifier(value)) {
+        const binding = declaration(value)
+        if (!binding || !ts.isVariableDeclaration(binding) || !(binding.parent.flags & ts.NodeFlags.Const) || !binding.initializer) return false
+        expression = binding.initializer
+        continue
+      }
+      if (!ts.isCallExpression(value)) return false
+      const factory = globalPromiseMethod(value.expression)
+      if (factory) return ['resolve', 'reject', 'all', 'allSettled', 'race', 'any'].includes(factory)
+      const method = properties(value.expression)
+      if (method?.members.length !== 1 || !['then', 'catch', 'finally'].includes(method.members[0])) return false
+      expression = method.root
+    }
+    return false
+  }
+
+  /** @param {ts.Expression} expression */
+  function jestPromiseMatcher(expression) {
+    const call = unwrap(expression)
+    if (!ts.isCallExpression(call)) return false
+    const chain = properties(call.expression)
+    return !!chain && ts.isCallExpression(chain.root) && api(chain.root.expression)?.join('.') === 'expect' &&
+      /^(resolves|rejects)\.(not\.)?[^.]+$/.test(chain.members.join('.'))
+  }
+
+  /** @param {ts.CallExpression} call */
+  function jestCallbackArguments(call) {
+    const chain = properties(call.expression)
+    if (!chain) return []
+    if (chain.members.length === 1 && chain.members[0] === 'then' && nativePromise(chain.root))
+      return call.arguments.slice(0, 2)
+    if (!ts.isIdentifier(chain.root) || !call.arguments.length) return []
     const origin = importOrigin(declaration(chain.root))
-    if (!origin || origin.typeOnly || !['react', 'react-dom/test-utils', '@testing-library/react'].includes(origin.module)) return false
-    if (!chain.members.length) return origin.name === 'act'
-    return chain.members.length === 1 && chain.members[0] === 'act' &&
-      (origin.name === '*' || (origin.name === 'default' && origin.module === 'react'))
+    if (!origin || origin.typeOnly) return []
+    const namespace = origin.name === '*' || (origin.name === 'default' && origin.module === 'react')
+    const name = namespace ? chain.members.join('.') : !chain.members.length && origin.name
+    if ((name === 'act' && ['react', 'react-dom/test-utils', '@testing-library/react'].includes(origin.module)) ||
+        (name === 'waitFor' && ['@testing-library/dom', '@testing-library/react'].includes(origin.module)))
+      return call.arguments.slice(0, 1)
+    return []
+  }
+
+  /** @param {ts.IfStatement} statement */
+  function possibleBranches(statement) {
+    const condition = unwrap(statement.expression).kind
+    if (condition === ts.SyntaxKind.TrueKeyword) return [statement.thenStatement]
+    if (condition === ts.SyntaxKind.FalseKeyword) return [statement.elseStatement]
+    return [statement.thenStatement, statement.elseStatement]
+  }
+
+  /** @param {ts.Statement} statement @param {boolean} inTest @returns {boolean} */
+  function endsPath(statement, inTest) {
+    if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement) ||
+        ts.isContinueStatement(statement) || ts.isBreakStatement(statement)) return true
+    if (ts.isBlock(statement)) return statement.statements.some((child) => endsPath(child, inTest))
+    if (ts.isIfStatement(statement)) return possibleBranches(statement).every((branch) => branch && endsPath(branch, inTest))
+    if (!inTest || runner !== 'playwright' || !ts.isExpressionStatement(statement)) return false
+    const call = unwrap(statement.expression)
+    if (!ts.isCallExpression(call) || (call.arguments.length && unwrap(call.arguments[0]).kind !== ts.SyntaxKind.TrueKeyword)) return false
+    const method = api(call.expression)?.join('.')
+    return method === 'test.skip' || method === 'test.fixme'
+  }
+
+  /** @param {ts.Node} node @param {(child: ts.Node) => void} visit @param {boolean} [inTest] */
+  function visitReachableChildren(node, visit, inTest = false) {
+    if (ts.isBlock(node) || ts.isSourceFile(node)) {
+      for (const statement of node.statements) {
+        visit(statement)
+        if (endsPath(statement, inTest)) break
+      }
+    } else if (ts.isIfStatement(node)) {
+      visit(node.expression)
+      for (const branch of possibleBranches(node)) if (branch) visit(branch)
+    } else {
+      ts.forEachChild(node, visit)
+    }
+  }
+
+  // Playwright applies test.use to the entire suite, even to tests declared earlier.
+  /** @param {ts.Node} body */
+  function scopePreservesPage(body) {
+    const seen = new Set()
+    let standardPage = true
+    /** @param {ts.Node} node */
+    function visit(node) {
+      if (!standardPage || seen.has(node) || ts.isFunctionLike(node) || ts.isClassLike(node)) return
+      seen.add(node)
+      if (ts.isCallExpression(node)) {
+        if (properties(node.expression)?.members.at(-1) === 'use' && api(node.expression)?.join('.') === 'test.use') {
+          standardPage = preservesPageFixture(node.arguments[0])
+        } else {
+          const each = literalForEachCallback(node)
+          if (each?.body) visit(each.body)
+        }
+        return
+      }
+      visitReachableChildren(node, visit)
+    }
+    visit(body)
+    return standardPage
   }
 
   /** @param {TestCallback} fn
@@ -233,32 +367,71 @@ export function testWarnings(source, runner, isFixtureTest = () => false) {
           if (step && inlineFunction(step)) visit(step.body)
         }
       }
-      if (runner === 'jest' && ts.isCallExpression(node) && node.arguments.length === 1 && reactAct(node.expression)) {
-        const actCallback = callback(node.arguments[0])
-        if (actCallback && !callbacks.has(actCallback)) callbacks.set(actCallback, false)
+      if (runner === 'jest' && ts.isCallExpression(node)) {
+        for (const arg of jestCallbackArguments(node)) {
+          const fn = callback(arg)
+          if (fn && !callbacks.has(fn)) callbacks.set(fn, false)
+        }
       }
       // An arrow expression implicitly returns its promise. A bare matcher or void discards it.
       if (runner === 'jest' && (ts.isExpressionStatement(node) || ts.isVoidExpression(node))) {
         const call = unwrap(node.expression)
-        const chain = ts.isCallExpression(call) && properties(call.expression)
-        if (chain && ts.isCallExpression(chain.root) && api(chain.root.expression)?.join('.') === 'expect' &&
-          /^(resolves|rejects)\.(not\.)?[^.]+$/.test(chain.members.join('.'))) {
+        if (jestPromiseMatcher(call)) {
           warnings.push({ kind: 'discarded-async-assertion', level: 'high', ...location(call),
             message: 'This code discards the assertion promise. Await or return it so Jest waits for the result.',
           })
+        } else if (ts.isCallExpression(call) && globalPromiseMethod(call.expression) === 'all') {
+          const values = call.arguments[0] && unwrap(call.arguments[0])
+          if (values && ts.isArrayLiteralExpression(values) && values.elements.some(jestPromiseMatcher))
+            warnings.push({ kind: 'discarded-async-assertion', level: 'high', ...location(call),
+              message: 'This code discards a group of assertion promises. Await or return Promise.all so Jest waits for the results.',
+            })
         }
       }
-      ts.forEachChild(node, visit)
+      visitReachableChildren(node, visit, true)
     }
     visit(fn.body)
   }
 
-  /** @param {ts.Node} node */
-  function registrations(node) {
+  /** @param {ts.CallExpression} call */
+  function literalForEachCallback(call) {
+    const chain = properties(call.expression)
+    if (chain?.members.length === 1 && chain.members[0] === 'forEach' && ts.isArrayLiteralExpression(chain.root) &&
+      chain.root.elements.some((item) => !ts.isOmittedExpression(item) && !ts.isSpreadElement(item)) && call.arguments[0]) {
+      return callback(call.arguments[0])
+    }
+  }
+
+  /** @param {ts.Expression | undefined} options */
+  function hasVitestFocusOption(options) {
+    options = options && unwrap(options)
+    if (!options || !ts.isObjectLiteralExpression(options)) return false
+    // A later spread or computed key can override an earlier literal.
+    const last = options.properties.findLast((property) =>
+      !property.name || ts.isComputedPropertyName(property.name) || staticName(property.name) === 'only')
+    return !!last && ts.isPropertyAssignment(last) && staticName(last.name) === 'only' &&
+      unwrap(last.initializer).kind === ts.SyntaxKind.TrueKeyword
+  }
+
+  /** @param {ts.Node} body @param {boolean} active @param {boolean} standardPage */
+  function registerBody(body, active, standardPage) {
+    const visited = !active ? seenBodies.skipped : standardPage ? seenBodies.standardPage : seenBodies.customPage
+    if (visited.has(body)) return
+    visited.add(body)
+    registrations(body, active, standardPage)
+  }
+
+  /** @param {ts.Node} node @param {boolean} active @param {boolean} standardPage */
+  function registrations(node, active, standardPage) {
     if (ts.isFunctionLike(node) || ts.isClassLike(node)) return
     const call = ts.isExpressionStatement(node) ? unwrap(node.expression) : node
     if (!ts.isCallExpression(call)) {
-      ts.forEachChild(node, registrations)
+      visitReachableChildren(node, (child) => registrations(child, active, standardPage))
+      return
+    }
+    const iteration = literalForEachCallback(call)
+    if (iteration?.body) {
+      registerBody(iteration.body, active, standardPage)
       return
     }
     let target = unwrap(call.expression)
@@ -276,23 +449,26 @@ export function testWarnings(source, runner, isFixtureTest = () => false) {
     const test = rules.test.test(path)
     if (!test && !suite) return
     const fn = call.arguments.map(callback).findLast(Boolean)
-    if (parts.includes('only') || ['fit', 'fdescribe'].includes(parts[0])) {
-      if (call.arguments.length >= 2 || (suite && fn)) warnings.push({
+    const focused = parts.includes('only') || ['fit', 'fdescribe'].includes(parts[0]) ||
+      (runner === 'vitest' && hasVitestFocusOption(call.arguments[1]))
+    if (focused && !focusedCalls.has(call) && (call.arguments.length >= 2 || (suite && fn))) {
+      focusedCalls.add(call)
+      warnings.push({
         kind: 'focused-test', level: 'high', ...location(call),
         message: `This focused ${suite ? 'suite' : 'test'} limits which tests can run. Remove the focus marker and rerun the tests.`,
       })
     }
     if (!fn?.body) return
-    if (test) {
+    if (test && active) {
       // A shared callback can receive the built-in page from some registrations and a custom page from others.
-      callbacks.set(fn, callbacks.get(fn) === true || (runner === 'playwright' && !!api(target, true)))
+      callbacks.set(fn, callbacks.get(fn) === true || (standardPage && runner === 'playwright' && !!api(target, true)))
     }
-    if (suite && !seenSuites.has(fn)) {
-      seenSuites.add(fn)
-      registrations(fn.body)
+    if (suite) {
+      const skipped = parts.includes('skip') || parts.includes('fixme')
+      registerBody(fn.body, active && !skipped, standardPage && (runner !== 'playwright' || scopePreservesPage(fn.body)))
     }
   }
-  registrations(source)
+  registerBody(source, true, runner !== 'playwright' || scopePreservesPage(source))
   for (const [fn, standardPage] of callbacks) inspectTest(fn, standardPage)
   return warnings.sort((a, b) => a.line - b.line || a.column - b.column)
 }
