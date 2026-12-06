@@ -3,7 +3,9 @@
   Prune Tests
 </h1>
 
-<p align="center">An agent skill for finding duplicate JavaScript and TypeScript tests and spotting backend rules tested through the browser.</p>
+<p align="center">Prune Tests helps your agent decide which checks to keep, remove, or move to a lower test layer. For a proposed cut, it can show which remaining test still catches the bug.</p>
+
+<p align="center">The skill includes a scanner for JavaScript and TypeScript tests and two scripts that check proposed cuts against Jest reports.</p>
 
 ![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
 
