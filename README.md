@@ -9,6 +9,8 @@
 
 ![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
 
+[Install with your agent](#install-with-your-agent) · [Walk through a review](#audit-a-repository)
+
 ## Install with your agent
 
 Paste this into Codex, Claude Code, or another agent that supports skills.
@@ -50,11 +52,38 @@ codex mcp add prune-tests-hosted --url https://prune-tests-mcp.vercel.app/mcp
 
 ## Audit a repository
 
-In the repository you want to review, try this prompt.
+Start with a read-only audit. You can inspect a proposed diff, approve individual edits, or stop after the report.
 
-> Use prune-tests to find checks we can remove or move to a lower layer. For each cut, show which test still catches the bug.
+> **You:** Use prune-tests to audit this repo. Leave my working tree unchanged. Show me what you would change, which test still catches the bug, and what needs to stay.
 
-Your agent reports what changed, which test still covers each cut, and which checks ran. Look for the **Decision** line at the end. It names the proposal to approve, links the edit to review when available, or says “Nothing to approve.”
+### Example review for a fictional booking app
+
+**Agent:** I reviewed 200 tests and tried two changes in a temporary copy. Your working tree is unchanged.
+
+| Proposed change | What I checked |
+| --- | --- |
+| Remove the zero-night test in `tests/stay.test.ts`. | Another test in the same file already checks zero and negative stays. Both tests failed when I made zero nights valid. |
+| Move fee rounding from `tests/checkout.spec.ts` to `tests/fees.test.ts`. | The browser test and the replacement unit test both caught a fee rounded down by a cent. The checkout journey would still check the price shown to the guest. |
+
+> **You:** Show me the diff for the zero-night test first.
+
+**Agent:** Here is the proposed edit to `tests/stay.test.ts`.
+
+```diff
+-test('rejects a zero-night stay', () => {
+-  expect(isValidStay(0)).toBe(false)
+-})
+-
+ test.each([0, -1])('rejects a stay of %i nights', nights => {
+   expect(isValidStay(nights)).toBe(false)
+ })
+```
+
+> **You:** Apply that diff. Leave fee rounding in the browser.
+
+**Final report:** Removed one duplicate from `tests/stay.test.ts`. All 199 remaining tests passed. The checkout suite still covers fee rounding.
+
+**Decision:** Review the applied change with `git diff -- tests/stay.test.ts` before committing.
 
 <details>
 <summary>Run the scanner from the command line</summary>
