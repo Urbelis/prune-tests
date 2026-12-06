@@ -13,7 +13,7 @@ export function createToolServer({
     ['scan_tests', scanTests],
     ['verify_fault', verifyFault],
   ])
-  const server = new Server({ name: 'prune-tests', version: '0.3.1' }, { capabilities: { tools: {} } })
+  const server = new Server({ name: 'prune-tests', version: '0.4.0' }, { capabilities: { tools: {} } })
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolDefinitions }))
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const handler = handlers.get(params.name)

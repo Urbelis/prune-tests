@@ -87,6 +87,6 @@
     "demo_recording_url": "https://prune-tests-mcp.vercel.app/review/index.html"
   },
   "publication": {
-    "release_notes": "The README walks through a read-only audit, a proposed test diff, and how to approve one edit while keeping another test."
+    "release_notes": "Scans now flag focused tests, discarded Jest promise assertions, and fixed Playwright waits. Open the warnings view for each location and suggested fix."
   }
 }
