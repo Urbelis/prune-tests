@@ -35,6 +35,23 @@ node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --view 
 
 The scanner reads tracked JavaScript and TypeScript. Its output can contain private paths and test titles. The candidate view locates shared registrations and repeated statements or assertions. Compare setup and inputs before removing a case. Use the inventory view to find browser checks whose outcome is decided by a service.
 
+This query finds request or response waits around a navigation.
+
+```sh
+node "$skill_dir/scripts/scan.mjs" query --index "$index_dir/index.json" --kind observed-navigation
+```
+
+A reload can prove that the page asks for a resource again. Keep its caller and rendered assertions. Arm the same request or response wait, perform the reload, then await the match. Use the candidate’s `editBoundary` to locate possible mock comparisons. Trace their expected status and values to the active route fixture at every call site before removing them.
+
+Apply the proposed cut in a checkout of the indexed revision. Pass the original index, the candidate’s test path, and the reported call line to the checker.
+
+```sh
+node "$skill_dir/scripts/scan.mjs" check-edit --index "$index_dir/index.json" \
+  --repo "$edited_checkout" --path "$candidate_path" --line "$call_line"
+```
+
+The check compares the actual patch against the allowed removals. Run the edited browser test with the refetch suppressed to confirm the retained observation still fails.
+
 ## Verify a cut or a deliberate fault
 
 Capture each Jest run with `jest --json --outputFile=<file>`. Run the checkers from the reported checkout or pass the corresponding checkout roots.

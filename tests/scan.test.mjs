@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { buildIndex, queryIndex } from '../scripts/scan.mjs'
+import { buildIndex, checkEdit, queryIndex } from '../scripts/scan.mjs'
 
 const cli = fileURLToPath(new URL('../scripts/scan.mjs', import.meta.url))
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'test-scan-'))
@@ -163,4 +163,267 @@ test('CLI indexes a clean checkout, pages from a path list, and preserves existi
     run('index', '--repo', worktree, '--out', path.join(repo, '.git', 'new-index')).stderr,
     /Git metadata/
   )
+})
+
+test('navigation evidence follows an awaited result through an imported helper and keeps local stubs separate', () => {
+  const directory = path.join(workspace, 'navigation')
+  fs.mkdirSync(directory)
+  const files = {
+    'playwright.config.ts': '',
+    'fixtures.ts': "export {test} from '@playwright/test'; export {MapPanel} from './map-panel'",
+    'map-panel.ts': `export class MapPanel {
+  async refreshLegend() {
+    await test.step('read the legend', async () => {
+      const pending = this.page.waitForResponse(response =>
+        response.url().includes('/legend') && response.request().method() === 'GET')
+      await this.page.reload()
+      const answer = await pending
+      expect(answer.status()).toBe(200)
+      const content = (await answer.json()) as Legend
+      expect(content.symbol).toBe('ridge')
+      expect(this.title).toBeVisible()
+      expect('ridge').toBe('ridge')
+    })
+  }
+}`,
+    'traffic.ts': `export async function goNorth(page) {
+  const [request] = await Promise.all([
+    page.waitForRequest(req => req.method() === 'PUT'),
+    page.goto('/north')
+  ])
+  expect(request.url()).not.toContain('/closed')
+}`,
+    'unused.ts': `export class Unrelated {
+  async refreshLegend() {
+    const stale = this.page.waitForResponse('/elsewhere')
+    await this.page.reload()
+    await stale
+  }
+}`,
+    'desk.spec.ts': `import {test} from './fixtures'
+import {goNorth as openMap} from './traffic'
+test('reads the legend after refresh', async ({ panel, page }) => {
+  await page.route('**/legend', route => route.fulfill({ status: 200, json: { symbol: 'ridge' } }))
+  await panel.refreshLegend()
+})
+test('opens a map', async ({page}) => { await openMap(page) })
+test('observes directly', async ({page}) => {
+  const next = page.waitForRequest('/rivers')
+  await page.goBack()
+  await next
+})
+test('reads a fixture and reloads without observing traffic', async ({page, panel}) => {
+  const mock = {symbol:'ridge'}
+  await page.route('**/legend', route => route.fulfill({json:mock}))
+  expect(mock.symbol).toBe('ridge')
+  await page.reload()
+})
+test('different page, wrong waiter or late observer', async ({page, spare}) => {
+  const other = page.waitForRequest('/labels')
+  await spare.reload()
+  await other
+  const unfinished = page.waitForResponse('/labels')
+  await page.reload()
+  await other
+  await Promise.all([page.reload(), page.waitForRequest('/labels')])
+  const neverCalled = async () => {
+    const pending = page.waitForRequest('/labels')
+    await page.reload()
+    await pending
+  }
+})
+test('fulfills through another object', async ({page, cache}) => {
+  await page.route('/unused', route => cache.fulfill({status:200}))
+  await openMap(page)
+  return page.route('/late', route => route.fulfill({status:200}))
+})
+test.skip('disabled at registration', async ({page}) => { await openMap(page) })
+test('runtime skip', async ({page}) => { test.skip(true); await openMap(page) })
+test('conditionally observes', async ({page, online}) => {
+  if (online) {
+    const next = page.waitForRequest('/rivers')
+    await page.reload()
+    await next
+    await openMap(page)
+  }
+  await openMap?.(page)
+  const pending = page?.waitForRequest('/river')
+  await page.reload()
+  await pending
+})
+test('unreachable call', async ({page}) => {
+  return page.route('/late', route => route.fulfill({status:200}))
+  await openMap(page)
+})`,
+  }
+  for (const [file, text] of Object.entries(files)) fs.writeFileSync(path.join(directory, file), text)
+  const git = (...args) => execFileSync('git', ['-C', directory, ...args], { stdio: 'pipe' })
+  git('init', '-q')
+  git('add', '.')
+  git(
+    '-c',
+    'user.name=Tester',
+    '-c',
+    'user.email=tester@example.invalid',
+    '-c',
+    'commit.gpgSign=false',
+    'commit',
+    '-qm',
+    'Fixture'
+  )
+  const browser = buildIndex(directory)
+  const options = { kind: 'observed-navigation', runner: 'playwright', paths: ['desk.spec.ts'] }
+  const { rows } = queryIndex(browser, options)
+  assert.equal(rows.length, 4)
+  const helper = rows.find((row) => row.cases[0].title === 'reads the legend after refresh')
+  assert.equal(helper.source, 'map-panel.ts')
+  assert.equal(helper.link, 'possible-member')
+  assert.equal(helper.callSite.line, 5)
+  assert.equal(helper.observation.form, 'ordered-await')
+  assert.deepEqual(helper.observation.trigger, { line: 6, end: 6, api: 'reload' })
+  assert.deepEqual(helper.observation.completion, { line: 7, end: 7 })
+  assert.equal(helper.observation.observer.line, 4)
+  assert.match(helper.observation.observer.condition, /\/legend/)
+  assert.match(helper.observation.observer.condition, /method\(\) === 'GET'/)
+  assert.deepEqual(
+    helper.observation.resultAssertions.map((x) => [x.line, x.from, x.subject]),
+    [
+      [8, 'status', 'answer.status()'],
+      [10, 'body', 'content.symbol'],
+    ]
+  )
+  assert.deepEqual(
+    helper.routeStubs.map((x) => [x.line, x.pattern, x.properties]),
+    [[4, "'**/legend'", ['status', 'json']]]
+  )
+  assert.deepEqual(helper.routeStubs[0].supplied, { status: '200', json: "{ symbol: 'ridge' }" })
+  assert.deepEqual(helper.observation.resultAssertions[1].matcherArguments, ["'ridge'"])
+  const grouped = rows.find((row) => row.cases[0].title === 'opens a map')
+  assert.equal(grouped.link, 'named-import')
+  assert.equal(grouped.source, 'traffic.ts')
+  assert.equal(grouped.observation.form, 'Promise.all')
+  assert.equal(grouped.observation.resultAssertions[0].subject, 'request.url()')
+  assert.equal(grouped.observation.resultAssertions[0].matcher, 'not.toContain')
+  const direct = rows.find((row) => row.link === 'inline')
+  assert.equal(direct.observation.trigger.api, 'goBack')
+  assert.deepEqual(direct.observation.resultAssertions, [])
+  assert.deepEqual(
+    rows.find((row) => row.cases[0].title === 'fulfills through another object').routeStubs,
+    []
+  )
+  assert.equal(queryIndex(browser, { ...options, paths: ['unused.ts'] }).total, 0)
+  assert.deepEqual(queryIndex(browser, { ...options, offset: 1, limit: 2 }).rows, rows.slice(1, 3))
+  const inventory = queryIndex(browser, { view: 'inventory', paths: ['desk.spec.ts'], details: true }).rows[0]
+  assert.equal(inventory.observedNavigations, 4)
+  assert.equal(inventory.declarations[0].observedNavigations[0].triggerLine, 6)
+})
+
+test('the edit guard permits only literal response echoes and preserves the caller, observer, and fixture', () => {
+  const directory = path.join(workspace, 'edits')
+  fs.mkdirSync(directory)
+  const write = (name, text) => fs.writeFileSync(path.join(directory, name), text)
+  const caller = `import {test} from '@playwright/test'
+import {readFrame} from './frame'
+import {sample} from './sample'
+test('loads a frame', async ({page}) => {
+  await page.route('**/v2/frame', route => route.fulfill({ status:200, body:JSON.stringify(sample) }))
+  await page.goto('/studio')
+  await expect(page.getByText('line')).toBeVisible()
+  await readFrame(page)
+})`
+  const helper = `import type {Frame} from './types'
+export async function readFrame(page) {
+  const pending = page.waitForResponse(r => r.url().includes('/frame') && r.request().method() === 'GET')
+  await page.reload()
+  const response = await pending
+  expect(response.status(), 'status').toBe(200)
+  const body = (await response.json()) as Frame
+  expect(body.layer.style).toBe('line')
+}`
+  const fixture = "export const sample = {layer: {style: 'line'}}"
+  write('diagram.spec.ts', caller)
+  write('frame.ts', helper)
+  write('sample.ts', fixture)
+  write('types.ts', 'export interface Frame { layer: { style: string } }')
+  const git = (...args) => execFileSync('git', ['-C', directory, ...args], { stdio: 'pipe' })
+  git('init', '-q')
+  git('add', '.')
+  git(
+    '-c',
+    'user.name=Tester',
+    '-c',
+    'user.email=tester@example.invalid',
+    '-c',
+    'commit.gpgSign=false',
+    'commit',
+    '-qm',
+    'Fixture'
+  )
+  const original = buildIndex(directory)
+  const row = original.candidates.find((c) => c.kind === 'observed-navigation')
+  const { editBoundary: plan } = row
+  assert.equal(plan.status, 'bounded')
+  assert.deepEqual(
+    plan.permittedComparisons.map((a) => [a.line, a.fixture.value, a.fixture.path]),
+    [
+      [6, 200, 'diagram.spec.ts'],
+      [8, 'line', 'sample.ts'],
+    ]
+  )
+  assert.match(plan.provenance, /Independent fixture provenance/)
+  assert.deepEqual(
+    plan.mustKeep.slice(-3).map((s) => s.line),
+    [3, 4, 5]
+  )
+  const check = () => checkEdit(original, directory, row.path, row.callSite.line)
+  const cut = helper
+    .split('\n')
+    .filter((_, i) => ![0, 5, 6, 7].includes(i))
+    .join('\n')
+    .replace('const response = await pending', 'await pending')
+  write('frame.ts', cut)
+  const success = check()
+  assert.equal(success.accepted, true, success.reason)
+  assert.deepEqual(
+    success.removedComparisons.map((x) => x.line),
+    [6, 8]
+  )
+  assert.equal(success.cleanup.length, 3)
+  for (const unsafe of [
+    cut.replace('page.reload()', "page.goto('/studio')"),
+    cut.replace('await page.reload()', 'if (wanted) await page.reload()'),
+    cut.replace("=== 'GET'", "=== 'POST'"),
+    cut.replace("'/frame'", "'/other'"),
+    cut.replace('await pending', 'void pending'),
+  ]) {
+    write('frame.ts', unsafe)
+    assert.equal(check().accepted, false)
+  }
+  write('frame.ts', cut)
+  write('diagram.spec.ts', caller.replace("  await expect(page.getByText('line')).toBeVisible()\n", ''))
+  assert.match(check().reason, /caller or another tracked file/)
+  write('diagram.spec.ts', caller)
+  write('sample.ts', fixture.replace("'line'", "'dot'"))
+  assert.equal(check().accepted, false)
+  write('sample.ts', fixture)
+  write(
+    'frame.ts',
+    helper
+      .replace("expect(response.status(), 'status')", 'expect(response.status(), record())')
+      .replace("expect(body.layer.style).toBe('line')", "expect(body.layer.style).not.toBe('line')")
+  )
+  assert.equal(
+    buildIndex(directory).candidates.find((c) => c.kind === 'observed-navigation').editBoundary.status,
+    'keep'
+  )
+  write('frame.ts', helper)
+  write('diagram.spec.ts', caller.replace('**/v2/frame', '**/unrelated'))
+  assert.equal(
+    buildIndex(directory).candidates.find((c) => c.kind === 'observed-navigation').editBoundary.status,
+    'keep'
+  )
+  write('diagram.spec.ts', caller + "\ntest('live', async ({page}) => { await readFrame(page) })")
+  const shared = buildIndex(directory).candidates.filter((c) => c.kind === 'observed-navigation')
+  assert.equal(shared.length, 2)
+  assert.ok(shared.every((c) => c.editBoundary.status === 'keep'))
 })

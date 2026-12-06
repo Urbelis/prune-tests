@@ -60,6 +60,49 @@ class PruningExamples(unittest.TestCase):
         self.assert_detects(check_explicit, faults, [])
         self.assert_detects(check_inherited, faults, faults)
 
+    def test_preview_refetches_the_document_after_reload(self):
+        target = ("GET", "/preview")
+        fixture = {"title": "Field notes"}
+
+        def run(fault, *, check_reload, compare_reply):
+            requests = []
+
+            def fetch(method, path):
+                # The stub supplies the response for every request.
+                requests.append((method, path))
+                return 200, fixture.copy()
+
+            def render(response):
+                return "" if fault == "wrong visible title" else response[1]["title"]
+
+            first = fetch(*target)
+            displayed_title = render(first)
+            if displayed_title != "Field notes":
+                return False
+            if not check_reload:
+                return target in requests
+
+            before_reload = len(requests)
+            if fault == "wrong method":
+                fetch("POST", "/preview")
+            elif fault == "wrong endpoint":
+                fetch("GET", "/summary")
+            elif fault != "cached page":
+                reply = fetch(*target)
+                if compare_reply and (reply[0] != 200 or reply[1] != fixture):
+                    return False
+            return target in requests[before_reload:]
+
+        faults = ["cached page", "wrong method", "wrong endpoint", "wrong visible title"]
+        for compare_reply in (True, False):
+            with self.subTest(compare_reply=compare_reply):
+                self.assert_detects(
+                    lambda f: run(f, check_reload=True, compare_reply=compare_reply), faults, faults
+                )
+        self.assert_detects(
+            lambda f: run(f, check_reload=False, compare_reply=False), faults, ["wrong visible title"]
+        )
+
     def test_move_spelling_rules_and_keep_one_packaged_score(self):
         syllables = {"C": "do", "D": "re", "E": "mi", "F": "fa"}
         faults = [*syllables, "wrong archive member"]
