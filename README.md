@@ -3,6 +3,8 @@
   Prune Tests
 </h1>
 
+![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
+
 > Can I remove the zero-night test? Which other test would fail if a guest could book zero nights?
 
 Prune Tests helps your agent review JavaScript and TypeScript tests. In this fictional booking app, the agent proposes one deletion.
@@ -121,4 +123,4 @@ To keep an intentional exception, place a comment directly above the reported li
 await page.waitForTimeout(100)
 ```
 
-[Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py) · [Animated test pyramid](assets/test-pyramid.gif)
+[Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py)
