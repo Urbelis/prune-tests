@@ -4,9 +4,7 @@
 
 Find overlapping test behavior, review service rules exercised through a browser, and check which tests still catch a defect after a cut.
 
-![Five E2E checks move to unit tests and seven to integration. The pyramid ends with 3 E2E, 17 integration, and 105 unit checks.](assets/test-pyramid.gif)
-
-In this example, 12 of 15 end-to-end tests exercise behavior that a lower layer can verify. Five move to unit tests and seven to integration. Three stay end to end. The suite keeps all 125 checks.
+![Sixteen duplicates disappear from a 48-test pyramid. Eight end-to-end checks move to unit, leaving 4 end-to-end, 8 integration, and 20 unit tests.](assets/test-pyramid.gif)
 
 ## Install
 
