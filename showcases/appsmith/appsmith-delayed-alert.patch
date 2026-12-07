@@ -1,0 +1,35 @@
+--- a/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts
++++ b/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts
+@@ -95,3 +95,3 @@
+       agHelper.Sleep(3000);
+-      agHelper.AssertContains("resolved");
++      agHelper.AssertContains("resolved", "exist", "div.Toastify__toast");
+     });
+@@ -124,27 +124,2 @@
+       debuggerHelper.DoesConsoleLogExist("Working!");
+-    });
+-
+-    it("5. Resolves promise after 3 seconds and shows alert", () => {
+-      jsEditor.CreateJSObject(
+-        `export default {
+-        myVar1: [],
+-        myVar2: {},
+-        myFun1: (x) => {
+-            new Promise((res, rej) => setTimeout(() => res("resolved"), 3000)).then((res) => {
+-                showAlert(res);
+-            });
+-        },
+-    }`,
+-        {
+-          paste: true,
+-          completeReplace: true,
+-          toRun: false,
+-          shouldCreateNewJSObj: true,
+-          prettify: true,
+-        },
+-      );
+-      agHelper.Sleep(2000);
+-      jsEditor.RunJSObj();
+-      agHelper.Sleep(3000);
+-      agHelper.AssertContains("resolved");
+     });

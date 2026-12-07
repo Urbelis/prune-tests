@@ -21,6 +21,8 @@ Prune Tests helps your agent review JavaScript and TypeScript tests. In this fic
 
 The second test covers both `0` and `-1`. In a temporary copy, the agent changes the booking rule to allow zero nights. The standalone test and the `0` row both fail. After the deletion, the `0` row still catches the bug.
 
+[See the same approach on Appsmith’s Cypress tests.](#appsmith-showcase)
+
 ## What does a warning look like?
 
 Prune Tests also flags problems in the tests you keep. This Jest assertion from SWR checks the result of a cache update.
@@ -72,6 +74,18 @@ codex mcp add prune-tests-hosted --url https://prune-tests-mcp.vercel.app/mcp
 [Privacy policy](https://prune-tests-mcp.vercel.app/privacy) · [Terms of service](https://prune-tests-mcp.vercel.app/terms)
 
 </details>
+
+## Appsmith showcase
+
+Prune Tests flagged two Cypress tests for the same delayed alert in Appsmith. In a local copy, we made the alert blank. Both tests still passed because Cypress found the expected word, `resolved`, in the code editor.
+
+We changed the assertion to look inside the alert and removed one test. The remaining test caught the blank alert and a stuck Run button in separate runs. It passed when we restored Appsmith.
+
+| Spec with both tests | Spec with one test | Time saved |
+| ---: | ---: | ---: |
+| 38.121 s | 25.434 s | 12.687 s (33.3%) |
+
+These are times for the selected tests on healthy Appsmith. Both versions used the same alert assertion, with one local run per version. [See the tested patch, timings, and Cypress reports.](showcases/appsmith/README.md)
 
 ## Audit a repository
 
