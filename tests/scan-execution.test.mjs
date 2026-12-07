@@ -22,10 +22,11 @@ scenario.describe('browser', () => {
   other.use({page: fake})
   scenario('waits', async ({page}) => { await page.waitForTimeout(150) })
 })`
-  assert.deepEqual(warnings(source), [['focused-test', 3], ['fixed-browser-wait', 12]])
+  const baseline = warnings(source)
+  assert.deepEqual(baseline, [['focused-test', 3], ['fixed-browser-wait', 12]])
   assert.deepEqual(warnings(source + '\nscenario.use({page: fake})'), [['focused-test', 3]])
   for (const options of ['({ locale: "lt" })', '{ locale: "lt" } as const', '{ locale: "lt" } satisfies Options']) {
-    assert.deepEqual(warnings(source.replace("{ locale: 'lt' }", options)), warnings(source))
+    assert.deepEqual(warnings(source.replace("{ locale: 'lt' }", options)), baseline)
   }
 })
 

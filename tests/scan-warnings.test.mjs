@@ -251,16 +251,16 @@ describe('fake hook', () => {
 })
 
 test('finds discarded assertions inside act callbacks that React or React Testing Library runs', () => {
-  for (const module of ['react', 'react-dom/test-utils', '@testing-library/react']) {
-    const text = `import { act as update } from '${module}'
+  const example = module => `import { act as update } from '${module}'
 test('updates the count', async () => {
   await update(async () => { expect(load()).resolves.toBe(2) })
   await update(async () => { await expect(load()).resolves.toBe(2) })
   await update(() => expect(load()).resolves.toBe(2))
 })`
-    assert.deepEqual(scan(text).map(({kind, line}) => [kind, line]), [['discarded-async-assertion', 3]])
-    assert.deepEqual(scan(text.replace(module, 'other-library')), [])
+  for (const module of ['react', 'react-dom/test-utils', '@testing-library/react']) {
+    assert.deepEqual(scan(example(module)).map(({kind, line}) => [kind, line]), [['discarded-async-assertion', 3]])
   }
+  assert.deepEqual(scan(example('other-library')), [])
   assert.deepEqual(scan(`import React from 'react'
 test('nested updates', async () => {
   await React.act(async () => { await React.act(() => { expect(load()).rejects.toThrow() }) })
