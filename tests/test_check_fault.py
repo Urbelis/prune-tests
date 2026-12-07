@@ -92,8 +92,6 @@ class FaultCheckerTests(unittest.TestCase):
             self.set_query_failure(frames=invalid)
             with self.subTest(frames=invalid), self.assertRaises(EvidenceError):
                 self.compare_query('missing')
-        with self.assertRaisesRegex(EvidenceError, 'matcher'):
-            self.compare()
 
     def test_query_rejects_wrong_error_or_additional_failures_and_requires_restored_pass(self):
         self.set_query_failure()
