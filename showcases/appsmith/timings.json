@@ -1,0 +1,289 @@
+{
+  "runCount": 11,
+  "caseExecutions": 16,
+  "scope": {
+    "specSeconds": "Root testsuites time in mocha.xml for the selected spec, including its setup.",
+    "namedSuiteSeconds": "Time on the testsuite named \"Tests setTimeout API\".",
+    "cases": "junitTime is the raw testcase time. A failed case with a zero placeholder has a null durationSeconds.",
+    "comparisons": "Each before and after is one run. Seconds saved equal before minus after. Percent saved uses before as its denominator."
+  },
+  "runs": [
+    {
+      "runId": "alert-fault-cut",
+      "specSeconds": 24.952,
+      "namedSuiteSeconds": 12.422,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "24.812",
+          "durationSeconds": 24.812
+        }
+      ]
+    },
+    {
+      "runId": "alert-fault-pair",
+      "specSeconds": 38.252,
+      "namedSuiteSeconds": 24.536,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "25.918",
+          "durationSeconds": 25.918
+        },
+        {
+          "name": "Tests setTimeout API 5. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "12.063",
+          "durationSeconds": 12.063
+        }
+      ]
+    },
+    {
+      "runId": "baseline-pair-03",
+      "specSeconds": 47.029,
+      "namedSuiteSeconds": 25.032,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "34.462",
+          "durationSeconds": 34.462
+        },
+        {
+          "name": "Tests setTimeout API 5. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "12.289",
+          "durationSeconds": 12.289
+        }
+      ]
+    },
+    {
+      "runId": "run-fault-cut",
+      "specSeconds": 37.218,
+      "namedSuiteSeconds": 24.433,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "runId": "run-fault-pair",
+      "specSeconds": 61.694,
+      "namedSuiteSeconds": 49.512,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        },
+        {
+          "name": "Tests setTimeout API 5. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "runId": "run-restored-cut",
+      "specSeconds": 24.465,
+      "namedSuiteSeconds": 12.317,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "24.338",
+          "durationSeconds": 24.338
+        }
+      ]
+    },
+    {
+      "runId": "toast-baseline-pair",
+      "specSeconds": 38.121,
+      "namedSuiteSeconds": 24.491,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "25.951",
+          "durationSeconds": 25.951
+        },
+        {
+          "name": "Tests setTimeout API 5. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "11.952",
+          "durationSeconds": 11.952
+        }
+      ]
+    },
+    {
+      "runId": "toast-fault-cut",
+      "specSeconds": 86.306,
+      "namedSuiteSeconds": 73.051,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "runId": "toast-fault-pair",
+      "specSeconds": 158.668,
+      "namedSuiteSeconds": 145.024,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        },
+        {
+          "name": "Tests setTimeout API 5. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "runId": "toast-restored-cut",
+      "specSeconds": 25.434,
+      "namedSuiteSeconds": 12.368,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "passed",
+          "junitTime": "25.288",
+          "durationSeconds": 25.288
+        }
+      ]
+    },
+    {
+      "runId": "toast-stuck-cut",
+      "specSeconds": 37.566,
+      "namedSuiteSeconds": 24.688,
+      "cases": [
+        {
+          "name": "Tests setTimeout API 3. Resolves promise after 3 seconds and shows alert",
+          "status": "failed",
+          "junitTime": "0.000",
+          "durationSeconds": null
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "Healthy, toast assertion",
+      "beforeRunId": "toast-baseline-pair",
+      "afterRunId": "toast-restored-cut",
+      "spec": {
+        "beforeSeconds": 38.121,
+        "afterSeconds": 25.434,
+        "secondsSaved": 12.687,
+        "percentSaved": 33.3
+      },
+      "namedSuite": {
+        "beforeSeconds": 24.491,
+        "afterSeconds": 12.368,
+        "secondsSaved": 12.123,
+        "percentSaved": 49.5
+      }
+    },
+    {
+      "comparison": "Healthy, whole-page assertion",
+      "beforeRunId": "baseline-pair-03",
+      "afterRunId": "run-restored-cut",
+      "spec": {
+        "beforeSeconds": 47.029,
+        "afterSeconds": 24.465,
+        "secondsSaved": 22.564,
+        "percentSaved": 48.0
+      },
+      "namedSuite": {
+        "beforeSeconds": 25.032,
+        "afterSeconds": 12.317,
+        "secondsSaved": 12.715,
+        "percentSaved": 50.8
+      }
+    },
+    {
+      "comparison": "Healthy, original pair to final patch",
+      "beforeRunId": "baseline-pair-03",
+      "afterRunId": "toast-restored-cut",
+      "spec": {
+        "beforeSeconds": 47.029,
+        "afterSeconds": 25.434,
+        "secondsSaved": 21.595,
+        "percentSaved": 45.9
+      },
+      "namedSuite": {
+        "beforeSeconds": 25.032,
+        "afterSeconds": 12.368,
+        "secondsSaved": 12.664,
+        "percentSaved": 50.6
+      }
+    },
+    {
+      "comparison": "Stuck Run spinner, whole-page assertion",
+      "beforeRunId": "run-fault-pair",
+      "afterRunId": "run-fault-cut",
+      "spec": {
+        "beforeSeconds": 61.694,
+        "afterSeconds": 37.218,
+        "secondsSaved": 24.476,
+        "percentSaved": 39.7
+      },
+      "namedSuite": {
+        "beforeSeconds": 49.512,
+        "afterSeconds": 24.433,
+        "secondsSaved": 25.079,
+        "percentSaved": 50.7
+      }
+    },
+    {
+      "comparison": "Blank alert, whole-page assertion",
+      "beforeRunId": "alert-fault-pair",
+      "afterRunId": "alert-fault-cut",
+      "spec": {
+        "beforeSeconds": 38.252,
+        "afterSeconds": 24.952,
+        "secondsSaved": 13.3,
+        "percentSaved": 34.8
+      },
+      "namedSuite": {
+        "beforeSeconds": 24.536,
+        "afterSeconds": 12.422,
+        "secondsSaved": 12.114,
+        "percentSaved": 49.4
+      }
+    },
+    {
+      "comparison": "Blank alert, toast assertion",
+      "beforeRunId": "toast-fault-pair",
+      "afterRunId": "toast-fault-cut",
+      "spec": {
+        "beforeSeconds": 158.668,
+        "afterSeconds": 86.306,
+        "secondsSaved": 72.362,
+        "percentSaved": 45.6
+      },
+      "namedSuite": {
+        "beforeSeconds": 145.024,
+        "afterSeconds": 73.051,
+        "secondsSaved": 71.973,
+        "percentSaved": 49.6
+      }
+    }
+  ]
+}
