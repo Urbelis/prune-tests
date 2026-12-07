@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prune-tests",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Review duplicate JavaScript and TypeScript tests and find service rules tested through a web browser.",
   "author": {
     "name": "Urbelis",
@@ -13,7 +13,7 @@
     "com.openai": {
       "publication": {
         "countries": [],
-        "release_notes": "Scans now flag focused tests, discarded Jest promise assertions, and fixed Playwright waits. Open the warnings view for each location and suggested fix."
+        "release_notes": "Prune Tests now follows your repository’s pull request format and supplies a fallback when none exists. Each description names Prune Tests, shows how the affected test layers change, and explains which faults the surviving tests catch."
       },
       "interface": {
         "displayName": "Prune Tests",

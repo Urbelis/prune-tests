@@ -87,6 +87,6 @@
     "demo_recording_url": "https://prune-tests-mcp.vercel.app/review/index.html"
   },
   "publication": {
-    "release_notes": "Scans now flag focused tests, discarded Jest promise assertions, and fixed Playwright waits. Open the warnings view for each location and suggested fix."
+    "release_notes": "Prune Tests now follows your repository’s pull request format and supplies a fallback when none exists. Each description names Prune Tests, shows how the affected test layers change, and explains which faults the surviving tests catch."
   }
 }
