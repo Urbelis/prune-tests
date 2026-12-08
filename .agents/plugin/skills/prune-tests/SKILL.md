@@ -24,6 +24,8 @@ For each cut, consolidation, or move, name the fault, the test that still catche
 
 Use `scan_tests` on the selected checkout or files. Compare setup, inputs, and outcomes. A `layer-overlap` row identifies a possible lower test. A `layer-review` row suggests a replacement to find or write. Move isolated rules to unit tests and interactions between components to integration tests. Keep distinct browser or integration wiring. Before a cut, confirm both tests catch the same fault and pass after restoration. Use `verify_fault` for the surviving Jest assertion.
 
+For a field validation finding, trace the input handler to the code that chooses the error message. The handler can call a service even when the test contains no request. If the component chooses the error locally, use the same input and trigger in a component test. Assert the visible message. Keep browser coverage for any navigation or native validation the component test cannot reproduce.
+
 If `scan_tests` returns `warningCounts`, call it with the same input and `view: "warnings"`. Page through the warnings and report the level, location, and suggested fix. A quality warning alone gives no reason to remove the test.
 
 For a full repository audit, run the bundled scanner. Set `plugin_dir` to the absolute plugin root that contains `plugin.json`. From the user's checkout, run:

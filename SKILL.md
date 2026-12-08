@@ -11,6 +11,8 @@ Review the assertion that can move. A unit test can cover a rule in isolation. U
 
 A `layer-overlap` row points to an existing lower test. A `layer-review` row suggests where to look for or write one. Trace the input, actor, state, and outcome through the implementation, including client validation and service decisions. Before removing an assertion, run both tests against the same relevant fault. Confirm both catch it and pass after restoration. If the replacement is missing or unverified, keep the original and report the proposed test.
 
+For a field validation finding, trace the input handler to the code that chooses the error message. The handler can call a service even when the test contains no request. If the component chooses the error locally, use the same input and trigger in a component test. Assert the visible message. Keep browser coverage for any navigation or native validation the component test cannot reproduce.
+
 For each `observed-navigation` finding, use its `editBoundary`. Keep the caller, rendered assertions, and the original sequence. Arm the wait, perform the action, and await the same method and URL. A reload must still observe its own request. For a shared helper, check every caller. Remove only the listed comparisons you can trace to the active mock at each call. Keep uncertain comparisons. Check the proposed patch in an isolated checkout with `node <skill-dir>/scripts/scan.mjs check-edit --index <before-index> --repo <edited-checkout> --path <candidate-path> --line <call-line>`. A rejected edit needs revision.
 
 For Jest evidence, use `scripts/check_cuts.py --help` and `scripts/check_fault.py --help`.

@@ -103,6 +103,8 @@ After reviewing both proposals, you can approve just one.
 
 Ask the agent to rerun the affected tests, then inspect the edit with `git diff -- tests/stay.test.ts`.
 
+Prune Tests can flag a Playwright test that enters a short password and checks for “Password too short” after the field loses focus. The agent traces the input handler because the app can call a service even when the test contains no request. If the form chooses the error locally, a component test can render the form, enter the same password, move focus, and check the message.
+
 <details>
 <summary>Run the scanner from the command line</summary>
 

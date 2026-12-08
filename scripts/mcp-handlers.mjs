@@ -62,7 +62,7 @@ function descriptors(hosted) {
         (hosted
           ? 'Select only files intended for the Prune Tests hosted service. It receives their full contents. '
           : 'Read selected JavaScript or TypeScript files or a local Git checkout. ') +
-        'Find duplicates and possible moves from end-to-end to integration or unit, or from integration to unit. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
+        'Find duplicates and possible moves from end-to-end to component, integration, or unit tests, or from integration to unit tests. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
       inputSchema: {
         type: 'object',
         additionalProperties: false,

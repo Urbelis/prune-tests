@@ -160,6 +160,123 @@ function mockResponseReview(fn, statements, expectations, source) {
   }
 }
 
+function fieldConstraint(field, value, message) {
+  const match = /\b(too short|too long|required|(?:at least|at most) (\d+) characters?(?: long)?)[.!]?$/i.exec(message)
+  if (!match) return false
+  const subject = message.slice(0, match.index).trim().toLowerCase()
+    .replace(/(?:^| )(?:is|must be|must contain|must have)$/, '').trim()
+    .replace(/^(?:your|the) /, '')
+  const words = field.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/)
+  if (
+    subject && !/^(?:this (?:field|value|input)|value)$/.test(subject) &&
+    !subject.split(/\s+/).every(word => words.includes(word))
+  ) return false
+  const rule = match[1].toLowerCase()
+  if (rule === 'required') return !value.trim()
+  if (!match[2]) return rule === 'too short' || value.length > 0
+  return rule.startsWith('at least') ? value.length < Number(match[2]) : value.length > Number(match[2])
+}
+
+function pageFixtureName(fn) {
+  const params = fn?.parameters[0]?.name
+  if (!params || !ts.isObjectBindingPattern(params)) return
+  const page = params.elements.find(el => nameOf(el.propertyName ?? el.name) === 'page')
+  if (page && !page.initializer && !page.dotDotDotToken) return nameOf(page.name)
+}
+
+function isPageVisit(call, pageName) {
+  return pageName && call?.name === 'goto' && nameOf(call.owner) === pageName &&
+    call.args.length === 1 && literal(call.args[0]) !== undefined
+}
+
+// A suite can skip the test or install response mocks. Allow hooks that only open the page.
+export function blocksClientValidationReview(node, browserTest) {
+  if (!ts.isPropertyAccessExpression(node.expression)) return false
+  const { name, expression: owner } = node.expression
+  if (!['use', 'beforeEach', 'beforeAll', 'skip', 'fixme'].includes(name.text) || !browserTest(nameOf(owner))) return false
+  if (name.text === 'skip' || name.text === 'fixme')
+    return !node.arguments.length || node.arguments[0].kind === ts.SyntaxKind.TrueKeyword
+  if (name.text === 'use') return true
+  const hook = callback(node.arguments.at(-1))
+  const pageName = pageFixtureName(hook)
+  return !hook || bodyStatements(hook).some(stmt => !isPageVisit(method(expression(stmt)), pageName))
+}
+
+function clientValidationReview(fn, statements, expectations, source) {
+  const pageName = pageFixtureName(fn)
+  if (!pageName) return
+  const aliases = new Map()
+  function locator(node) {
+    if (nameOf(node)) return aliases.get(nameOf(node))
+    const query = method(node)
+    if (!query || query.node.flags & ts.NodeFlags.OptionalChain || nameOf(query.owner) !== pageName) return
+    const text = literal(query.args[0])
+    if (!text) return
+    if (query.args.length === 1 && ['getByLabel', 'getByTestId', 'locator', 'getByText'].includes(query.name))
+      return { kind: query.name, label: text }
+    if (query.name !== 'getByRole') return
+    if (text === 'alert' && query.args.length === 1) return { kind: 'alert', label: text }
+    const options = query.args[1]
+    if (text === 'textbox' && query.args.length === 2 &&
+        ts.isObjectLiteralExpression(options) && options.properties.length === 1) {
+      const label = literal(prop(options, 'name'))
+      if (label) return { kind: 'textbox', label }
+    }
+  }
+
+  let edit
+  for (const stmt of statements) {
+    if (ts.isVariableStatement(stmt)) {
+      if (!(stmt.declarationList.flags & ts.NodeFlags.Const)) return
+      for (const declaration of stmt.declarationList.declarations) {
+        const name = nameOf(declaration.name), query = locator(declaration.initializer)
+        if (!name || !query) return
+        aliases.set(name, query)
+      }
+      continue
+    }
+    const call = method(expression(stmt))
+    if (!call || call.node.flags & ts.NodeFlags.OptionalChain || !awaitedStatement(stmt)) return
+    if (!edit && isPageVisit(call, pageName)) continue
+    const field = locator(call.owner)
+    if (!edit && field && call.name === 'fill' && call.args.length === 1) {
+      const value = literal(call.args[0])
+      if (value === undefined || ['getByText', 'alert'].includes(field.kind)) return
+      edit = { field, value, setupLine: line(source, call.node), trigger: 'fill' }
+      continue
+    }
+    if (!edit) return
+    if (call.name === 'blur' && !call.args.length && field?.kind === edit.field.kind &&
+        field.label === edit.field.label && edit.trigger === 'fill') {
+      edit.trigger = 'blur'
+      continue
+    }
+    if (stmt !== statements.at(-1)) return
+    const target = locator(matcher(call, expectations))
+    if (!target || call.owner.arguments.length !== 1 || call.owner.flags & ts.NodeFlags.OptionalChain) return
+    let message
+    if (target.kind === 'getByText' && call.name === 'toBeVisible' && !call.args.length) message = target.label
+    if (target.kind === 'alert' && call.name === 'toHaveText' && call.args.length === 1) message = literal(call.args[0])
+    if (!message || !fieldConstraint(edit.field.label, edit.value, message)) return
+    return {
+      fromLayer: 'e2e',
+      toLayer: 'component',
+      reviewOnly: true,
+      evidence: {
+        pattern: 'client-validation',
+        field: edit.field.label,
+        trigger: edit.trigger,
+        message,
+        setupLine: edit.setupLine,
+        assertionLine: line(source, call.node),
+      },
+      preserve: 'Keep any browser checks for submission, navigation, or native browser behavior.',
+      requirement:
+        'Trace the input handler to confirm a client-side rule produces this error without a server response. Exercise the same interaction and error in a component test before moving the assertion.',
+    }
+  }
+}
+
 function propertyPath(node) {
   const parts = []
   while (ts.isPropertyAccessExpression(node) && parts.length < 6) {
@@ -371,7 +488,7 @@ function renderedLinkReview(fn, statements, imports, expectations, source) {
   }
 }
 
-export function layerReviews(fn, imports, expectations, testNames, source) {
+export function layerReviews(fn, imports, expectations, testNames, source, { allowClientValidation } = {}) {
   const statements = bodyStatements(fn)
   if (statements.length > 100 || !statements.length) return []
   if (
@@ -398,6 +515,7 @@ export function layerReviews(fn, imports, expectations, testNames, source) {
   const row =
     mockResponseReview(fn, statements, expectations, source) ??
     repeatedNumericReview(fn, statements, source) ??
-    renderedLinkReview(fn, statements, imports, expectations, source)
+    renderedLinkReview(fn, statements, imports, expectations, source) ??
+    (allowClientValidation && clientValidationReview(fn, statements, expectations, source))
   return row ? [row] : []
 }
