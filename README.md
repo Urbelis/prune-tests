@@ -58,7 +58,7 @@ codex plugin marketplace add Urbelis/prune-tests
 codex plugin add prune-tests@urbelis
 ```
 
-The plugin runs two tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward.
+The plugin runs three tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward. `render_pyramid` draws a before-and-after chart from measured counts.
 
 Other MCP clients can start the same tools from a clone of this repository with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs`.
 
@@ -102,6 +102,41 @@ After reviewing both proposals, you can approve just one.
 > Apply the zero-night diff. Leave the fee-rounding check in the browser test.
 
 Ask the agent to rerun the affected tests, then inspect the edit with `git diff -- tests/stay.test.ts`.
+
+### See how the test pyramid changed
+
+After a prune, the agent shows the measured counts side by side in chat. Removing one assertion can leave every test count unchanged. This example shows one test moving from E2E to unit coverage.
+
+```text
+Test pyramid - Signup
+Layer       | Before         | After         | Change
+E2E         |      3   ###   |     2   ##    |     -1
+Integration |      4  ####   |     4  ####   |      0
+Component   |      5  #####  |     5  #####  |      0
+Unit        |      6 ######  |     7 ####### |     +1
+Total       |     18         |    18         |      0
+Each # represents one test.
+```
+
+<details>
+<summary>Print the pyramid in a terminal</summary>
+
+Set `scanner` to the path to `scripts/scan.mjs` in your Prune Tests installation. Start in the repository under review. List the affected JS/TS test files with their verified layers, including files you plan to add or remove.
+
+```sh
+report="$(mktemp -d)"
+cat > "$report/files.json" <<'JSON'
+{"scope":"Signup","files":{"e2e/signup.spec.ts":"e2e","src/signup.test.ts":"unit"}}
+JSON
+node "$scanner" pyramid snapshot --repo . --manifest "$report/files.json" > "$report/before.json"
+# Apply the approved prune, then capture the same files again.
+node "$scanner" pyramid snapshot --repo . --manifest "$report/files.json" > "$report/after.json"
+node "$scanner" pyramid --before "$report/before.json" --after "$report/after.json"
+```
+
+The snapshots count recognized test declarations in the selected files. They include skipped declarations and count each parameterized declaration once. For mixed-layer files or counts from a runner, use `pyramid --counts counts.json` or pass the same JSON to the agent tool `render_pyramid`. Name the scope and counting unit. For example, `{"scope":"Signup suite (executed cases)","before":{"e2e":3},"after":{"e2e":2}}` shows the measured change and marks unmeasured layers and totals with `?`.
+
+</details>
 
 <details>
 <summary>Run the scanner from the command line</summary>

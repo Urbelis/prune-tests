@@ -4,11 +4,13 @@ description: Find test quality warnings and duplicate JS/TS tests, review checks
 ---
 ## Run overview
 
-Before editing, note existing changes in the files you will touch. End each run with a short review in chat.
+Before an approved prune, record the affected test files, their verified layers, and the count per layer. Include planned additions and deletions. Use the same scope and counting unit before and after the edit. Existing runner reports or scanner records can supply either measurement. End each run with a short review in chat.
 
 - State what you reviewed, what this run changed, and any limits. For a read-only audit, say that no tests changed.
 - For each cut or move, name the file, the affected assertion, and the test that keeps covering it. Report the checks you ran and their results.
 - Identify checks to keep and why. If evidence is missing, say what would establish coverage.
+
+After an applied prune, include the before-and-after ASCII test pyramid in the terminal summary or a fenced text block in chat. Use the pyramid command or call `render_pyramid` with the before and after counts. Include the counting unit in the scope label. Place the chart before the decision. Include it when an assertion moved but the test counts stayed the same. Mark unmeasured counts with `?` (pass `null` to the tool). Use zero only for a measured zero. For a read-only audit or proposed cut, describe the proposal and reserve the chart for the completed change.
 
 Finish with a separate **Decision** line. For a proposal, say “Approve removing or moving [specific check].” For an applied edit, say “Review the diff in [file] for [specific change]” and link it when available. If there is no action, say “Nothing to approve.”
 
@@ -34,3 +36,5 @@ node "$plugin_dir/server/index.cjs" scan query --index "<returned indexPath>" --
 ```
 
 Page through the inventory and inspect browser and integration suites even when no pair appears. For an `observed-navigation` edit, keep the observer, action, completion, and rendered behavior. Remove only comparisons traced to the active mock. Use the bundled `scan check-edit` command to check the patch. Run `python3 "$plugin_dir/server/check_cuts.py" --help` for Jest cut plans.
+
+Use the bundled `scan pyramid snapshot --repo . --manifest FILE` command for before-and-after declaration counts. The manifest contains a `scope` label and a `files` object mapping affected paths to verified layers. Pass the saved snapshots to `scan pyramid --before BEFORE.json --after AFTER.json`.

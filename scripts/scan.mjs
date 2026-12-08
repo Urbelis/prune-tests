@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
@@ -587,6 +588,9 @@ export function queryIndex(index, options = {}) {
 const help = `Scan tracked JavaScript and TypeScript without running project code.
 
   node scripts/scan.mjs index --repo DIR [--out FILE]
+  node scripts/scan.mjs pyramid snapshot --repo DIR --manifest FILE > snapshot.json
+  node scripts/scan.mjs pyramid --before before.json --after after.json
+  node scripts/scan.mjs pyramid --counts FILE
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory|warnings]
       [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
@@ -699,6 +703,10 @@ function main(argv) {
     return
   }
   const [command, ...args] = argv
+  if (command === 'pyramid') {
+    console.log(pyramidReport(args))
+    return
+  }
   const opts = Object.fromEntries(
     ['repo', 'out', 'index', 'view', 'runner', 'kind', 'level', 'paths', 'offset', 'limit', 'path', 'line'].map(
       (name) => [name, { type: 'string' }]

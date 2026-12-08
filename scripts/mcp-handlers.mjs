@@ -4,6 +4,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { buildSourceIndex, candidateKinds, queryIndex, warningKinds, warningLevels } from './scan.mjs'
+import { pyramidLayers } from './pyramid.mjs'
 
 const KiB = 1024
 const MiB = KiB * KiB
@@ -50,12 +51,27 @@ const faultFields = {
   message: string('Expected matcher message fragment or exact query diagnostic.', 4096),
 }
 const requiredFault = ['restoredRoot', 'faultRoot', 'suite', 'name', 'line', 'message']
+const layerCounts = {
+  type: 'object', additionalProperties: false,
+  properties: Object.fromEntries(pyramidLayers.map(layer => [
+    layer, { type: ['integer', 'null'], minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+  ])),
+}
 
 function descriptors(hosted) {
   const sources = hosted ? { files: fileArray } : { files: fileArray, repo: absolutePath }
   const reports = { restoredJson: report, faultJson: report }
   if (!hosted) Object.assign(reports, { restoredPath: absolutePath, faultPath: absolutePath })
   return [
+    {
+      name: 'render_pyramid',
+      description: 'Render measured counts for the same scope before and after a completed prune as an ASCII test pyramid. Use null for an unmeasured layer. Include the counting unit in the scope. Returns plain text for the final report.',
+      inputSchema: {
+        type: 'object', additionalProperties: false, required: ['scope', 'before', 'after'],
+        properties: { scope: string('Scope and counting unit of both measurements.', 512), before: layerCounts, after: layerCounts },
+      },
+      annotations,
+    },
     {
       name: 'scan_tests',
       description:
