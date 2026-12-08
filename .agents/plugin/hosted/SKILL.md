@@ -4,13 +4,13 @@ description: Find test quality warnings and duplicate JS/TS tests, review checks
 ---
 ## Run overview
 
-Before an approved prune, record the affected test files, their verified layers, and the count per layer. Include planned additions and deletions. Use the same scope and counting unit before and after the edit. Existing runner reports or scanner records can supply either measurement. End each run with a short review in chat.
+Before an approved prune, capture test counts for the whole repository, including untouched packages and suites. Repeat the inventory after the edit. Use the same repository, counting unit, and discovery rules on both sides. For JS/TS, the default pyramid snapshot starts at the Git root. For other languages or custom test discovery, use complete runner inventories in a common unit. If the edit already happened, recover the baseline from the original worktree state or a matching saved inventory. End each run with a short review in chat.
 
 - State what you reviewed, what this run changed, and any limits. For a read-only audit, say that no tests changed.
 - For each cut or move, name the file, the affected assertion, and the test that keeps covering it. Report the checks you ran and their results.
 - Identify checks to keep and why. If evidence is missing, say what would establish coverage.
 
-After an applied prune, include the before-and-after ASCII test pyramid in the terminal summary or a fenced text block in chat. Use the pyramid command or call `render_pyramid` with the before and after counts. Include the counting unit in the scope label. Place the chart before the decision. Include it when an assertion moved but the test counts stayed the same. Mark unmeasured counts with `?` (pass `null` to the tool). Use zero only for a measured zero. For a read-only audit or proposed cut, describe the proposal and reserve the chart for the completed change.
+After an applied prune, show the whole repository’s Before and After pyramids side by side, even when counts stayed the same. Print them in the terminal or in a fenced text block in chat before the decision. Use the pyramid command or pass repository totals to `render_pyramid`. Name the scope and counting unit. Include measured cases with an unresolved layer in `unclassified`. Use `null` for an unmeasured count. If only a subset is available, label its limits and say which repository totals are unknown. For a read-only proposal, reserve the chart for the completed change.
 
 Finish with a separate **Decision** line. For a proposal, say “Approve removing or moving [specific check].” For an applied edit, say “Review the diff in [file] for [specific change]” and link it when available. If there is no action, say “Nothing to approve.”
 
@@ -18,7 +18,7 @@ Finish with a separate **Decision** line. For a proposal, say “Approve removin
 
 When drafting a PR, read the target repository's contribution guidelines and applicable PR template. Keep the required sections and place the evidence in them. If the repository gives no format, use **Change**, **Test layers**, and **Evidence**.
 
-Credit Prune Tests in the description. Show the test pyramid before and after this PR in a compact chart or table. Label the scope and use measured test counts by layer. If totals are unavailable, show verified changes by layer and label unknowns.
+Credit Prune Tests in the description. Show the repository’s Before and After pyramids side by side. Label the scope and use measured test counts by layer. If totals are unavailable, show verified changes by layer and label unknowns.
 
 For each cut, consolidation, or move, name the fault, the test that still catches it, and the behavior that stays covered. Report the test results and any gaps in the evidence.
 

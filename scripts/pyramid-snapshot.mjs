@@ -1,6 +1,7 @@
 // @ts-check
 import fs from 'node:fs'
 import path from 'node:path'
+import { git } from './scan-git.mjs'
 import { parseSource } from './scan-source.mjs'
 import { pyramidLayers } from './pyramid.mjs'
 
@@ -20,14 +21,15 @@ function validSourcePath(name) {
     !name.split('/').some(part => part === '..' || part.toLowerCase() === '.git')
 }
 
-/** @param {string} root @param {string} name */
-function readSource(root, name) {
+/** @param {string} root @param {string} name @param {boolean} [discovered] */
+function readSource(root, name, discovered = false) {
   const absolute = path.join(root, name)
   let current = root
   for (const segment of name.split('/')) {
     current = path.join(current, segment)
     const stat = fs.lstatSync(current, { throwIfNoEntry: false })
-    if (!stat) return
+    if (!stat || (discovered && (stat.isSymbolicLink() ||
+        (current === absolute ? !stat.isFile() : !stat.isDirectory())))) return
     if (stat.isSymbolicLink()) throw new Error('Selected path crosses a symbolic link: ' + name)
     if (current !== absolute && !stat.isDirectory()) throw new Error('Expected a directory: ' + current)
   }
@@ -99,4 +101,76 @@ export function capturePyramidSnapshot(repo, manifest) {
     counts[layer] += cases.length
   }
   return {version: 1, scope, files, counts, missing}
+}
+
+const generatedDirs = new Set(['node_modules', 'vendor', 'coverage', 'dist', 'build', 'out', 'generated',
+  '__generated__', '.next', '.nuxt', '.output', '.cache', '.yarn', 'storybook-static', 'playwright-report', 'test-results'])
+const packageRoots = new Set(['packages', 'apps', 'modules'])
+const generatedFile = /(?:\.d\.[cm]?ts|[.-](?:min|bundle|generated)\.[cm]?[jt]sx?)$/i
+const suiteName = /\.(?:test|spec|cy)\.[cm]?[jt]sx?$/i
+const suiteDir = /(?:^|\/)(?:__tests__|tests?|specs?)\//i
+const runnerModules = new Set(['node:test', 'bun:test', '@playwright/test', 'playwright/test', '@jest/globals', 'vitest', 'mocha', 'ava', 'tape'])
+const registration = /(?<![\w$.])(?:test|it|fit|xit|xtest|specify)\b/
+
+/** @param {string} name */
+function generatedSource(name) {
+  const dirs = name.toLowerCase().split('/').slice(0, -1)
+  return generatedFile.test(name) || dirs.some((dir, i) => generatedDirs.has(dir) &&
+    (dir === 'node_modules' || !packageRoots.has(dirs[i - 1])))
+}
+
+/** @param {string} name @returns {Layer|'unclassified'} */
+function repositoryLayer(name) {
+  const segments = name.toLowerCase().replace(/end[-_]to[-_]end/g, 'e2e').split('/')
+  const file = segments.pop() ?? ''
+  const markers = new Set(segments.map(segment =>
+    segment.replace(/^(?:tests?|specs?)[-_.]|[-_.](?:tests?|specs?)$/g, '')))
+  const fileParts = file.split('.').slice(0, -1)
+  if (['spec', 'test', 'cy'].includes(fileParts.at(-1) ?? '')) fileParts.pop()
+  markers.add(fileParts.at(-1) ?? '')
+  const layers = pyramidLayers.filter(layer => markers.has(layer))
+  return layers.length === 1 ? layers[0] : 'unclassified'
+}
+
+/**
+ * Count recognized test declarations across the working tree, including new, nonignored files.
+ * @param {string} repo
+ */
+export function captureRepositoryPyramidSnapshot(repo) {
+  const root = fs.realpathSync(git(repo, 'rev-parse', '--show-toplevel').replace(/\r?\n$/, ''))
+  const repository = fs.realpathSync(git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir').replace(/\r?\n$/, ''))
+  const paths = git(root, 'ls-files', '-t', '-z', '--cached', '--others', '--exclude-standard', '--deduplicate').split('\0')
+  /** @type {Map<string, {layer: Layer|'unclassified', count: number}>} */
+  const tests = new Map()
+  for (const entry of paths) {
+    const name = entry.slice(2)
+    if (!validSourcePath(name) || generatedSource(name)) continue
+    const source = readSource(root, name, true)
+    if (!source) {
+      if (entry.startsWith('S ')) throw new Error('Missing source in a sparse checkout: ' + name +
+        '. Use a full checkout or a repository-wide test runner inventory.')
+      continue
+    }
+    const layer = repositoryLayer(name)
+    const previous = tests.get(source.id)
+    if (previous) {
+      if (previous.layer !== layer) previous.layer = 'unclassified'
+      continue
+    }
+    const named = suiteName.test(name)
+    const explicit = named || suiteDir.test(name) || layer !== 'unclassified'
+    if (!named && source.text.length > 1024 * 1024 && source.text.split('\n').some(line => line.length > 16384)) continue
+    if (!explicit && !registration.test(source.text)) continue
+    const parsed = parseSource(name, source.text, undefined)
+    if (parsed.errors.length && (explicit || /['"](?:@playwright\/test|@jest\/globals|vitest|node:test)['"]/.test(source.text)))
+      throw new Error('Could not parse ' + name + ':' + parsed.errors[0].line + ' (TS' + parsed.errors[0].code + ').')
+    if (!parsed.cases.length) continue
+    const suite = explicit || parsed.imports.some(module => runnerModules.has(module))
+    const count = suite ? parsed.cases.length : parsed.cases.filter(declaration => declaration.globalLiteral).length
+    if (count) tests.set(source.id, {layer, count})
+  }
+  const counts = {e2e: 0, integration: 0, component: 0, unit: 0, unclassified: 0}
+  for (const {layer, count} of tests.values()) counts[layer] += count
+  return {version: /** @type {const} */ (2), scope: 'Repository-wide recognized JS/TS test declarations',
+    repository, counts, testFiles: tests.size}
 }

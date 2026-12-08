@@ -8,7 +8,9 @@ The service processes those inputs for the request and returns findings to your 
 
 ## Local tools
 
-The GitHub plugin and standalone skill can run on your computer. The command-line scanner reads tracked JavaScript and TypeScript files, project configuration, and Git metadata in the repository you choose. It writes a local index that can include file paths, test names, source excerpts, and the Git revision. The report tools read the Jest reports and cut plan you supply. A pyramid snapshot reads the JS or TS paths listed in your manifest, including new files in the working tree.
+The GitHub plugin and standalone skill can run on your computer. The command-line scanner reads tracked JavaScript and TypeScript files, project configuration, and Git metadata in the repository you choose. It writes a local index that can include file paths, test names, source excerpts, and the Git revision. The report tools read the Jest reports and cut plan you supply.
+
+A pyramid snapshot reads local JS and TS sources across the Git repository, including untracked files that Git does not ignore. The snapshot contains test counts and the path to the common Git directory. If you supply a file manifest, the snapshot reads the listed paths and records their layer assignments. The hosted pyramid tool only needs the counts and scope label.
 
 The local tools return results to your terminal or coding agent. They do not send your inputs to the hosted Prune Tests service. Your agent can include file contents and tool output in its conversation with its provider. Your agent and workspace settings govern that data.
 

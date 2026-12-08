@@ -1,6 +1,6 @@
 {
   "interface": {
-    "longDescription": "Review the JavaScript or TypeScript test files you choose to send. The scanner finds matching test bodies, shared setup, and other candidates for review. The fault checker reads two supplied Jest reports to confirm whether a surviving case caught the expected fault at the specified line. The pyramid tool displays the changes in measured test counts. The tools process the inputs on the hosted service without running project code.",
+    "longDescription": "Review the JavaScript or TypeScript test files you choose to send. The scanner finds matching test bodies, shared setup, and other candidates for review. The fault checker reads two supplied Jest reports to confirm whether a surviving case caught the expected fault at the specified line. The pyramid tool displays the repository’s Before and After test pyramids side by side from measured counts. The tools process the inputs on the hosted service without running project code.",
     "websiteURL": "https://github.com/Urbelis/prune-tests",
     "privacyPolicyURL": "https://prune-tests-mcp.vercel.app/privacy",
     "termsOfServiceURL": "https://prune-tests-mcp.vercel.app/terms",

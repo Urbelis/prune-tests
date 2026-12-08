@@ -105,36 +105,44 @@ Ask the agent to rerun the affected tests, then inspect the edit with `git diff 
 
 ### See how the test pyramid changed
 
-After a prune, the agent shows the measured counts side by side in chat. Removing one assertion can leave every test count unchanged. This example shows one test moving from E2E to unit coverage.
+After a prune, the agent shows the whole repository’s Before and After pyramids side by side. In this four-package example, two E2E declarations were removed and one component test was added. The other packages stayed in the count.
 
 ```text
-Test pyramid - Signup
-Layer       | Before         | After         | Change
-E2E         |      3   ###   |     2   ##    |     -1
-Integration |      4  ####   |     4  ####   |      0
-Component   |      5  #####  |     5  #####  |      0
-Unit        |      6 ######  |     7 ####### |     +1
-Total       |     18         |    18         |      0
+Test pyramid - Repository-wide recognized JS/TS test declarations
+
+Before      After
+/####\       /##\     E2E
+ /##\        /##\     Integration
+/###\       /####\    Component
+/####\      /####\    Unit
+
+Layer        | Before | After | Change
+E2E          |      4 |     2 |     -2
+Integration  |      2 |     2 |      0
+Component    |      3 |     4 |     +1
+Unit         |      4 |     4 |      0
+Unclassified |      1 |     1 |      0
+Total        |     14 |    13 |     -1
 Each # represents one test.
+Test files with recognized declarations: 8 before, 8 after.
 ```
 
 <details>
-<summary>Print the pyramid in a terminal</summary>
+<summary>Print the repository pyramids in a terminal</summary>
 
-Set `scanner` to the path to `scripts/scan.mjs` in your Prune Tests installation. Start in the repository under review. List the affected JS/TS test files with their verified layers, including files you plan to add or remove.
+Set `scanner` to the path to `scripts/scan.mjs` in your Prune Tests installation. Start anywhere inside a Git checkout. Save one snapshot before the prune and another after it.
 
 ```sh
 report="$(mktemp -d)"
-cat > "$report/files.json" <<'JSON'
-{"scope":"Signup","files":{"e2e/signup.spec.ts":"e2e","src/signup.test.ts":"unit"}}
-JSON
-node "$scanner" pyramid snapshot --repo . --manifest "$report/files.json" > "$report/before.json"
-# Apply the approved prune, then capture the same files again.
-node "$scanner" pyramid snapshot --repo . --manifest "$report/files.json" > "$report/after.json"
+node "$scanner" pyramid snapshot --repo . > "$report/before.json"
+# Apply the approved prune.
+node "$scanner" pyramid snapshot --repo . > "$report/after.json"
 node "$scanner" pyramid --before "$report/before.json" --after "$report/after.json"
 ```
 
-The snapshots count recognized test declarations in the selected files. They include skipped declarations and count each parameterized declaration once. For mixed-layer files or counts from a runner, use `pyramid --counts counts.json` or pass the same JSON to the agent tool `render_pyramid`. Name the scope and counting unit. For example, `{"scope":"Signup suite (executed cases)","before":{"e2e":3},"after":{"e2e":2}}` shows the measured change and marks unmeasured layers and totals with `?`.
+Each snapshot counts recognized JS/TS test declarations from the Git root. It includes untouched packages and new, nonignored tests. It skips dependencies and generated output. Skipped tests count once, and each parameterized declaration counts once. An explicit layer in a test path, such as `tests/unit/` or `.component.test.tsx`, assigns its layer. Ambiguous cases appear under `Unclassified` and count toward the total.
+
+For other languages or custom test discovery, use complete runner inventories with the same counting unit before and after. Pass the counts to `pyramid --counts counts.json` or the agent tool `render_pyramid`. Include the scope and unit, and use `null` for an unmeasured count. For a selected-file comparison, pass the same `--manifest FILE` to both snapshots. The manifest contains a `scope` label and a `files` object that maps each JS/TS path to its layer.
 
 </details>
 

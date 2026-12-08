@@ -1,8 +1,9 @@
 // @ts-check
 export const pyramidLayers = Object.freeze(/** @type {const} */ (['e2e', 'integration', 'component', 'unit']))
-const labels = ['E2E', 'Integration', 'Component', 'Unit', 'Total']
+const countKeys = /** @type {const} */ ([...pyramidLayers, 'unclassified'])
+const labels = ['E2E', 'Integration', 'Component', 'Unit']
 
-/** @typedef {Partial<Record<typeof pyramidLayers[number], number | null>>} LayerCounts */
+/** @typedef {Partial<Record<typeof countKeys[number], number | null>>} LayerCounts */
 
 /** @param {LayerCounts} counts @param {string} side */
 function measuredCounts(counts, side) {
@@ -10,9 +11,9 @@ function measuredCounts(counts, side) {
       ![null, Object.prototype].includes(Object.getPrototypeOf(counts)))
     throw new Error('Provide an object with the ' + side + ' counts.')
   for (const layer of Object.keys(counts))
-    if (!pyramidLayers.some(name => name === layer)) throw new Error('Unknown layer in ' + side + ' counts: ' + layer)
+    if (!countKeys.some(name => name === layer)) throw new Error('Unknown layer in ' + side + ' counts: ' + layer)
 
-  return pyramidLayers.map(layer => {
+  return countKeys.map(layer => {
     if (!Object.hasOwn(counts, layer) || counts[layer] === null) return null
     const count = counts[layer]
     if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0)
@@ -31,53 +32,58 @@ function total(counts) {
   return sum
 }
 
+/** @param {string} text @param {number} width */
+function centered(text, width) {
+  return (' '.repeat(Math.floor((width - text.length) / 2)) + text).padEnd(width)
+}
+
 /** @param {{scope: string, before: LayerCounts, after: LayerCounts}} report */
 export function renderPyramid({ scope, before, after }) {
   if (typeof scope !== 'string' || !scope.trim()) throw new Error('Give the measured scope a name.')
   const start = measuredCounts(before, 'before'), end = measuredCounts(after, 'after')
-  let peak = 0n
-  for (const value of [...start, ...end]) if (value !== null && value > peak) peak = value
-  start.push(total(start))
-  end.push(total(end))
-
-  const rows = start.map((old, i) => {
-    const current = end[i], delta = old !== null && current !== null ? current - old : null
-    return [labels[i], old?.toString() ?? '?', current?.toString() ?? '?',
-      delta === null ? '?' : delta > 0n ? '+' + delta : String(delta)]
-  })
-  const headings = ['Layer', 'Before', 'After', 'Change']
-  const widths = headings.map((heading, i) => Math.max(heading.length, ...rows.map(row => row[i].length)))
-  // Allow for three separators and a space between each count and its bar.
-  const available = 80 - widths.reduce((a, b) => a + b) - 11
-  const limit = BigInt(Math.max(1, Math.min(16, Math.floor(available / 2))))
-  const scale = peak > limit ? (peak + limit - 1n) / limit : 1n
-  const barWidth = Number((peak + scale - 1n) / scale)
-
-  /** @param {bigint | null | undefined} count */
-  function bar(count) {
-    const size = count ? Number((count + scale - 1n) / scale) : 0
-    const left = Math.floor((barWidth - size) / 2)
-    return (' '.repeat(left) + '#'.repeat(size)).padEnd(barWidth)
+  const rowLabels = [...labels]
+  if (Object.hasOwn(before, 'unclassified') || Object.hasOwn(after, 'unclassified')) rowLabels.push('Unclassified')
+  else {
+    start.pop()
+    end.pop()
   }
 
-  /** @param {string[]} cells @param {bigint | null} [old] @param {bigint | null} [current] */
-  function format(cells, old, current) {
-    return [
-      cells[0].padEnd(widths[0]),
-      cells[1].padStart(widths[1]) + ' ' + bar(old),
-      cells[2].padStart(widths[2]) + ' ' + bar(current),
-      cells[3].padStart(widths[3]),
-    ].join(' | ')
+  let peak = 0n
+  for (let i = 0; i < pyramidLayers.length; i++) {
+    for (const count of [start[i], end[i]]) if (count !== null && count > peak) peak = count
+  }
+  const scale = peak > 23n ? (peak + 22n) / 23n : 1n
+  const panel = Math.max('Before'.length, Number((peak + scale - 1n) / scale) + 2)
+  /** @param {bigint | null} count */
+  function tier(count) {
+    if (count === null) return centered('?', panel)
+    if (count === 0n) return centered('', panel)
+    const size = Number((count + scale - 1n) / scale)
+    return centered('/' + '#'.repeat(size) + '\\', panel)
   }
 
   const safeScope = scope.trim().replace(/[\p{Cc}\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu,
     char => '\\u{' + char.codePointAt(0)?.toString(16) + '}')
-  const lines = ['Test pyramid - ' + safeScope, format(headings)]
-  for (const [i, row] of rows.entries()) {
-    const layer = i < pyramidLayers.length
-    lines.push(format(row, layer ? start[i] : null, layer ? end[i] : null))
-  }
-  if (peak) lines.push(scale === 1n ? 'Each # represents one test.' : 'Bars use one # per ' + scale + ' tests, rounded up.')
+  const lines = [
+    'Test pyramid - ' + safeScope, '',
+    (centered('Before', panel) + '      ' + centered('After', panel)).trimEnd(),
+  ]
+  for (const [i, label] of labels.entries()) lines.push(tier(start[i]) + '      ' + tier(end[i]) + '    ' + label)
+
+  rowLabels.push('Total')
+  start.push(total(start))
+  end.push(total(end))
+  const rows = rowLabels.map((label, i) => {
+    const old = start[i], current = end[i], delta = old !== null && current !== null ? current - old : null
+    return [label, old?.toString() ?? '?', current?.toString() ?? '?',
+      delta === null ? '?' : delta > 0n ? '+' + delta : String(delta)]
+  })
+  rows.unshift(['Layer', 'Before', 'After', 'Change'])
+  const widths = rows[0].map((_, i) => Math.max(...rows.map(row => row[i].length)))
+  lines.push('', ...rows.map(row => row.map((cell, i) =>
+    i === 0 ? cell.padEnd(widths[i]) : cell.padStart(widths[i])
+  ).join(' | ')))
+  if (peak) lines.push(scale === 1n ? 'Each # represents one test.' : 'Tiers use one # per ' + scale + ' tests, rounded up.')
   if (start.includes(null) || end.includes(null)) lines.push('? = unknown')
   return lines.join('\n')
 }

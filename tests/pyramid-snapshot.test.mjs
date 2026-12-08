@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { capturePyramidSnapshot, normalizePyramidManifest } from '../scripts/pyramid-snapshot.mjs'
+import { capturePyramidSnapshot, captureRepositoryPyramidSnapshot, normalizePyramidManifest } from '../scripts/pyramid-snapshot.mjs'
 
 function checkout(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pyramid-snapshot-'))
@@ -84,4 +84,85 @@ test('rejects invalid source and non-regular paths, including missing children b
   fs.symlinkSync(path.join(external, 'outside.ts'), path.join(root, 'link.ts'))
   for (const name of ['link.ts', 'link/outside.ts', 'link/missing.ts'])
     assert.throws(() => capture(name), /symbolic link/)
+})
+
+test('repository snapshots include untouched files, new suites, and real working-tree deletions', t => {
+  const root = checkout(t)
+  const write = (name, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, name)), {recursive: true})
+    fs.writeFileSync(path.join(root, name), text)
+  }
+  const git = (...args) => execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', root, ...args], {encoding: 'utf8'})
+  git('init', '-q')
+  const one = "it('observes the state', () => {})"
+  write('.gitignore', '/ignored/\n')
+  write('e2e/signup.spec.ts', one)
+  write('unit/existing.test.ts', "test.each([1,2])('count %s', n => {})\nit.skip('todo', () => {})")
+  write('api/cart.integration.test.ts', one)
+  write('unit/legacy.integration.spec.ts', one)
+  write('src/components/other.test.tsx', one)
+  write('features/wallet.mts', "import { test as scenario } from 'node:test'; scenario('fee', () => {})")
+  write('packages/build/tests/unit/resolve.test.mjs', one)
+  write('packages/build/dist/copied.test.mjs', one)
+  write('features/orders.js', "function apply(test) { test('local predicate', () => true) }\ntest('global runner suite', () => {})")
+  write('src/discount.ts', "function test(amount, predicate) { return predicate(amount) }\ntest(amount, a => a < 100)")
+  write('src/predicate.ts', "const test = (label, fn) => fn(label); test('discount', () => true)")
+  write('features/big.unit.test.js', one + '/*' + 'x'.repeat(1024 * 1024) + '*/')
+  write('jest.config.js', "throw Error('The scanner must not execute this file')")
+  git('add', '.')
+  write('ignored/extra.spec.ts', one)
+  write('node_modules/examples/extra.test.tsx', one)
+  write('dist/app.test.js', one)
+  write('bundle/vendor.min.js', one)
+  write('bundle/pack.js', one + '/*' + 'x'.repeat(1024 * 1024) + '*/')
+  fs.symlinkSync(path.join(root, 'e2e/signup.spec.ts'), path.join(root, 'alias.spec.ts'))
+
+  const baseline = captureRepositoryPyramidSnapshot(path.join(root, 'features'))
+  assert.deepEqual(baseline, {
+    version: 2, scope: 'Repository-wide recognized JS/TS test declarations',
+    repository: fs.realpathSync(path.join(root, '.git')),
+    counts: {e2e: 1, integration: 1, component: 0, unit: 4, unclassified: 4}, testFiles: 9,
+  })
+  fs.unlinkSync(path.join(root, 'e2e/signup.spec.ts'))
+  write('tests/component/widget.tsx', one)
+  const after = captureRepositoryPyramidSnapshot(root)
+  assert.deepEqual(after, {...baseline, counts: {...baseline.counts, e2e: 0, component: 1}})
+})
+
+test('linked worktrees share the repository identity and count each checkout independently', t => {
+  const root = checkout(t), sibling = path.join(checkout(t), 'tree')
+  const git = (...args) => execFileSync('git', ['-c', 'core.fsmonitor=false', '-c', 'commit.gpgSign=false',
+    '-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-C', root, ...args], {encoding: 'utf8'})
+  git('init', '-q')
+  fs.writeFileSync(path.join(root, 'old.unit.test.js'), "it('before', () => {})")
+  git('add', '.')
+  git('commit', '-qm', 'Fixture')
+  git('worktree', 'add', '-q', '--detach', sibling)
+  fs.writeFileSync(path.join(sibling, 'new.component.test.js'), "it('after', () => {})")
+
+  const before = captureRepositoryPyramidSnapshot(root), after = captureRepositoryPyramidSnapshot(sibling)
+  assert.equal(after.repository, before.repository)
+  assert.equal(after.scope, before.scope)
+  assert.deepEqual(after.counts, {...before.counts, component: 1})
+})
+
+test('a malformed declared suite fails a repository snapshot', t => {
+  const root = checkout(t)
+  execFileSync('git', ['init', '-q', root])
+  fs.writeFileSync(path.join(root, 'broken.spec.ts'), 'const =')
+  assert.throws(() => captureRepositoryPyramidSnapshot(root), /Could not parse broken\.spec\.ts:1/)
+})
+
+test('refuses to report repository totals when eligible source is missing from a sparse checkout', t => {
+  const root = checkout(t)
+  const git = (...args) => execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', root, ...args])
+  git('init', '-q')
+  const name = 'excluded.unit.test.ts'
+  fs.writeFileSync(path.join(root, name), "it('outside sparse checkout', () => {})")
+  git('add', name)
+  git('update-index', '--skip-worktree', name)
+  fs.unlinkSync(path.join(root, name))
+  assert.throws(() => captureRepositoryPyramidSnapshot(root), /sparse checkout: excluded.unit.test.ts.*full checkout/)
+  git('update-index', '--no-skip-worktree', name)
+  assert.equal(captureRepositoryPyramidSnapshot(root).testFiles, 0)
 })

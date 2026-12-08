@@ -53,7 +53,7 @@ const faultFields = {
 const requiredFault = ['restoredRoot', 'faultRoot', 'suite', 'name', 'line', 'message']
 const layerCounts = {
   type: 'object', additionalProperties: false,
-  properties: Object.fromEntries(pyramidLayers.map(layer => [
+  properties: Object.fromEntries([...pyramidLayers, 'unclassified'].map(layer => [
     layer, { type: ['integer', 'null'], minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
   ])),
 }
@@ -65,7 +65,7 @@ function descriptors(hosted) {
   return [
     {
       name: 'render_pyramid',
-      description: 'Render measured counts for the same scope before and after a completed prune as an ASCII test pyramid. Use null for an unmeasured layer. Include the counting unit in the scope. Returns plain text for the final report.',
+      description: 'Draw side-by-side Before and After ASCII test pyramids from measured repository-wide counts. Include untouched suites. Include counted tests with an unresolved layer in unclassified. Use null for an unmeasured count. Label the scope and counting unit. Returns plain text.',
       inputSchema: {
         type: 'object', additionalProperties: false, required: ['scope', 'before', 'after'],
         properties: { scope: string('Scope and counting unit of both measurements.', 512), before: layerCounts, after: layerCounts },
