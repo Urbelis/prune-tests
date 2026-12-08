@@ -27,8 +27,8 @@ const fileArray = {
 const page = {
   view: {
     type: 'string',
-    enum: ['candidates', 'warnings'],
-    description: 'Defaults to pruning candidates. Select warnings for test quality findings.',
+    enum: ['candidates', 'warnings', 'inventory'],
+    description: 'Defaults to pruning candidates. Select warnings for test quality findings or inventory to inspect suites without candidates.',
   },
   kind: {
     type: 'string',
@@ -342,6 +342,7 @@ function candidate(row) {
       abbreviated: true, pattern: evidence.pattern,
       higherLine: evidence.higherLine, lowerLine: evidence.lowerLine,
       setupLine: evidence.setupLine, assertionLine: evidence.assertionLine,
+      ...(evidence.trace ? { trace: evidence.trace } : {}),
     }
     return {
       ...summary, fromLayer, toLayer, reviewOnly: true, evidence: compact,
@@ -398,7 +399,8 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
     Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 1 && limit <= 20,
     'Use a nonnegative offset and a limit between 1 and 20.'
   )
-  requireInput(['candidates', 'warnings'].includes(view), 'Select the candidates or warnings view.')
+  requireInput(['candidates', 'warnings', 'inventory'].includes(view), 'Select the candidates, warnings, or inventory view.')
+  requireInput(view !== 'inventory' || kind === undefined, 'Use kind with the candidates or warnings view.')
   const kinds = view === 'warnings' ? warningKinds : candidateKinds
   requireInput(kind === undefined || kinds.includes(kind), 'Select a supported kind for this view.')
   requireInput(
@@ -420,16 +422,16 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
       parsedSources: index.parsedSources,
       ...(local ? { missingTrackedSources: snapshot.missingTrackedSources } : {}),
       diagnosticFiles: index.diagnostics.length,
-      ...(view === 'warnings' ? { view } : {}),
+      ...(view !== 'candidates' ? { view } : {}),
       ...(warningCounts ? { warningCounts } : {}),
       total,
       counts,
       offset,
       limit,
       more,
-      rows: view === 'warnings' ? rows : rows.map(candidate),
+      rows: view === 'candidates' ? rows.map(candidate) : rows,
       scope:
-        view === 'warnings'
+        view === 'inventory' ? 'Test files and declaration counts in the selected sources.' : view === 'warnings'
           ? 'Warnings describe patterns in the selected source files. Review each location before editing.'
           : 'Static candidates from selected sources and their relative imports. Package aliases and external runner settings are outside this scan.',
     }
