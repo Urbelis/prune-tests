@@ -3,6 +3,8 @@
   Prune Tests
 </h1>
 
+Remove unnecessary tests and shorten your CI runs. Prune Tests helps you prove that the tests you keep still catch the same bugs.
+
 ![A pyramid of 48 tests shrinks to 32. Sixteen duplicates disappear, then four end-to-end checks move to integration and four to unit.](assets/test-pyramid.gif)
 
 > Can I remove the zero-night test? Which other test would fail if a guest could book zero nights?
