@@ -1,0 +1,11 @@
+--- a/webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx
++++ b/webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx
+@@ -61,7 +61,7 @@
+             className={classNames('password-input', className)}
+             wrapperClassName={'password-input-with-toggle'}
+             name='password-input'
+-            type={showPassword && !disabled ? 'text' : 'password'}
++            type={showPassword && !disabled ? 'email' : 'password'}
+             inputSize={inputSize}
+             addon={
+                 <button

@@ -1,0 +1,16 @@
+--- a/tests/account-access.spec.ts
++++ b/tests/account-access.spec.ts
+@@ -40,12 +40,10 @@
+       await screen.getByRole('link', 'Forgot your password?').tap();
+     });
+
+-    test('the login link opens an editable password reset form', async ({ screen }) => {
++    test('the reset form accepts email input and shows an error on empty submit', async ({ screen }) => {
+       await expect(screen.getByRole('heading', 'Password Reset')).toBeVisible();
+       await expect(screen.getByRole('textbox', 'Email')).toBeEditable();
+-    });
+
+-    test('an empty reset request shows an email validation error', async ({ screen }) => {
+       await screen.getByRole('button', 'Reset my password').tap();
+
+       await expect(screen.getByText('Please enter a valid email address.')).toBeVisible();

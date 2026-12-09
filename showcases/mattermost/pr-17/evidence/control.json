@@ -1,0 +1,104 @@
+{
+  "description": "Separate Playwright controls from the PR test fixtures. These inputs are not Mattermost tests.",
+  "controls": {
+    "local": {
+      "inputs": {
+        "signup.spec.ts": "import { test, expect } from '@playwright/test'\ntest('shows the field error', async ({ page }) => {\n  await page.goto('/signup')\n  const field = page.getByLabel('Password')\n  await field.fill('abc')\n  await field.blur()\n  await expect(page.getByText('Password too short')).toBeVisible()\n})",
+        "src/Signup.tsx": "import { useState } from 'react'\nexport default function Signup() {\n  const [error, setError] = useState(false)\n  return <>\n    <input aria-label=\"Password\" onBlur={event => setError(event.target.value.length < 8)} />\n    {error && <p role=\"alert\">Password too short</p>}\n  </>\n}"
+      },
+      "reports": {
+        "base": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 20,
+          "more": false,
+          "rows": []
+        },
+        "pr17": {
+          "view": "candidates",
+          "total": 1,
+          "counts": {
+            "layer-review": 1
+          },
+          "offset": 0,
+          "limit": 20,
+          "more": false,
+          "rows": [
+            {
+              "path": "signup.spec.ts",
+              "runner": "playwright",
+              "cases": [
+                {
+                  "title": "shows the field error",
+                  "line": 2,
+                  "end": 8,
+                  "suite": [],
+                  "parameterized": false
+                }
+              ],
+              "kind": "layer-review",
+              "fromLayer": "e2e",
+              "toLayer": "component",
+              "reviewOnly": true,
+              "strength": 1,
+              "evidence": {
+                "pattern": "client-interaction",
+                "action": "blur",
+                "control": {
+                  "kind": "getByLabel",
+                  "label": "Password"
+                },
+                "observation": {
+                  "kind": "getByText",
+                  "label": "Password too short",
+                  "matcher": "toBeVisible"
+                },
+                "setupLine": 5,
+                "assertionLine": 7,
+                "trace": {
+                  "path": "src/Signup.tsx",
+                  "controlLine": 5,
+                  "handlerLine": 5,
+                  "setterLine": 5,
+                  "rulePath": "src/Signup.tsx",
+                  "ruleLine": 5,
+                  "renderLine": 6
+                }
+              },
+              "requirement": "Render this component and repeat the interaction and assertion. Verify the replacement catches the same fault before moving the check.",
+              "preserve": "Keep any independent checks for routing, persistence, browser behavior, or a real service response."
+            }
+          ]
+        }
+      }
+    },
+    "service": {
+      "inputs": {
+        "signup.spec.ts": "import { test, expect } from '@playwright/test'\ntest('shows the field error', async ({ page }) => {\n  await page.goto('/signup')\n  const field = page.getByLabel('Password')\n  await field.fill('abc')\n  await field.blur()\n  await expect(page.getByText('Password too short')).toBeVisible()\n})",
+        "src/Signup.tsx": "import { useState } from 'react'\nexport default function Signup() {\n  const [error, setError] = useState(false)\n  return <>\n    <input aria-label=\"Password\" onBlur={async event => { const response = await fetch('/check/' + event.target.value); setError(!response.ok) }} />\n    {error && <p role=\"alert\">Password too short</p>}\n  </>\n}"
+      },
+      "reports": {
+        "base": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 20,
+          "more": false,
+          "rows": []
+        },
+        "pr17": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 20,
+          "more": false,
+          "rows": []
+        }
+      }
+    }
+  }
+}

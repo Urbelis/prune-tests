@@ -1,0 +1,10 @@
+--- a/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx
++++ b/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx
+@@ -137,6 +137,7 @@
+                                 <Input
+                                     id='passwordResetEmailInput'
+                                     type='email'
++                                    readOnly={true}
+                                     name='email'
+                                     label={defineMessage({
+                                         id: 'password_send.email',

@@ -1,0 +1,1 @@
+Generate independent browser tests of Mattermost account access for a signed-out user. Cover an ordinary member reaching a team channel, required login fields, changing password visibility if available, entering recovery, invalid or missing reset email, and returning to sign-in. Use what the running UI actually offers.

@@ -1,0 +1,64 @@
+{
+  "base": {
+    "views": [
+      "candidates",
+      "warnings"
+    ],
+    "inventoryReply": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Select the candidates or warnings view."
+          }
+        ],
+        "isError": true
+      },
+      "jsonrpc": "2.0",
+      "id": 3
+    }
+  },
+  "pr17": {
+    "views": [
+      "candidates",
+      "warnings",
+      "inventory"
+    ],
+    "inventoryReply": {
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"sourceMode\":\"supplied-files\",\"parsedSources\":2,\"diagnosticFiles\":0,\"view\":\"inventory\",\"total\":1,\"counts\":{\"unknown\":1},\"offset\":0,\"limit\":20,\"more\":false,\"rows\":[{\"path\":\"tests/account-access.spec.ts\",\"runner\":\"unknown\",\"named\":true,\"caseCount\":7,\"tableCases\":0,\"variedCalls\":2}],\"scope\":\"Test files and declaration counts in the selected sources.\"}"
+          }
+        ],
+        "structuredContent": {
+          "sourceMode": "supplied-files",
+          "parsedSources": 2,
+          "diagnosticFiles": 0,
+          "view": "inventory",
+          "total": 1,
+          "counts": {
+            "unknown": 1
+          },
+          "offset": 0,
+          "limit": 20,
+          "more": false,
+          "rows": [
+            {
+              "path": "tests/account-access.spec.ts",
+              "runner": "unknown",
+              "named": true,
+              "caseCount": 7,
+              "tableCases": 0,
+              "variedCalls": 2
+            }
+          ],
+          "scope": "Test files and declaration counts in the selected sources."
+        }
+      },
+      "jsonrpc": "2.0",
+      "id": 3
+    }
+  }
+}

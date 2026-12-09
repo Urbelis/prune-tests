@@ -1,0 +1,2047 @@
+{
+  "mattermostVersion": "11.1.1",
+  "e2eVersion": "0.26.1",
+  "stageDescriptions": {
+    "consolidation": "Seven frozen browser cases, six after combining recovery checks, and five with one recovery component move. Four healthy runs, three faults, and restoration for each suite.",
+    "focused": "Targeted frozen login cases, including individual reveal faults.",
+    "final": "Seven frozen browser tests versus two browser journeys with five component cases. Includes warmups, four measured pairs, eight independent UI faults, and restoration."
+  },
+  "nativeBrowserReports": 64,
+  "failureScreenshots": 22,
+  "nativeJestTimingReports": 5,
+  "specSha256": {
+    "consolidation/original/tests/account-access.spec.ts": "3b2dd77c293d28ffc84b95365ff612ba4b808bfa454b0f3a0779afac4cc12fa4",
+    "consolidation/combined/tests/account-access.spec.ts": "13df2119f0e5987549e14fe45e8f5ad59ef0e95b5d83171136157959dd62244e",
+    "consolidation/interim-five/tests/account-access.spec.ts": "e579de81a1dd3b080833a02244e4d5a01180e366e11364953e59cd7eb6ead962",
+    "final/original/tests/account-access.spec.ts": "3b2dd77c293d28ffc84b95365ff612ba4b808bfa454b0f3a0779afac4cc12fa4",
+    "final/retained/tests/account-access.spec.ts": "2118e3a7acefa27404370c4cc5d04a9e81e05b4b60b8e820e77065f4ec0aa82b"
+  },
+  "wallTiming": {
+    "unit": "milliseconds",
+    "pairs": [
+      {
+        "pair": "healthy-1",
+        "suite": "original",
+        "browserRunnerMs": 6719,
+        "browserWallMs": 7232.259458,
+        "jestWallMs": 0.0,
+        "totalWallMs": 7232.259458
+      },
+      {
+        "pair": "healthy-1",
+        "suite": "retained",
+        "browserRunnerMs": 2495,
+        "browserWallMs": 3016.918375,
+        "jestWallMs": 1331.852,
+        "totalWallMs": 4348.770375
+      },
+      {
+        "pair": "healthy-2",
+        "suite": "retained",
+        "browserRunnerMs": 2507,
+        "browserWallMs": 3017.102709,
+        "jestWallMs": 1151.83325,
+        "totalWallMs": 4168.935959
+      },
+      {
+        "pair": "healthy-2",
+        "suite": "original",
+        "browserRunnerMs": 6624,
+        "browserWallMs": 7155.409333,
+        "jestWallMs": 0.0,
+        "totalWallMs": 7155.409333
+      },
+      {
+        "pair": "healthy-3",
+        "suite": "original",
+        "browserRunnerMs": 6798,
+        "browserWallMs": 7315.277334,
+        "jestWallMs": 0.0,
+        "totalWallMs": 7315.277334
+      },
+      {
+        "pair": "healthy-3",
+        "suite": "retained",
+        "browserRunnerMs": 2598,
+        "browserWallMs": 3115.40125,
+        "jestWallMs": 1492.281375,
+        "totalWallMs": 4607.682625
+      },
+      {
+        "pair": "healthy-4",
+        "suite": "retained",
+        "browserRunnerMs": 2544,
+        "browserWallMs": 3055.564708,
+        "jestWallMs": 1197.295125,
+        "totalWallMs": 4252.859833
+      },
+      {
+        "pair": "healthy-4",
+        "suite": "original",
+        "browserRunnerMs": 6773,
+        "browserWallMs": 7314.518292,
+        "jestWallMs": 0.0,
+        "totalWallMs": 7314.518292
+      }
+    ],
+    "medians": {
+      "original": {
+        "browserRunnerMs": 6746.0,
+        "browserWallMs": 7273.388875000001,
+        "jestWallMs": 0.0,
+        "totalWallMs": 7273.388875000001
+      },
+      "retained": {
+        "browserRunnerMs": 2525.5,
+        "browserWallMs": 3036.3337085,
+        "jestWallMs": 1264.5735625000002,
+        "totalWallMs": 4300.815104
+      }
+    },
+    "browserCommand": "node_modules/.bin/e2e run --workers 1 --retries 0 --action-timeout 5000 --trace off --video off --reporter list,junit --output <directory>",
+    "componentCommand": "node node_modules/jest/bin/jest.js --runInBand --json --outputFile=<report>",
+    "method": "Monotonic wall time for the CLI processes, including startup and report output. The original runs the browser tests. The retained suite runs the browser tests, then all five Jest cases serially. A full warmup ran first. Four pairs used original-first, retained-first, original-first, retained-first order."
+  },
+  "runs": [
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "healthy-1",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 7517,
+      "path": "consolidation/original/measurements/healthy-1/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "healthy-2",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6935,
+      "path": "consolidation/original/measurements/healthy-2/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "healthy-3",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6754,
+      "path": "consolidation/original/measurements/healthy-3/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "healthy-4",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 7074,
+      "path": "consolidation/original/measurements/healthy-4/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "heading",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 12210,
+      "path": "consolidation/original/measurements/heading/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"heading\", name: \"Password Reset\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "email",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 12829,
+      "path": "consolidation/original/measurements/email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeEditable failed\nlocator: getByRole(\"textbox\", name: \"Email\")\nexpected: editable\nobserved: read-only (match count 1)"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "validation",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11719,
+      "path": "consolidation/original/measurements/validation/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter a valid email address.\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "original",
+      "phase": "restored",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 7667,
+      "path": "consolidation/original/measurements/restored/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "healthy-1",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6171,
+      "path": "consolidation/combined/measurements/healthy-1/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "healthy-2",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6163,
+      "path": "consolidation/combined/measurements/healthy-2/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "healthy-3",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6118,
+      "path": "consolidation/combined/measurements/healthy-3/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "healthy-4",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6356,
+      "path": "consolidation/combined/measurements/healthy-4/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "heading",
+      "passed": 5,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11168,
+      "path": "consolidation/combined/measurements/heading/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"heading\", name: \"Password Reset\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "email",
+      "passed": 5,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11123,
+      "path": "consolidation/combined/measurements/email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeEditable failed\nlocator: getByRole(\"textbox\", name: \"Email\")\nexpected: editable\nobserved: read-only (match count 1)"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "validation",
+      "passed": 5,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11201,
+      "path": "consolidation/combined/measurements/validation/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter a valid email address.\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "combined",
+      "phase": "restored",
+      "passed": 6,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6703,
+      "path": "consolidation/combined/measurements/restored/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the reset form accepts email input and shows an error on empty submit",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "healthy-1",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 5529,
+      "path": "consolidation/interim-five/measurements/healthy-1/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "healthy-2",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 5377,
+      "path": "consolidation/interim-five/measurements/healthy-2/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "healthy-3",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 5117,
+      "path": "consolidation/interim-five/measurements/healthy-3/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "healthy-4",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 5599,
+      "path": "consolidation/interim-five/measurements/healthy-4/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "heading",
+      "passed": 4,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 10018,
+      "path": "consolidation/interim-five/measurements/heading/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"heading\", name: \"Password Reset\")\nexpected: visible\nobserved: no node (match count 0)"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "email",
+      "passed": 4,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 10137,
+      "path": "consolidation/interim-five/measurements/email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeEditable failed\nlocator: getByRole(\"textbox\", name: \"Email\")\nexpected: editable\nobserved: read-only (match count 1)"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "validation",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 5861,
+      "path": "consolidation/interim-five/measurements/validation/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "consolidation",
+      "suite": "interim-five",
+      "phase": "restored",
+      "passed": 5,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 5066,
+      "path": "consolidation/interim-five/measurements/restored/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable recovery form and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "fault-login-identity",
+      "passed": 0,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 6509,
+      "path": "focused/original/login-measurements/fault-login-identity/report.json",
+      "cases": [
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter your email or username\")\nexpected: visible\nobserved: no node (match count 0)"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "fault-login-password",
+      "passed": 0,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 6538,
+      "path": "focused/original/login-measurements/fault-login-password/report.json",
+      "cases": [
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter your password\")\nexpected: visible\nobserved: no node (match count 0)"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "fault-reveal-label",
+      "passed": 0,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 6597,
+      "path": "focused/original/login-measurements/fault-reveal-label/report.json",
+      "cases": [
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"button\", name: \"Hide password\")\nexpected: visible\nobserved: no node (match count 0)"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "fault-reveal-type",
+      "passed": 0,
+      "failed": 1,
+      "exitCode": 2,
+      "durationMs": 1482,
+      "path": "focused/original/login-measurements/fault-reveal-type/report.json",
+      "cases": [
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "failed",
+          "error": "POLICY_DENIED",
+          "message": "reading values from a secure field is denied: getByRole(\"textbox\", name: \"Password\")"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "fault-reveal-type-email",
+      "passed": 0,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 6526,
+      "path": "focused/original/login-measurements/fault-reveal-type-email/report.json",
+      "cases": [
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toHaveAttribute failed\nlocator: getByRole(\"textbox\", name: \"Password\")\nexpected: attribute \"type\" \"text\"\nobserved: attribute \"type\" \"email\" (match count 1)"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "healthy-login-identity",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1415,
+      "path": "focused/original/login-measurements/healthy-login-identity/report.json",
+      "cases": [
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "healthy-login-password",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1376,
+      "path": "focused/original/login-measurements/healthy-login-password/report.json",
+      "cases": [
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "healthy-reveal-type",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1978,
+      "path": "focused/original/login-measurements/healthy-reveal-type/report.json",
+      "cases": [
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "restored-login-identity",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1417,
+      "path": "focused/original/login-measurements/restored-login-identity/report.json",
+      "cases": [
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "restored-login-password",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1353,
+      "path": "focused/original/login-measurements/restored-login-password/report.json",
+      "cases": [
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "restored-reveal-type",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1461,
+      "path": "focused/original/login-measurements/restored-reveal-type/report.json",
+      "cases": [
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "focused",
+      "suite": "original",
+      "phase": "restored-reveal-type-email",
+      "passed": 1,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 1515,
+      "path": "focused/original/login-measurements/restored-reveal-type-email/report.json",
+      "cases": [
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "email",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11759,
+      "path": "final/original/measurements/email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeEditable failed\nlocator: getByRole(\"textbox\", name: \"Email\")\nexpected: editable\nobserved: read-only (match count 1)"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "heading",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11709,
+      "path": "final/original/measurements/heading/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"heading\", name: \"Password Reset\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "healthy-1",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6719,
+      "path": "final/original/measurements/healthy-1/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "healthy-2",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6624,
+      "path": "final/original/measurements/healthy-2/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "healthy-3",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6798,
+      "path": "final/original/measurements/healthy-3/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "healthy-4",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6773,
+      "path": "final/original/measurements/healthy-4/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "login-identity",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 13555,
+      "path": "final/original/measurements/login-identity/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter your email or username\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "login-password",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 12136,
+      "path": "final/original/measurements/login-password/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter your password\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "restored",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6662,
+      "path": "final/original/measurements/restored/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "reveal-label",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 12484,
+      "path": "final/original/measurements/reveal-label/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"button\", name: \"Hide password\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "reveal-type",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 2,
+      "durationMs": 6957,
+      "path": "final/original/measurements/reveal-type/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "failed",
+          "error": "POLICY_DENIED",
+          "message": "reading values from a secure field is denied: getByRole(\"textbox\", name: \"Password\")"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "reveal-type-email",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11898,
+      "path": "final/original/measurements/reveal-type-email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toHaveAttribute failed\nlocator: getByRole(\"textbox\", name: \"Password\")\nexpected: attribute \"type\" \"text\"\nobserved: attribute \"type\" \"email\" (match count 1)"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "validation",
+      "passed": 6,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 11628,
+      "path": "final/original/measurements/validation/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByText(\"Please enter a valid email address.\")\nexpected: visible\nobserved: no node (match count 0)"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "original",
+      "phase": "warmup",
+      "passed": 7,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 6683,
+      "path": "final/original/measurements/warmup/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "an empty login form asks for an email or username",
+          "status": "passed"
+        },
+        {
+          "case": "a member who omits the password sees the password prompt",
+          "status": "passed"
+        },
+        {
+          "case": "the Show password control reveals the password field",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens an editable password reset form",
+          "status": "passed"
+        },
+        {
+          "case": "an empty reset request shows an email validation error",
+          "status": "passed"
+        },
+        {
+          "case": "Back returns to the login form",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "email",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2627,
+      "path": "final/retained/measurements/email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "heading",
+      "passed": 1,
+      "failed": 1,
+      "exitCode": 1,
+      "durationMs": 7517,
+      "path": "final/retained/measurements/heading/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "failed",
+          "error": "ASSERTION_FAILED",
+          "message": "expect.toBeVisible failed\nlocator: getByRole(\"heading\", name: \"Password Reset\")\nexpected: visible\nobserved: no node (match count 0)"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "healthy-1",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2495,
+      "path": "final/retained/measurements/healthy-1/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "healthy-2",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2507,
+      "path": "final/retained/measurements/healthy-2/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "healthy-3",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2598,
+      "path": "final/retained/measurements/healthy-3/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "healthy-4",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2544,
+      "path": "final/retained/measurements/healthy-4/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "login-identity",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 4015,
+      "path": "final/retained/measurements/login-identity/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "login-password",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2551,
+      "path": "final/retained/measurements/login-password/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "restored",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2579,
+      "path": "final/retained/measurements/restored/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "reveal-label",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2623,
+      "path": "final/retained/measurements/reveal-label/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "reveal-type",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2537,
+      "path": "final/retained/measurements/reveal-type/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "reveal-type-email",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2646,
+      "path": "final/retained/measurements/reveal-type-email/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "validation",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2496,
+      "path": "final/retained/measurements/validation/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "stage": "final",
+      "suite": "retained",
+      "phase": "warmup",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "durationMs": 2574,
+      "path": "final/retained/measurements/warmup/report.json",
+      "cases": [
+        {
+          "case": "a member reaches Town Square after signing in",
+          "status": "passed"
+        },
+        {
+          "case": "the login link opens password recovery and Back returns to login",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

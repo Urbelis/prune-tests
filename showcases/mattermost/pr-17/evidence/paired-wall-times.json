@@ -1,0 +1,66 @@
+[
+  {
+    "pair": "healthy-1",
+    "suite": "original",
+    "browserRunnerMs": 6719,
+    "browserWallMs": 7232.259458,
+    "jestWallMs": 0.0,
+    "totalWallMs": 7232.259458
+  },
+  {
+    "pair": "healthy-1",
+    "suite": "retained",
+    "browserRunnerMs": 2495,
+    "browserWallMs": 3016.918375,
+    "jestWallMs": 1331.852,
+    "totalWallMs": 4348.770375
+  },
+  {
+    "pair": "healthy-2",
+    "suite": "retained",
+    "browserRunnerMs": 2507,
+    "browserWallMs": 3017.102709,
+    "jestWallMs": 1151.83325,
+    "totalWallMs": 4168.935959
+  },
+  {
+    "pair": "healthy-2",
+    "suite": "original",
+    "browserRunnerMs": 6624,
+    "browserWallMs": 7155.409333,
+    "jestWallMs": 0.0,
+    "totalWallMs": 7155.409333
+  },
+  {
+    "pair": "healthy-3",
+    "suite": "original",
+    "browserRunnerMs": 6798,
+    "browserWallMs": 7315.277334,
+    "jestWallMs": 0.0,
+    "totalWallMs": 7315.277334
+  },
+  {
+    "pair": "healthy-3",
+    "suite": "retained",
+    "browserRunnerMs": 2598,
+    "browserWallMs": 3115.40125,
+    "jestWallMs": 1492.281375,
+    "totalWallMs": 4607.682625
+  },
+  {
+    "pair": "healthy-4",
+    "suite": "retained",
+    "browserRunnerMs": 2544,
+    "browserWallMs": 3055.564708,
+    "jestWallMs": 1197.295125,
+    "totalWallMs": 4252.859833
+  },
+  {
+    "pair": "healthy-4",
+    "suite": "original",
+    "browserRunnerMs": 6773,
+    "browserWallMs": 7314.518292,
+    "jestWallMs": 0.0,
+    "totalWallMs": 7314.518292
+  }
+]
