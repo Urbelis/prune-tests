@@ -1,6 +1,6 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { createToolServer } from '../scripts/mcp-server.mjs'
-import { callScan, hostedToolDefinitions, ToolInputError } from '../scripts/mcp-handlers.mjs'
+import { callScan, hostedToolDefinitions, reviewStryker, ToolInputError } from '../scripts/mcp-handlers.mjs'
 
 const requestLimit = 4 * 1024 * 1024
 
@@ -55,7 +55,7 @@ export default async function handleMcp(req, res) {
   }
 
   const server = createToolServer({
-    toolDefinitions: hostedToolDefinitions, scanTests: callScan, verifyFault, ToolInputError,
+    toolDefinitions: hostedToolDefinitions, scanTests: callScan, verifyFault, reviewStryker, ToolInputError,
   })
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   try {

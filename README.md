@@ -58,7 +58,12 @@ codex plugin marketplace add Urbelis/prune-tests
 codex plugin add prune-tests@urbelis
 ```
 
-The plugin runs three tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward. `render_pyramid` draws a before-and-after chart from measured counts.
+The plugin runs four tools on your computer.
+
+- `scan_tests` finds tests to review and reports warnings.
+- `review_stryker` finds Jest tests that killed the same mutants and compares mutation reports after a cut.
+- `verify_fault` checks that the surviving test passed on healthy code and failed at the expected assertion when the bug was present.
+- `render_pyramid` draws a before-and-after chart from measured counts.
 
 Other MCP clients can start the same tools from a clone of this repository with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs`.
 
@@ -121,6 +126,31 @@ node "$scanner" query --index "$index" --view warnings
 ```
 
 </details>
+
+### Find duplicate candidates with StrykerJS
+
+In a Jest project that uses StrykerJS, ask your agent to “find tests that kill the same mutants and verify one proposed cut.” Prune Tests reads the native StrykerJS JSON report. Set `testRunner` to `"jest"`, include `"json"` in `reporters`, set `disableBail` to `true`, and set `incremental` to `false`. Run your project’s Stryker command and save its report as `before.json`. [StrykerJS configuration](https://stryker-mutator.io/docs/stryker-js/configuration/#disablebail-boolean)
+
+From the repository under review, point `scanner` at the installed skill.
+
+```sh
+scanner="/path/to/prune-tests/scripts/scan.mjs"
+node "$scanner" stryker candidates --before before.json
+```
+
+Each group contains tests with the same nonempty set of kills in `killedBy`. Use `--offset` and `--limit` to page through group members. Read their inputs and assertions before choosing a cut. Two tests can detect the same generated faults and still protect different behavior.
+
+Remove one test in a temporary checkout, rerun healthy Jest and the same mutation command, and save the new report as `after.json`. Use the paths and full test names from the group.
+
+```sh
+node "$scanner" stryker verify --before before.json --after after.json \
+  --remove-file tests/stay.test.ts --remove-name 'booking rejects a zero-night stay' \
+  --keep-file tests/stay.test.ts --keep-name 'booking rejects a stay of 0 nights'
+```
+
+The check requires that only the named test disappeared, all mutation targets and mutant outcomes stayed the same, and every remaining test killed the same mutants as before. A failed comparison exits with status 1. A successful comparison returns a mutant ID and source location. Apply its replacement from the baseline report and confirm the surviving Jest assertion fails. If several tests catch that mutant, run the survivor alone for this check. Restore the code and confirm the suite passes. Use `verify_fault` or `scripts/check_fault.py` to check the fault and restored Jest reports.
+
+In MCP, call `review_stryker` with `mode: "candidates"` or `mode: "verify"`. For verification, identify `removed` and `survivor` by `{path, name}`. The local tool accepts `beforePath` and `afterPath`. The hosted tool accepts report contents as JSON strings in `beforeJson` and `afterJson`. These reports can include the source under test. The local and hosted MCP servers accept up to 2 MiB per report. Use the local CLI for larger reports.
 
 ### See how the test pyramid changed
 

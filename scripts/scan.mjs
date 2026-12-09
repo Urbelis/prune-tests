@@ -10,6 +10,7 @@ import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { runStryker } from './stryker-cli.mjs'
 import { createComponentTrace } from './trace-client-component.mjs'
 import { testWarnings } from './scan-warnings.mjs'
 import { playwrightFixtureResolver } from './scan-fixtures.mjs'
@@ -626,6 +627,10 @@ const help = `Review JavaScript and TypeScript tests without running project cod
       [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
 
+  node scripts/scan.mjs stryker candidates --before REPORT [--offset N] [--limit N]
+  node scripts/scan.mjs stryker verify --before BASELINE --after AFTER
+      --remove-file FILE --remove-name TITLE --keep-file FILE --keep-name TITLE
+
 pyramid snapshot counts recognized JS/TS test declarations from the Git root, including new nonignored files.
 Use --manifest only to select specific files. Compare snapshots from the same checkout or linked Git worktrees.
 
@@ -736,6 +741,7 @@ function main(argv) {
     return
   }
   const [command, ...args] = argv
+  if (command === 'stryker') return runStryker(args)
   if (command === 'pyramid') {
     console.log(pyramidReport(args))
     return
@@ -803,7 +809,7 @@ function main(argv) {
         })
       )
     )
-  } else throw new Error('Expected index, query, or check-edit. See --help.')
+  } else throw new Error('Expected index, query, check-edit, pyramid, or stryker. See --help.')
 }
 
 const entry = process.argv[1]

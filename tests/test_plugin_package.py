@@ -32,6 +32,8 @@ class PluginPackageTests(unittest.TestCase):
                 self.assertEqual(config['args'], ['${PLUGIN_ROOT}/server/index.cjs'])
                 for name in ('index.cjs', 'THIRD-PARTY-NOTICES.txt', 'mcp_fault.py', 'check_fault.py', 'check_cuts.py'):
                     self.assertIn('server/' + name, bundle.namelist())
+                for name in ('stryker-report.mjs', 'stryker-cut.mjs'):
+                    self.assertIn('runtime/scripts/' + name, bundle.namelist())
                 self.assertIsNone(bundle.testzip())
                 base = json.loads(bundle.read('plugin.json'))['extensions']['com.openai']
             with ZipFile(remote) as bundle:

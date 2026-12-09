@@ -4,6 +4,8 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { buildSourceIndex, candidateKinds, queryIndex, warningKinds, warningLevels } from './scan.mjs'
+import { findStrykerCandidates, parseStrykerReport, StrykerReportError } from './stryker-report.mjs'
+import { verifyStrykerCut } from './stryker-cut.mjs'
 import { pyramidLayers } from './pyramid.mjs'
 
 const KiB = 1024
@@ -14,6 +16,16 @@ const string = (description, maxLength) => ({ type: 'string', description, minLe
 const pathLabel = string('A canonical repository-relative POSIX path.', 512)
 const absolutePath = string('An absolute local path selected by the user.', 4096)
 const report = string('A complete native Jest JSON report encoded as a string.', 2 * MiB)
+const mutationReport = string('A complete StrykerJS JSON report with test-level coverage and all killers.', 2 * MiB)
+const strykerSelector = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['path', 'name'],
+  properties: {
+    path: { type: 'string', minLength: 1, description: 'Exact test file path in the report.' },
+    name: { type: 'string', minLength: 1, description: 'Exact test name in the report.' },
+  },
+}
 const fileArray = {
   type: 'array',
   minItems: 1,
@@ -62,6 +74,9 @@ function descriptors(hosted) {
   const sources = hosted ? { files: fileArray } : { files: fileArray, repo: absolutePath }
   const reports = { restoredJson: report, faultJson: report }
   if (!hosted) Object.assign(reports, { restoredPath: absolutePath, faultPath: absolutePath })
+  const reportSource = (phase) => hosted ? { required: [phase + 'Json'] } : {
+    oneOf: [{ required: [phase + 'Json'] }, { required: [phase + 'Path'] }],
+  }
   return [
     {
       name: 'render_pyramid',
@@ -121,6 +136,34 @@ function descriptors(hosted) {
       },
       annotations,
     },
+    {
+      name: 'review_stryker',
+      description:
+        (hosted ? 'The hosted service receives each full report, which can include source code. ' : '') +
+        'Use candidates to find Jest tests that killed the same nonempty set of mutants in a StrykerJS report. Page by test. Use verify with reports from before and after removing one test to check the surviving test and every recorded mutant. This tool reads existing reports.',
+      inputSchema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['mode'],
+        properties: {
+          mode: { type: 'string', enum: ['candidates', 'verify'] },
+          beforeJson: mutationReport, afterJson: mutationReport,
+          ...(!hosted && { beforePath: absolutePath, afterPath: absolutePath }),
+          removed: strykerSelector, survivor: strykerSelector, limit: page.limit, offset: page.offset,
+        },
+        allOf: [
+          reportSource('before'),
+          { oneOf: [
+            { properties: {
+              mode: { const: 'candidates' }, afterJson: false, ...(!hosted && { afterPath: false }), removed: false, survivor: false,
+            } },
+            { properties: { mode: { const: 'verify' }, limit: false, offset: false },
+              required: ['removed', 'survivor'], allOf: [reportSource('after')] },
+          ] },
+        ],
+      },
+      annotations,
+    },
   ]
 }
 export const toolDefinitions = descriptors(false)
@@ -128,6 +171,12 @@ export const hostedToolDefinitions = descriptors(true)
 export class ToolInputError extends Error {}
 function requireInput(condition, message) {
   if (!condition) throw new ToolInputError(message)
+}
+function requirePage(offset, limit) {
+  requireInput(
+    Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 1 && limit <= 20,
+    'Use a nonnegative offset and a limit between 1 and 20.'
+  )
 }
 function keys(value, allowed) {
   return (
@@ -411,10 +460,7 @@ function candidate(row) {
 export async function scanTests(args, { allowLocalPaths = true } = {}) {
   requireInput(keys(args, ['files', 'repo', 'view', 'kind', 'level', 'offset', 'limit']), 'Unknown scan argument.')
   const { offset = 0, limit = 20, view = 'candidates', kind, level } = args
-  requireInput(
-    Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 1 && limit <= 20,
-    'Use a nonnegative offset and a limit between 1 and 20.'
-  )
+  requirePage(offset, limit)
   requireInput(['candidates', 'warnings', 'inventory'].includes(view), 'Select the candidates, warnings, or inventory view.')
   requireInput(view !== 'inventory' || kind === undefined, 'Use kind with the candidates or warnings view.')
   const kinds = view === 'warnings' ? warningKinds : candidateKinds
@@ -465,6 +511,59 @@ export async function callScan(args) {
   return scanTests(args, { allowLocalPaths: false })
 }
 
+function reportText(args, phase, allowLocalPaths) {
+  const inline = Object.hasOwn(args, phase + 'Json'), local = Object.hasOwn(args, phase + 'Path')
+  requireInput(!local || allowLocalPaths, 'Local paths are unavailable on this service.')
+  requireInput(inline !== local, `Select exactly one source for the ${phase} report.`)
+  if (local) {
+    const name = args[phase + 'Path']
+    requireInput(
+      typeof name === 'string' && name.length <= absolutePath.maxLength &&
+        path.isAbsolute(name) && path.extname(name).toLowerCase() === '.json',
+      'Select an absolute path to each JSON report.'
+    )
+    try {
+      return regularBytes(selectedPath(name), 2 * MiB).toString('utf8')
+    } catch (error) {
+      if (error instanceof ToolInputError) throw error
+      throw new ToolInputError('Could not read the selected regular JSON report.')
+    }
+  }
+  const text = args[phase + 'Json']
+  requireInput(
+    typeof text === 'string' && text.length > 0 && Buffer.byteLength(text) <= 2 * MiB,
+    'Each report must be JSON text of at most 2 MiB.'
+  )
+  return text
+}
+
+export async function reviewStryker(args, { allowLocalPaths = false } = {}) {
+  requireInput(args?.mode === 'candidates' || args?.mode === 'verify', 'Select candidates or verify mode.')
+  const candidates = args.mode === 'candidates'
+  const fields = candidates ? ['offset', 'limit'] : ['afterJson', 'afterPath', 'removed', 'survivor']
+  requireInput(keys(args, ['mode', 'beforeJson', 'beforePath', ...fields]), 'Unknown argument for this Stryker mode.')
+  const { offset = 0, limit = 20, removed, survivor } = args
+  if (candidates) requirePage(offset, limit)
+  function read(phase) {
+    const text = reportText(args, phase, allowLocalPaths)
+    let raw
+    try {
+      raw = JSON.parse(text)
+    } catch {
+      throw new ToolInputError(`The ${phase} report contains invalid JSON.`)
+    }
+    return parseStrykerReport(raw, { maxIdentityChars: 16 * MiB })
+  }
+  try {
+    const before = read('before')
+    return candidates ? findStrykerCandidates(before, { offset, limit }) :
+      verifyStrykerCut(before, read('after'), removed, survivor)
+  } catch (error) {
+    if (error instanceof StrykerReportError) throw new ToolInputError(error.message)
+    throw error
+  }
+}
+
 export async function verifyFault(args, { allowLocalPaths = true, pythonDir } = {}) {
   const pair = ['restoredJson', 'faultJson'],
     paths = ['restoredPath', 'faultPath']
@@ -498,34 +597,13 @@ export async function verifyFault(args, { allowLocalPaths = true, pythonDir } = 
         'A fault verification field is empty, the wrong type, or too long.'
       )
   }
-  const input = { ...args }
-  if (local) {
-    try {
-      for (let i = 0; i < paths.length; i++) {
-        const name = args[paths[i]]
-        requireInput(
-          typeof name === 'string' &&
-            name.length <= 4096 &&
-            path.isAbsolute(name) &&
-            path.extname(name).toLowerCase() === '.json',
-          'Select an absolute path to each Jest JSON report.'
-        )
-        const absolute = selectedPath(name)
-        input[pair[i]] = regularBytes(absolute, 2 * MiB).toString('utf8')
-        delete input[paths[i]]
-      }
-    } catch (error) {
-      if (error instanceof ToolInputError) throw error
-      throw new ToolInputError('Could not read the selected regular JSON reports.')
-    }
+  const input = {
+    ...args,
+    restoredJson: reportText(args, 'restored', allowLocalPaths),
+    faultJson: reportText(args, 'fault', allowLocalPaths),
   }
-  requireInput(
-    pair.every(
-      (key) =>
-        typeof input[key] === 'string' && input[key].length > 0 && Buffer.byteLength(input[key]) <= 2 * MiB
-    ),
-    'Each report must be JSON text of at most 2 MiB.'
-  )
+  delete input.restoredPath
+  delete input.faultPath
   const payload = JSON.stringify(input)
   requireInput(Buffer.byteLength(payload) <= 4 * MiB, 'The combined fault request must fit in 4 MiB of JSON.')
   const directory = pythonDir ?? path.dirname(fileURLToPath(import.meta.url))

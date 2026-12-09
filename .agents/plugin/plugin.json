@@ -18,7 +18,7 @@
       "interface": {
         "displayName": "Prune Tests",
         "shortDescription": "Decide which tests to keep",
-        "longDescription": "Find duplicate candidates in JavaScript and TypeScript tests. Check whether a surviving Jest case passes in the restored run and fails at the expected assertion under a fault. After a prune, agents can show the repository’s Before and After test pyramids side by side in plain text. The skill also guides review of service rules tested through a browser. Local use requires Node.js 20 or later, Git for checkout scans, and Python 3.9 or later for report verification.",
+        "longDescription": "Find duplicate candidates in JavaScript and TypeScript tests. Trace browser assertions to component or service code. Use StrykerJS reports to find Jest tests that catch the same mutants and verify a proposed cut. Use Jest reports to confirm that the survivor catches the fault at the expected assertion and passes after restoration. Compare repository-wide test pyramids before and after a prune. Local tools require Node.js 20+, Git for checkout scans, and Python 3.9+ for Jest report checks.",
         "developerName": "Urbelis",
         "category": "Developer Tools",
         "capabilities": [
