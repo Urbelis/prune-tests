@@ -7,6 +7,8 @@ From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The
 
 ## Review duplicate tests
 
+Compare the behavior each title promises with the inputs, setup, assertions, and runner settings. If both tests use one fixture, check whether their titles promise wider coverage. Repair a missing scenario when its intended input is clear. If the scope is uncertain, ask which other input the broader case must cover before proposing a cut.
+
 Establish the starting state of each test. Read the suite hooks and intervening tests in execution order. If a change to shared data explains different behavior, preserve both cases. If it conflicts with the later expectation, clarify the later starting state before proposing a cut. Look for an explicit reset or observe the state just before the later assertion with both tests present.
 
 Read the definitions of helpers called by the proposed survivor, including helpers named for actions. Search the supplied source for a method definition when an import is indirect. Identify each distinct outcome the helpers and the test assert. For text checks, follow the selector and make sure only the intended output can satisfy the assertion. If another element can supply the same text, narrow the assertion to the intended element.
