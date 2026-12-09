@@ -25,7 +25,7 @@ export function createToolServer({
       }
     }],
   ])
-  const server = new Server({ name: 'prune-tests', version: '0.4.1' }, { capabilities: { tools: {} } })
+  const server = new Server({ name: 'prune-tests', version: '0.5.0' }, { capabilities: { tools: {} } })
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolDefinitions }))
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const handler = handlers.get(params.name)

@@ -88,6 +88,6 @@
     "demo_recording_url": "https://prune-tests-mcp.vercel.app/review/index.html"
   },
   "publication": {
-    "release_notes": "Prune Tests now follows your repository’s pull request format and supplies a fallback when none exists. Each description names Prune Tests, shows how the affected test layers change, and explains which faults the surviving tests catch."
+    "release_notes": "Prune Tests now traces browser assertions to React components and lists what to verify when source files are missing. It compares StrykerJS reports to check whether the remaining Jest tests still detect each mutation. It also shows how the test pyramid changes after a cut."
   }
 }
