@@ -38,7 +38,7 @@ def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
 
 
-def prepare(dest, include_release):
+def prepare(dest, include_release, layer_imports=False):
     if dest.exists():
         raise ValueError(f"Choose a new input directory: {dest}")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -47,6 +47,11 @@ def prepare(dest, include_release):
         staged.mkdir()
         for module in MODULES:
             module.prepare(staged)
+        if layer_imports:
+            manifest = json.loads((HERE / "layer" / "imports.json").read_text())
+            for path, blob in manifest["files"].items():
+                stage_file(staged / "layer" / "mattermost" / path, "mattermost",
+                           manifest["repository"], manifest["revision"], path, blob)
         if include_release:
             for case in release_cases():
                 repo, revision = case["source"].removeprefix("https://github.com/").split("/blob/")
@@ -223,7 +228,7 @@ def evaluate(args):
         raise ValueError("Supply --model to evaluate the release questions")
     output.mkdir(parents=True, exist_ok=False)
     args.inputs = output / "inputs"
-    prepare(args.inputs, args.release)
+    prepare(args.inputs, args.release, args.layer_imports)
     args.base_review = args.candidate_review = None
     if args.model:
         for side in ("base", "candidate"):
@@ -261,11 +266,14 @@ def main():
         full.add_argument(f"--{name}", type=Path, required=True)
     full.add_argument("--model")
     full.add_argument("--release", action="store_true")
+    for command in (stage, full):
+        command.add_argument("--layer-imports", action="store_true",
+                             help="Include pinned Mattermost component imports in the source snapshot.")
     args = parser.parse_args()
     if args.command == "evaluate":
         return evaluate(args)
     if args.command == "prepare":
-        prepare(args.dest.resolve(), args.release)
+        prepare(args.dest.resolve(), args.release, args.layer_imports)
         return 0
     if args.command == "proof":
         from proof import evidence

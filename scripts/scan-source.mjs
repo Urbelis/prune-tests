@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
+import { e2eReview } from './scan-e2e.mjs'
 import { blocksComponentReview, clientInteractions, layerReviews } from './scan-layer-review.mjs'
 import { layerFacts, layerImports } from './scan-layers.mjs'
 import { navigationFacts, navigationHelpers } from './scan-navigation.mjs'
@@ -63,10 +64,14 @@ export function syntaxHash(source) {
   const hashes = new WeakMap()
   function hash(node) {
     if (hashes.has(node)) return hashes.get(node)
-    const children = node
-      .getChildren(source)
-      .filter((child) => child.kind !== ts.SyntaxKind.SemicolonToken)
-    const value = children.length ? children.map(hash) : (node.text ?? node.getText(source))
+    let value
+    if (ts.isObjectBindingPattern(node) || ts.isArrayBindingPattern(node)) {
+      // The parser keeps skipped array elements and excludes trailing separators.
+      value = node.elements.map(hash)
+    } else {
+      const children = node.getChildren(source).filter((child) => child.kind !== ts.SyntaxKind.SemicolonToken)
+      value = children.length ? children.map(hash) : (node.text ?? node.getText(source))
+    }
     const result = createHash('sha256')
       .update(JSON.stringify([node.kind, value]))
       .digest('hex')
@@ -113,6 +118,8 @@ export function parseSource(filename, text, deadline) {
   if (errors.length) return { cases: [], imports: [], namedImports: new Map(), navigationHelpers: [], errors }
   const hash = syntaxHash(source)
   const layerBindings = layerImports(source)
+  const e2e = [...layerBindings.values()].some(binding => binding.module === 'e2e' && binding.name === 'test')
+    ? e2eReview(source) : undefined
   const browserTest = (name) => {
     const binding = layerBindings.get(name)
     return ['test', 'default'].includes(binding?.name) &&
@@ -149,6 +156,7 @@ export function parseSource(filename, text, deadline) {
     }
     const module = runtimeModule(node)
     if (module) imports.add(module)
+    if (e2e && ts.isCallExpression(node)) e2e.registerHook(node)
     if (ts.isCallExpression(node) && blocksComponentReview(node, browserTest)) {
       excludedComponentScopes.add(ts.findAncestor(node, scope => isFunction(scope) || ts.isSourceFile(scope)))
     }
@@ -287,7 +295,14 @@ export function parseSource(filename, text, deadline) {
       fn?.parameters.map(hash),
       fn?.modifiers?.map(hash) ?? [],
     ])
+    const e2eTest = e2e?.isTest(node.expression) ?? false
+    const interactions = []
+    if (fn && !inactive && eager) {
+      if (e2eTest && !parameterized) interactions.push(...e2e.interactions(node, fn))
+      else if (allowComponentReview) interactions.push(...clientInteractions(fn, expectations, tests, source))
+    }
     cases.push({
+      e2eTest,
       globalLiteral: ts.isStringLiteralLike(title) && testNames.includes(chain.name) &&
         !ts.findAncestor(node, ancestor => globalBindings.get(ancestor)?.has(chain.name)),
       title: expressionText(title, source),
@@ -303,7 +318,7 @@ export function parseSource(filename, text, deadline) {
       assertions: matchers,
       variedCalls,
       layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source) : [],
-      interactions: fn && !inactive && eager && allowComponentReview ? clientInteractions(fn, expectations, tests, source) : [],
+      interactions,
       layerFacts: fn && !inactive && eager && !parameterized ? layerFacts(fn, layerBindings, expectations, tests, source) : [],
       navigation: fn && !inactive && eager ? navigationFacts(fn.body, expectations, tests, source) : undefined,
     })

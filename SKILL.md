@@ -3,7 +3,21 @@ name: prune-tests
 description: Find test quality warnings and duplicate JS/TS tests, review checks for lower test layers, and verify proposed cuts with Jest and StrykerJS reports.
 ---
 
-From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The scanner creates a fresh temporary index. Use its returned `indexPath` in `query --index "<indexPath>" --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Compare setup, inputs, assertions, and the behavior of the survivor before recommending a cut. Use the inventory view to inspect browser and integration suites for moves the scanner missed.
+From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The scanner creates a fresh temporary index. Use its returned `indexPath` in `query --index "<indexPath>" --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Apply the duplicate review below before recommending a cut. Use the inventory view to inspect browser and integration suites for moves the scanner missed.
+
+## Review duplicate tests
+
+Compare each test's stated behavior with its inputs, setup, assertions, and runner settings. When both tests cover their stated behavior under equivalent conditions, propose a trial consolidation. Treat other possible scenarios as separate ideas.
+
+If a title or requirement explicitly names a distinct behavior, preserve it and repair its fixture when needed. When only one title specifies a condition and both fixtures apply it, ask whether the other case requires a different input. Keep both until the intended scope is clear.
+
+Establish the starting state of each test. Read the suite hooks and intervening tests in execution order. If a change to shared data explains different behavior, preserve both cases. If it conflicts with the later expectation, clarify the later starting state before proposing a cut. Look for an explicit reset or observe the state just before the later assertion with both tests present.
+
+Read the definitions of helpers called by the proposed survivor, including helpers named for actions. Search the supplied source for a method definition when an import is indirect. Identify each distinct outcome the helpers and the test assert. For text checks, follow the selector and make sure only the intended output can satisfy the assertion. If another element can supply the same text, narrow the assertion to the intended element.
+
+When proposing consolidation, name the surviving assertion and a separate fault for each outcome. Include completion conditions checked inside action helpers. The proposal passes verification when the survivor fails for each fault at the expected assertion and passes after restoration.
+
+## Review scan findings
 
 If the scan returns `warningCounts`, query `--view warnings`. Page through the warnings and report the level, location, and suggested fix. A quality warning alone gives no reason to remove the test.
 

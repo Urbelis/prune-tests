@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { buildIndex, checkEdit, queryIndex } from '../scripts/scan.mjs'
+import { buildIndex, buildSourceIndex, checkEdit, queryIndex } from '../scripts/scan.mjs'
 
 const cli = fileURLToPath(new URL('../scripts/scan.mjs', import.meta.url))
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'test-scan-'))
@@ -90,6 +90,28 @@ test('equal and prefix matches retain titles, suite, argument values, and order'
   for (const title of ['read red', 'spare', 'disabled', 'narrow table', 'other table']) {
     assert.ok(!local.some((r) => titles(r).includes(title)), title)
   }
+})
+
+test('destructured callbacks ignore trailing separators and retain distinct bindings', () => {
+  const source = `
+import { test, expect } from '@playwright/test'
+test('menu', async ({ page, helper }) => { await expect(helper(page)).toBeVisible() })
+test('menu (@webkit)', async ({ page, helper, }) => { await expect(helper(page)).toBeVisible() })
+test('alternate fixture', async ({ page, mobile: helper }) => { await expect(helper(page)).toBeVisible() })
+test('default fixture', async ({ page, helper = fallback }) => { await expect(helper(page)).toBeVisible() })
+`
+  const table = `
+import { it, expect } from 'vitest'
+it.each([[[1, 2]]])('first element', ([value]) => expect(value).toBe(1))
+it.each([[[1, 2]]])('first with separator', ([value,]) => expect(value).toBe(1))
+it.each([[[1, 2]]])('consume another element', ([value,,]) => expect(value).toBe(1))
+`
+  const index = buildSourceIndex(new Map([['menu.spec.ts', source], ['table.test.ts', table]]))
+  assert.deepEqual(index.diagnostics, [])
+  assert.deepEqual(index.candidates.map(row => [row.kind, ...row.cases.map(item => item.title)]), [
+    ['identical-body', 'menu', 'menu (@webkit)'],
+    ['identical-body', 'first element', 'first with separator'],
+  ])
 })
 
 test('an imported registration identifies transitive consumers and ignores type-only imports and lazy callbacks', () => {

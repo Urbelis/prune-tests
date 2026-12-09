@@ -99,13 +99,13 @@ function preservesPageFixture(options) {
 
 /** Resolve framework bindings for both test files and exported fixture declarations.
  * @param {ts.SourceFile} source
- * @param {keyof typeof runners} runner
+ * @param {keyof typeof runners | 'e2e'} runner
  * @param {(specifier: string, name: string, standardPage: boolean) => boolean} [isFixtureTest]
  * @param {boolean} [allowGlobals]
  */
 export function testApiBindings(source, runner, isFixtureTest = () => false, allowGlobals = true) {
   const checker = localSymbols(source)
-  const rules = runners[runner]
+  const modules = runner === 'e2e' ? ['e2e'] : runners[runner].modules
   const supportsFixtures = runner === 'playwright' || runner === 'vitest'
   /** @param {ts.Identifier} id */
   function declaration(id) {
@@ -141,7 +141,7 @@ export function testApiBindings(source, runner, isFixtureTest = () => false, all
     const origin = importOrigin(binding)
     if (origin) {
       if (origin.typeOnly) return
-      const official = rules.modules.includes(origin.module)
+      const official = modules.includes(origin.module)
       if (origin.name === '*') return official ? members : undefined
       if (!official) return runner === 'playwright' && isFixtureTest(origin.module, origin.name, requireStandardPage) ? ['test', ...members] : undefined
       if (origin.name === 'default') return runner === 'playwright' ? ['test', ...members] : undefined
@@ -161,7 +161,7 @@ export function testApiBindings(source, runner, isFixtureTest = () => false, all
     if (name && initializer && ts.isCallExpression(initializer) && ts.isIdentifier(initializer.expression) &&
       initializer.expression.text === 'require' && !declaration(initializer.expression) &&
       initializer.arguments.length === 1 && ts.isStringLiteralLike(initializer.arguments[0]) &&
-      rules.modules.includes(initializer.arguments[0].text)) return [name, ...members]
+      modules.includes(initializer.arguments[0].text)) return [name, ...members]
   }
 
   return { checker, api, declaration }

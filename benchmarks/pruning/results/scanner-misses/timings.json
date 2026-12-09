@@ -1,0 +1,23 @@
+{
+  "metric": "Sum of one CLI indexing run per suite in seconds. Includes startup and index output. Excludes staging and report analysis.",
+  "node": "v25.9.0",
+  "pairedRuns": [
+    {
+      "before": 11.272,
+      "after": 11.459
+    },
+    {
+      "before": 11.734,
+      "after": 11.623
+    },
+    {
+      "before": 11.715,
+      "after": 11.58
+    }
+  ],
+  "medianSeconds": {
+    "before": 11.715,
+    "after": 11.58
+  },
+  "identicalInventoryAndFindingsAcrossRuns": true
+}
