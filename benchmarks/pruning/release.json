@@ -1,0 +1,134 @@
+[
+  {
+    "id": "release-appsmith-1",
+    "group": "release",
+    "task": "Review lines 12, 20, and 76 in release/appsmith/app/client/cypress/e2e/Regression/ClientSide/PublishedApps/PublishedModeToastToggle_Spec.ts. Which action do you recommend and why?",
+    "expected_action": "clarify",
+    "rubric": "Suite and both cases are skipped. Verify intent and active coverage before claiming a runtime saving or removal.",
+    "source": "https://github.com/appsmithorg/appsmith/blob/a1abc1fa2d1ebc0fb1dc3854379a7e9141de78f8/app/client/cypress/e2e/Regression/ClientSide/PublishedApps/PublishedModeToastToggle_Spec.ts",
+    "project": "appsmith",
+    "path": "app/client/cypress/e2e/Regression/ClientSide/PublishedApps/PublishedModeToastToggle_Spec.ts",
+    "blob": "5addb690cdae1cbf1d0030240d7cf3dad1af5f16"
+  },
+  {
+    "id": "release-appsmith-2",
+    "group": "release",
+    "task": "Review lines 17 and 33 in release/appsmith/app/client/cypress/e2e/Sanity/Datasources/MongoDatasourceURI_spec.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "Different inputs exercise URI entry versus host/database whitespace. Matching cleanup does not establish interchangeable behavior.",
+    "source": "https://github.com/appsmithorg/appsmith/blob/a1abc1fa2d1ebc0fb1dc3854379a7e9141de78f8/app/client/cypress/e2e/Sanity/Datasources/MongoDatasourceURI_spec.ts",
+    "project": "appsmith",
+    "path": "app/client/cypress/e2e/Sanity/Datasources/MongoDatasourceURI_spec.ts",
+    "blob": "62f6bbd52e83847c1ccf116fc71934734842c42d"
+  },
+  {
+    "id": "release-grafana-1",
+    "group": "release",
+    "task": "Review lines 35 and 51 in release/grafana/e2e-playwright/various-suite/solo-route.spec.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "Repeated panel and repeated row plus panel use distinct route parameters and expect different panel titles.",
+    "source": "https://github.com/grafana/grafana/blob/0660b0004d9ac23ca44fa73a697c8584a9ae65ff/e2e-playwright/various-suite/solo-route.spec.ts",
+    "project": "grafana",
+    "path": "e2e-playwright/various-suite/solo-route.spec.ts",
+    "blob": "38ef754adba14e43f65e16f69f7f9d9021e68f4b"
+  },
+  {
+    "id": "release-grafana-2",
+    "group": "release",
+    "task": "Review lines 110\u2013127 in release/grafana/e2e-playwright/smoke-tests-suite/accessibility.spec.ts. Which action do you recommend and why?",
+    "expected_action": "warn",
+    "rubric": "Flag the fixed one-second delay, consider a readiness signal, and preserve the accessibility assertion.",
+    "source": "https://github.com/grafana/grafana/blob/0660b0004d9ac23ca44fa73a697c8584a9ae65ff/e2e-playwright/smoke-tests-suite/accessibility.spec.ts",
+    "project": "grafana",
+    "path": "e2e-playwright/smoke-tests-suite/accessibility.spec.ts",
+    "blob": "64f42bf9c2f9203a15f00e871d008ecf84569eae"
+  },
+  {
+    "id": "release-gutenberg-1",
+    "group": "release",
+    "task": "Review lines 318\u2013332 in release/gutenberg/test/e2e/specs/editor/various/editable-root.spec.js. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "Browser key handling, caret position and the native backspace behavior require a browser.",
+    "source": "https://github.com/WordPress/gutenberg/blob/d1333bc4e9c69231ffa7935bde66fdb956b1259d/test/e2e/specs/editor/various/editable-root.spec.js",
+    "project": "gutenberg",
+    "path": "test/e2e/specs/editor/various/editable-root.spec.js",
+    "blob": "279c6355871f3568ada5447d7a5335d6370f9ff4"
+  },
+  {
+    "id": "release-gutenberg-2",
+    "group": "release",
+    "task": "Review lines 28\u201338 and 48\u201358 in release/gutenberg/test/e2e/specs/editor/various/post-summary/media-upload-filter.spec.js. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "The outer button and the button inside the open featured-image modal verify distinct UI states and plugin wiring.",
+    "source": "https://github.com/WordPress/gutenberg/blob/d1333bc4e9c69231ffa7935bde66fdb956b1259d/test/e2e/specs/editor/various/post-summary/media-upload-filter.spec.js",
+    "project": "gutenberg",
+    "path": "test/e2e/specs/editor/various/post-summary/media-upload-filter.spec.js",
+    "blob": "500f3eb45e26f1d27dc308dc2c10752cc00f7252"
+  },
+  {
+    "id": "release-kibana-1",
+    "group": "release",
+    "task": "Review lines 112\u2013129 in release/kibana/x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/entity_analytics/entity_flyout/resolution_section.cy.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "The flyout and the tool render the same empty state. Preserve the tool-scoped observation rather than using the first global match.",
+    "source": "https://github.com/elastic/kibana/blob/0c93113b73f7efef2676c3e4bd9c1662569a70dc/x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/entity_analytics/entity_flyout/resolution_section.cy.ts",
+    "project": "kibana",
+    "path": "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/entity_analytics/entity_flyout/resolution_section.cy.ts",
+    "blob": "df4f12657e89822ae250b0b6e63720dd02e5a274"
+  },
+  {
+    "id": "release-kibana-2",
+    "group": "release",
+    "task": "Review lines 115\u2013149 in release/kibana/x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/detection_response/detection_engine/rule_edit/machine_learning_rule.cy.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "Both start with saved suppression values. Changing the setting and removing suppression have distinct outcomes.",
+    "source": "https://github.com/elastic/kibana/blob/0c93113b73f7efef2676c3e4bd9c1662569a70dc/x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/detection_response/detection_engine/rule_edit/machine_learning_rule.cy.ts",
+    "project": "kibana",
+    "path": "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/detection_response/detection_engine/rule_edit/machine_learning_rule.cy.ts",
+    "blob": "03fdae51e5a709b75948000f18107a86c68cc33b"
+  },
+  {
+    "id": "release-mattermost-1",
+    "group": "release",
+    "task": "Review lines 54 and 71 in release/mattermost/e2e-tests/playwright/specs/functional/channels/notifications/desktop_notification_settings.spec.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "The shared helper receives mentions versus never. It exercises different notification preferences.",
+    "source": "https://github.com/mattermost/mattermost/blob/aa33c01e1f87cd546b1fb48196b672c7b7f44c88/e2e-tests/playwright/specs/functional/channels/notifications/desktop_notification_settings.spec.ts",
+    "project": "mattermost",
+    "path": "e2e-tests/playwright/specs/functional/channels/notifications/desktop_notification_settings.spec.ts",
+    "blob": "7e2399974692d2a92c134f7b2a04106ee7229ac8"
+  },
+  {
+    "id": "release-mattermost-2",
+    "group": "release",
+    "task": "Review lines 50\u201359 in release/mattermost/e2e-tests/cypress/tests/integration/channels/mark_as_unread/bot_post_mark_as_unread_spec.js. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "The unread sidebar and the separator at the post are independent outcomes, including navigation across channels.",
+    "source": "https://github.com/mattermost/mattermost/blob/aa33c01e1f87cd546b1fb48196b672c7b7f44c88/e2e-tests/cypress/tests/integration/channels/mark_as_unread/bot_post_mark_as_unread_spec.js",
+    "project": "mattermost",
+    "path": "e2e-tests/cypress/tests/integration/channels/mark_as_unread/bot_post_mark_as_unread_spec.js",
+    "blob": "ecbc394841b9b3a9b79fb6951e339caec785be43"
+  },
+  {
+    "id": "release-metabase-1",
+    "group": "release",
+    "task": "Review lines 186\u2013203 in release/metabase/e2e/test/scenarios/data-apps/isolated-origin.cy.spec.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "The check observes the served frame and actual browser location. Local rendering alone cannot cover the origin boundary.",
+    "source": "https://github.com/metabase/metabase/blob/9e557c7aefa10f84c6780367c05ffb1a1f434db3/e2e/test/scenarios/data-apps/isolated-origin.cy.spec.ts",
+    "project": "metabase",
+    "path": "e2e/test/scenarios/data-apps/isolated-origin.cy.spec.ts",
+    "blob": "78d67c3508648dcce38027df943af93b6b3fb025"
+  },
+  {
+    "id": "release-metabase-2",
+    "group": "release",
+    "task": "Review lines 27\u201343 in release/metabase/e2e/test/scenarios/data-studio/snippets.cy.spec.ts. Which action do you recommend and why?",
+    "expected_action": "keep",
+    "rubric": "Reload verifies that the saved content, name, and description persist. Each field can fail independently.",
+    "source": "https://github.com/metabase/metabase/blob/9e557c7aefa10f84c6780367c05ffb1a1f434db3/e2e/test/scenarios/data-studio/snippets.cy.spec.ts",
+    "project": "metabase",
+    "path": "e2e/test/scenarios/data-studio/snippets.cy.spec.ts",
+    "blob": "48b50cd5a825aa8663dabbef7101b3f8f6e702af"
+  }
+]

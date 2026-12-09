@@ -1,0 +1,11 @@
+import { test, expect } from '@jest/globals'
+
+const readValue = async () => 1
+
+test('loads the initial value', async () => {
+  Promise.all([expect(readValue()).resolves.toBe(1)])
+})
+
+test('loads the next value', async () => {
+  await Promise.all([expect(readValue()).resolves.toBe(1)])
+})

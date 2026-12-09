@@ -217,3 +217,7 @@ await page.waitForTimeout(100)
 ```
 
 [Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py)
+
+## Evaluate a change
+
+Compare a change with its base on 34 labeled pruning decisions. Each PR runs the scanner and verifier on the same pinned inputs. The benchmark also supports blind agent reviews, twelve release questions, and a separate scan of six public test suites. [Run the benchmark](benchmarks/pruning/README.md)

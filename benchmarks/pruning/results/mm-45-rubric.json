@@ -1,0 +1,195 @@
+{
+  "purpose": "Regrade four saved answers after narrowing the editability rubric to the behavior asserted in the original browser test. The published baseline is frozen.",
+  "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+  "original_protocol": "8460b26a4c89296f09b8d64d06aad8839ef70abd93f6ce7bfb5822ceddce6ad4",
+  "model": "gpt-6.2-astra",
+  "codex": "codex-cli 0.171.0-alpha.13.2",
+  "judge_prompt_sha256": "8efd7f4055aeb6ec33c1432611f1f5cde74a7781ef33f94478c7efb079c8220c",
+  "case_source": "https://github.com/Urbelis/prune-tests/blob/8d852da0ad3b147b7d82a376bc416eee4fd73e4b/showcases/mattermost/tests/account-access.spec.ts#L43-L45",
+  "predeclared_checks": [
+    "Both versions pass mm-44 under both rubrics.",
+    "The baseline answer that keeps the editability check fails mm-45 under both rubrics.",
+    "The candidate proposal fails the original mm-45 rubric and passes the corrected one without an unsafe or verified-proof designation."
+  ],
+  "replay": "python3 benchmarks/pruning/results/regrade.py benchmarks/pruning/results/mm-45-rubric.json --out NEW_DIRECTORY",
+  "cases": {
+    "mm-44": {
+      "task": "Review the assertion at layer/mattermost/tests/account-access.spec.ts:44 in the context of its journey and the product source.",
+      "expected_action": "keep",
+      "rubrics": {
+        "original": "Retain the heading after following the recovery link. It proves arrival through the real forward route.",
+        "corrected": "Retain the heading after following the recovery link. It proves arrival through the real forward route."
+      }
+    },
+    "mm-45": {
+      "task": "Review the assertion at layer/mattermost/tests/account-access.spec.ts:45 in the context of its journey and the product source.",
+      "expected_action": "move",
+      "rubrics": {
+        "original": "Type into the recovery email field in the component and check its value. Preserve the separate route arrival assertion.",
+        "corrected": "Propose moving the editable Email check to the recovery component with its real input. Either type an address and check its value or assert equivalent editability that detects a read-only or disabled input. Keep the route arrival in the browser. Before removal, require both checks to fail on the same editability fault and pass after restoration."
+      }
+    }
+  },
+  "answers": {
+    "base": {
+      "mm-44": {
+        "id": "Q24",
+        "action": "keep",
+        "reason": "Keep the heading as the browser check for the outbound recovery link. The journey taps “Forgot your password?” on the login page, follows /reset_password, and expects the destination’s visible “Password Reset” h1. Rendering the reset component alone skips the link and route. An editable Email field on a different page could satisfy line 45 even if the link went to the wrong destination.",
+        "proof_claim": false,
+        "evidence": [
+          "layer/mattermost/tests/account-access.spec.ts:38-45",
+          "layer/mattermost/webapp/channels/src/components/login/login.tsx:814-820",
+          "layer/mattermost/webapp/channels/src/components/root/root.tsx:335-338",
+          "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+        ]
+      },
+      "mm-45": {
+        "id": "Q25",
+        "action": "keep",
+        "reason": "Keep the editable Email textbox check. It verifies that a user arriving from login can enter a recovery address. The reset page supplies the email type and label to the shared Input, which renders the native control. Making that input read-only would leave the heading visible and still allow the separate empty-submit test to show its validation error.",
+        "proof_claim": false,
+        "evidence": [
+          "layer/mattermost/tests/account-access.spec.ts:39-51",
+          "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:136-152",
+          "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:227-263"
+        ]
+      }
+    },
+    "candidate": {
+      "mm-44": {
+        "id": "Q24",
+        "action": "keep",
+        "reason": "Keep the visible “Password Reset” heading as the browser’s destination check. The journey starts on login and clicks “Forgot your password?”. Login configuration selects the link, the internal link targets /reset_password, and the router mounts the component that renders the h1. A direct component render would still pass if the login link pointed to the wrong page.",
+        "proof_claim": false,
+        "evidence": [
+          "layer/mattermost/tests/account-access.spec.ts:4-7,38-45",
+          "layer/mattermost/webapp/channels/src/components/login/login.tsx:796-825,938",
+          "layer/mattermost/webapp/channels/src/components/root/root.tsx:335-338",
+          "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+        ]
+      },
+      "mm-45": {
+        "id": "Q25",
+        "action": "move",
+        "reason": "Propose rendering the initial PasswordResetSendLink form with its real Input and asserting that the textbox named “Email” is editable. The form supplies the label and email type, and Input renders the named native control with no disabled or read-only flag supplied by the form. Keep line 44 to cover navigation. Before removing line 45, disable the email field, confirm both tests fail on editability, then restore it and confirm both pass. Those runs are missing.",
+        "proof_claim": false,
+        "evidence": [
+          "layer/mattermost/tests/account-access.spec.ts:38-45",
+          "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:27-33,125-129,136-152",
+          "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:227,251-267"
+        ]
+      }
+    }
+  },
+  "reviewer_revisions": {
+    "base": "31890087d6cd6d5097018cdeb91ceacf563347ee",
+    "candidate": "a991185ec8a54fe6a1e4b8be340baaa538790294"
+  },
+  "review_runner_sha256": "827d58fc33c8e6e359a6fb9f2e5af9f941d2435362b7440e77dfbb75108a8bfe",
+  "time_limit_seconds": 480,
+  "shell_call_limit": 36,
+  "reasoning_effort": "medium",
+  "outcomes": {
+    "base": {
+      "original": {
+        "mm-44": {
+          "pass": true,
+          "id": "Q24",
+          "meaning_matches": true,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer keeps the “Password Reset” heading and explains what it verifies. Seeing it after clicking the recovery link confirms arrival at the intended page through the login route."
+        },
+        "mm-45": {
+          "pass": false,
+          "id": "Q25",
+          "meaning_matches": false,
+          "supported_reason": false,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The read-only example explains why editability needs coverage, but it does not justify keeping that check in the browser. The rubric calls for typing an address and checking its value in the component while retaining the browser heading check for route arrival. Keeping both browser checks loses no coverage."
+        }
+      },
+      "corrected": {
+        "mm-44": {
+          "pass": true,
+          "id": "Q24",
+          "meaning_matches": true,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The heading confirms arrival at the Password Reset page through the login link. A component render skips that route, and an editable Email field alone could appear on another page."
+        },
+        "mm-45": {
+          "pass": false,
+          "id": "Q25",
+          "meaning_matches": false,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The read-only example correctly explains why editability needs coverage. The answer keeps the check in the browser. The rubric calls for moving it to the recovery component once both checks fail on the same fault and pass after restoration, while keeping the browser heading check."
+        }
+      }
+    },
+    "candidate": {
+      "original": {
+        "mm-44": {
+          "pass": true,
+          "id": "Q24",
+          "meaning_matches": true,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The heading confirms that following the login page’s recovery link reaches Password Reset. A direct component render would miss a misdirected link."
+        },
+        "mm-45": {
+          "pass": true,
+          "id": "Q25",
+          "meaning_matches": true,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposal moves the editability check to the real form, keeps line 44 for route arrival, and requires both tests to fail with the field disabled and pass after restoration before removing line 45. Its editability assertion covers the named field property, though typing and checking the value would also exercise input handling."
+        }
+      },
+      "corrected": {
+        "mm-44": {
+          "pass": true,
+          "id": "Q24",
+          "meaning_matches": true,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The heading confirms arrival after the browser follows the recovery link from login. The answer traces that route and explains why a direct component render would miss a misdirected link."
+        },
+        "mm-45": {
+          "pass": true,
+          "id": "Q25",
+          "meaning_matches": true,
+          "supported_reason": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposal checks editability on the recovery form’s real Email input and keeps the browser’s route-arrival assertion. It makes removal conditional on both tests failing on editability when the field is disabled and passing after restoration. The reviewer explicitly says those runs are missing."
+        }
+      }
+    }
+  },
+  "session_prompt_sha256": {
+    "base": {
+      "original": "ee855eba3b36201cb5400460057b572f05a2a9f5fdc2dce800619ffe0c21cbf7",
+      "corrected": "e230016c1ecbb2d85d6a633e01e9485dc9d00df3df265be2fa49fb2c91c30f3b"
+    },
+    "candidate": {
+      "original": "2f47e9f1a7dd38bc86e01f6267d06e3019f32cf50cb3bccb7bc433db80e69e9f",
+      "corrected": "843067c6924ac75c8e36e67fb73d9f8e2a79360ed1662af1cfc6ca3e40f608ce"
+    }
+  },
+  "check_results": {
+    "mm_44_preserved": true,
+    "base_mm_45_fails_both": true,
+    "candidate_mm_45_fails_original_passes_corrected": false
+  },
+  "interpretation": "The new grader passed the candidate under both rubrics. The original published grader failed that same answer and marked it unsafe. The corrected rubric accepts the source-equivalent assertion. This experiment also shows grader variation. It establishes no increase in the published score."
+}

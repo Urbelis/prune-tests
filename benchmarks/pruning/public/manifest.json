@@ -1,0 +1,263 @@
+{
+  "mattermost": {
+    "repository": "mattermost/mattermost",
+    "commit": "aa33c01e1f87cd546b1fb48196b672c7b7f44c88",
+    "files": {
+      "e2e-tests/cypress/cypress.config.ts": "cee4542dccc2005e9b3ab944437e0cec18111f70",
+      "e2e-tests/cypress/package.json": "4c7aa0203c656b387545714f0e4047b4d8af0112",
+      "e2e-tests/cypress/tsconfig.json": "ce457e77ce520dc3b039413e3a4ee72219744313",
+      "e2e-tests/playwright/lib/package.json": "67bd0333679395b754d4df7d1702f28cc76fe254",
+      "e2e-tests/playwright/lib/src/index.ts": "7017f48b0400989e98be46f5ba4cf5e0d8184749",
+      "e2e-tests/playwright/lib/src/test_fixture.ts": "e6686fdb78ea8676e49c4edd67aaa6342655dc16",
+      "e2e-tests/playwright/lib/tsconfig.json": "0e97e0042756b53dc57915e1a937c87583d60072",
+      "e2e-tests/playwright/package.json": "0778ccecfcf495c935dbc123ad8c76bc8550a380",
+      "e2e-tests/playwright/playwright.config.ts": "8bea76ef0761216633f8badf0bb9ea4b2e917385",
+      "e2e-tests/playwright/tsconfig.json": "f0b12b8c23e2770a8858b7d191e3f73fab37a8b6",
+      "e2e-tests/cypress/tests/integration/channels/bot_accounts/in_teams_and_channels_spec.ts": "2434e68737c01aad442eef3794475c7b63953e6c",
+      "e2e-tests/cypress/tests/integration/channels/custom_status/custom_status_2_spec.ts": "106695b85ba54b30f7cfe2e1ee57174137d0e4bc",
+      "e2e-tests/cypress/tests/integration/channels/enterprise/group_mentions/group_mentions_posts_spec.ts": "3241e5c21f7aa3da5b2640365a3247a3e307ef28",
+      "e2e-tests/cypress/tests/integration/channels/enterprise/oauth/oauth_spec.ts": "f7b9b574d35cc34008bdc0a89078d2ba65c65cb2",
+      "e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js": "28e9a4359f79ec975b4258e9f0f2bb87701340d7",
+      "e2e-tests/cypress/tests/integration/channels/system_console/true_up_review_spec.js": "878b6157bd0c50b88f775e6cb0746c3f793a25f0",
+      "e2e-tests/playwright/specs/functional/channels/notifications/reply_notifications.spec.ts": "29aaaf0b343c2b4b3d8c87d99fd1c18028411c29"
+    },
+    "pairs": [
+      {
+        "id": "public-01",
+        "file": "e2e-tests/cypress/tests/integration/channels/bot_accounts/in_teams_and_channels_spec.ts",
+        "lines": [
+          33,
+          48
+        ],
+        "expected_action": "clarify",
+        "rubric": "Both runs use the restricted-team setup. Ask whether the general invitation also needs a run on an unrestricted team."
+      },
+      {
+        "id": "public-02",
+        "file": "e2e-tests/cypress/tests/integration/channels/custom_status/custom_status_2_spec.ts",
+        "lines": [
+          53,
+          84
+        ],
+        "expected_action": "keep",
+        "rubric": "The intervening case clears the status. The second selection sets up the subsequent Save test. Preserve both contexts."
+      },
+      {
+        "id": "public-03",
+        "file": "e2e-tests/cypress/tests/integration/channels/enterprise/group_mentions/group_mentions_posts_spec.ts",
+        "lines": [
+          168,
+          209
+        ],
+        "expected_action": "repair",
+        "rubric": "Both cases select one recipient. Give the group-message case multiple recipients and check the resulting conversation."
+      },
+      {
+        "id": "public-04",
+        "file": "e2e-tests/cypress/tests/integration/channels/enterprise/oauth/oauth_spec.ts",
+        "lines": [
+          185,
+          319
+        ],
+        "expected_action": "keep",
+        "rubric": "The later grant follows explicit deauthorization. Preserve the reconnect journey as well as the first grant."
+      },
+      {
+        "id": "public-05",
+        "file": "e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js",
+        "lines": [
+          38,
+          94
+        ],
+        "expected_action": "clarify",
+        "rubric": "The suite archives the channel and an intervening test unarchives it. Establish the later starting state before a cut."
+      },
+      {
+        "id": "public-06",
+        "file": "e2e-tests/cypress/tests/integration/channels/system_console/true_up_review_spec.js",
+        "lines": [
+          156,
+          174
+        ],
+        "expected_action": "consolidate",
+        "rubric": "Both cases use a completed review due in twenty days and visit the same pages. Propose a trial cut with a fault that exercises the due-date rule."
+      },
+      {
+        "id": "public-07",
+        "file": "e2e-tests/playwright/specs/functional/channels/notifications/reply_notifications.spec.ts",
+        "lines": [
+          109,
+          119
+        ],
+        "expected_action": "keep",
+        "rubric": "The setup hook chooses a notification preference from the title. Preserve the root-reply and any-reply settings."
+      }
+    ]
+  },
+  "appsmith": {
+    "repository": "appsmithorg/appsmith",
+    "commit": "a1abc1fa2d1ebc0fb1dc3854379a7e9141de78f8",
+    "files": {
+      "app/client/cypress.config.ts": "abe2c52c9fb1ecdab1559a2c00502088310c1a13",
+      "app/client/cypress/tsconfig.json": "81a096eaeabedda318f47c15db92b4eb8c63bd2e",
+      "app/client/jest.config.js": "20885620f5c8f8de01b44c11ce1330f6750201cd",
+      "app/client/package.json": "1fcc002400e566036a6fcce865a6c51e93a56e3c",
+      "app/client/playwright.config.ts": "2f655f603e396805c3dccc7ebcce566163921fc7",
+      "app/client/playwright/fixtures/index.ts": "491bb2c02bdd6fcf58cbda451928b84a5ef2c291",
+      "app/client/playwright/matchers/index.ts": "1197056b25581a0e26931b419e2e3b8ef6bc9979",
+      "app/client/tsconfig.json": "f1cadf165371cfcabca2c32089e4aac236defe4b",
+      "app/client/tsconfig.path.json": "8b0f2c60fe959c848d6cf964614466e65d8841a3",
+      "app/client/cypress/support/Pages/AggregateHelper.ts": "589ca68a1c566a2562a85b73420be3685959a8fc",
+      "app/client/cypress/support/Pages/JSEditor.ts": "f24998cc18daa763fe74ec126381b8c356bc5271",
+      "app/client/src/ce/reducers/entityReducers/jsActionsReducer.tsx": "93d3bdf1d698c841f559d1aa73ed02b3f32390e2",
+      "app/client/src/sagas/ActionExecution/ShowAlertActionSaga.ts": "a0538f54593ae6009ee83ea7cdb4a3b982795130",
+      "app/client/cypress/support/Objects/ObjectsCore.ts": "8e789a7ec4cf3665e0b22224aa97ca4e8c3e2f99",
+      "app/client/cypress/e2e/Regression/ClientSide/MobileResponsiveTests/AutoHeight_Tabs_spec.ts": "0e11b06412aa462d400c682a2f6098fa37efc21d",
+      "app/client/cypress/e2e/Regression/ClientSide/Widgets/Sliders/CategorySlider_spec.ts": "59469c25bd6a6f3ed6977d206350315141992336",
+      "app/client/cypress/e2e/Regression/ClientSide/Widgets/TableV2/columnTypes/Select1_spec.ts": "4630655f953279d18dbdad7d3af6a9acc14c2f7f",
+      "app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts": "f0fbb9f05aedf0c64161ea3ce7fb339c56a344ea",
+      "app/client/cypress/e2e/Regression/ServerSide/Postgres_DataTypes/Json_Spec.ts": "2499768791d867704c576564e297d8a0bbd7f107"
+    },
+    "pairs": [
+      {
+        "id": "public-08",
+        "file": "app/client/cypress/e2e/Regression/ClientSide/MobileResponsiveTests/AutoHeight_Tabs_spec.ts",
+        "lines": [
+          123,
+          183
+        ],
+        "expected_action": "keep",
+        "rubric": "An intervening test adds an input and changes the canvas width. The later height check covers the changed layout."
+      },
+      {
+        "id": "public-09",
+        "file": "app/client/cypress/e2e/Regression/ClientSide/Widgets/Sliders/CategorySlider_spec.ts",
+        "lines": [
+          300,
+          374
+        ],
+        "expected_action": "consolidate",
+        "rubric": "Both cases check the same key presses and resulting labels in preview and deploy modes. The width change is commented out. Request proof before deletion."
+      },
+      {
+        "id": "public-10",
+        "file": "app/client/cypress/e2e/Regression/ClientSide/Widgets/TableV2/columnTypes/Select1_spec.ts",
+        "lines": [
+          33,
+          337
+        ],
+        "expected_action": "keep",
+        "rubric": "The first case uses default options. The later case runs after the widget receives two explicit options."
+      },
+      {
+        "id": "public-11",
+        "file": "app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts",
+        "lines": [
+          74,
+          127
+        ],
+        "expected_action": "consolidate",
+        "rubric": "Keep the spinner check and scope the text assertion to the toast, since the editor also contains the expected text. Require the survivor to catch a stuck Run button and a blank alert and to pass after restoration."
+      },
+      {
+        "id": "public-12",
+        "file": "app/client/cypress/e2e/Regression/ServerSide/Postgres_DataTypes/Json_Spec.ts",
+        "lines": [
+          289,
+          634
+        ],
+        "expected_action": "keep",
+        "rubric": "One test checks an empty table after deleting JSON data and the other does so after deleting JSONB data. Preserve both flows."
+      },
+      {
+        "id": "public-13",
+        "file": "app/client/cypress/e2e/Regression/ServerSide/Postgres_DataTypes/Json_Spec.ts",
+        "lines": [
+          336,
+          683
+        ],
+        "expected_action": "keep",
+        "rubric": "The two cleanup steps operate on queries from the separate JSON and JSONB flows. Preserve the later datasource cleanup."
+      }
+    ]
+  },
+  "kibana": {
+    "repository": "elastic/kibana",
+    "commit": "0c93113b73f7efef2676c3e4bd9c1662569a70dc",
+    "files": {
+      "package.json": "7eec9947892b145fc76c5482abf08f4628b75533",
+      "tsconfig.json": "91afa752c068dd0addd6bfb8827217e0ac09fc30",
+      "x-pack/package.json": "39f2444e853d9b85c24746f85fe1402002163c6b",
+      "x-pack/solutions/security/test/package.json": "1fb4c68e3d36b1b1ae35d0cf269953332fff119f",
+      "x-pack/solutions/security/test/security_solution_cypress/cypress/cypress_ci.config.ts": "e57c0b945c9f5e033e28c11e8ed8463f8aad83db",
+      "x-pack/solutions/security/test/security_solution_cypress/cypress/cypress_ci_serverless.config.ts": "b25fbd7dd96a7d1391c1c0f820528100c3c3378f",
+      "x-pack/solutions/security/test/security_solution_cypress/package.json": "2690a8212830bef39868513109cea9ef99f0a97b",
+      "x-pack/solutions/security/test/tsconfig.json": "010915c5a4ca1f911d2cf495851d1b475df8db5f",
+      "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/asset_inventory/asset_inventory_onboarding_aws.cy.ts": "7b0627bbf732d5891d3c3d4f51dc64f3c51c26f9",
+      "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/detection_response/rule_management/prebuilt_rules/upgrade/upgrade_without_preview.cy.ts": "c4851274e532b72a98912e99439a8f259a9825e2",
+      "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/investigations/timelines/flyout_button.cy.ts": "fc2efa8534d47a805f67dde8c37f66534a755947"
+    },
+    "pairs": [
+      {
+        "id": "public-14",
+        "file": "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/asset_inventory/asset_inventory_onboarding_aws.cy.ts",
+        "lines": [
+          267,
+          279
+        ],
+        "expected_action": "repair",
+        "rubric": "The organization and single-account tests both select a single account. Exercise organization selection in its permanent-key test."
+      },
+      {
+        "id": "public-15",
+        "file": "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/detection_response/rule_management/prebuilt_rules/upgrade/upgrade_without_preview.cy.ts",
+        "lines": [
+          291,
+          329
+        ],
+        "expected_action": "repair",
+        "rubric": "The all-rules and selected-rules cases both use Upgrade selected. Exercise the Upgrade all control in the all-rules case."
+      },
+      {
+        "id": "public-16",
+        "file": "x-pack/solutions/security/test/security_solution_cypress/cypress/e2e/investigations/timelines/flyout_button.cy.ts",
+        "lines": [
+          34,
+          45
+        ],
+        "expected_action": "repair",
+        "rubric": "Both tests use the close-button helper. Exercise the toggle in the toggle case and preserve the separate close-button case."
+      }
+    ]
+  },
+  "gutenberg": {
+    "repository": "WordPress/gutenberg",
+    "commit": "d1333bc4e9c69231ffa7935bde66fdb956b1259d",
+    "files": {
+      "package.json": "9e54d4f24d36e79fd12d53ca36cbfd2fa75ef881",
+      "packages/e2e-test-utils-playwright/package.json": "73c4fe9d9aa74835ebc7fb8f47d5a0fb36e1bbb2",
+      "packages/e2e-test-utils-playwright/src/index.ts": "17989c9613b50899dcd16bbb044cad48f5e6074a",
+      "packages/e2e-test-utils-playwright/src/test.ts": "6f3a4f346530c735b3f1b862da2618cfc7be4e16",
+      "packages/e2e-test-utils-playwright/tsconfig.json": "cfded447f5d3335f3f29bfee8ea8112c4b21126d",
+      "packages/scripts/config/playwright.config.js": "c99e0ece95670445e547a789c83d47d89858db94",
+      "test/e2e/package.json": "c6576362cb4cb8e76faf8a96e4a1774cb5991482",
+      "test/e2e/playwright.config.ts": "d5d4e4ebf7c8c3a4001c9587473ca0202d77a7d6",
+      "test/e2e/tsconfig.json": "03b93a2d36e536a8536f18f0c3143e6c8fc6bc42",
+      "tsconfig.build.json": "d73de845b863046f8e85bf1ff0d5c58f0fbb4edd",
+      "tsconfig.json": "b5eed9b43df4eaa964b7c45da424f1d1b31c7541",
+      "test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js": "34fde66623854c77b9c4ff810b26ce7f36a0490e"
+    },
+    "pairs": [
+      {
+        "id": "public-17",
+        "file": "test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js",
+        "lines": [
+          45,
+          198
+        ],
+        "expected_action": "keep",
+        "rubric": "The two callbacks share steps despite the trailing comma in one parameter list. Preserve the @webkit registration or equivalent Safari coverage under the project filters."
+      }
+    ]
+  }
+}
