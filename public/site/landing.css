@@ -120,6 +120,7 @@ footer { border-top: 1px solid var(--line); }
   .footer-inner nav { gap: 1rem; }
 }
 @media (max-width: 23rem) {
+  .hero-copy > p { font-size: 1rem; letter-spacing: -.01em; }
   .masthead nav { gap: .6rem; }
   .masthead .code-symbol { display: none; }
 }
