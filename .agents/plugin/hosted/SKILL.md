@@ -4,7 +4,9 @@ description: Find test quality warnings and duplicate JS/TS tests, review checks
 ---
 ## Review duplicate tests
 
-Compare the behavior each title promises with the inputs, setup, assertions, and runner settings. If both tests use one fixture, check whether their titles promise wider coverage. Repair a missing scenario when its intended input is clear. If the scope is uncertain, ask which other input the broader case must cover before proposing a cut.
+Compare each test's stated behavior with its inputs, setup, assertions, and runner settings. When both tests cover their stated behavior under equivalent conditions, propose a trial consolidation. Treat other possible scenarios as separate ideas.
+
+If a title or requirement explicitly names a distinct behavior, preserve it and repair its fixture when needed. When only one title specifies a condition and both fixtures apply it, ask whether the other case requires a different input. Keep both until the intended scope is clear.
 
 Establish the starting state of each test. Read the suite hooks and intervening tests in execution order. If a change to shared data explains different behavior, preserve both cases. If it conflicts with the later expectation, clarify the later starting state before proposing a cut. Look for an explicit reset or observe the state just before the later assertion with both tests present.
 
