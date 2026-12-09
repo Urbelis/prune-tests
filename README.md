@@ -103,6 +103,10 @@ After reviewing both proposals, you can approve just one.
 
 Ask the agent to rerun the affected tests, then inspect the edit with `git diff -- tests/stay.test.ts`.
 
+Which frontend checks need a full E2E test? A button that opens a panel and a form that rejects an input can both be tested at the component level when local state determines what the user sees. A username availability message that depends on a service reply still needs coverage of that service interaction.
+
+For supported Playwright and React cases, the scanner matches the tested control to its JSX event handler, follows the state update, and locates the element the test checks. It can follow supported synchronous helpers in relative imports. The finding links those steps to source lines. Changing the language of the UI does not change the rule. Include the browser test, component source, and relevant helpers when scanning selected files. If the source is missing or the path is ambiguous, the agent can investigate the test from the inventory.
+
 <details>
 <summary>Run the scanner from the command line</summary>
 

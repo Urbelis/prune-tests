@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
-import { layerReviews } from './scan-layer-review.mjs'
+import { blocksComponentReview, clientInteractions, layerReviews } from './scan-layer-review.mjs'
 import { layerFacts, layerImports } from './scan-layers.mjs'
 import { navigationFacts, navigationHelpers } from './scan-navigation.mjs'
 
@@ -113,6 +113,12 @@ export function parseSource(filename, text, deadline) {
   if (errors.length) return { cases: [], imports: [], namedImports: new Map(), navigationHelpers: [], errors }
   const hash = syntaxHash(source)
   const layerBindings = layerImports(source)
+  const browserTest = (name) => {
+    const binding = layerBindings.get(name)
+    return ['test', 'default'].includes(binding?.name) &&
+      ['@playwright/test', 'playwright/test'].includes(binding.module)
+  }
+  const excludedComponentScopes = new Set()
   const tests = new Set(testNames),
     suites = new Set(suiteNames)
   const expectations = new Set(['expect']),
@@ -127,6 +133,9 @@ export function parseSource(filename, text, deadline) {
   function collect(node) {
     const module = runtimeModule(node)
     if (module) imports.add(module)
+    if (ts.isCallExpression(node) && blocksComponentReview(node, browserTest)) {
+      excludedComponentScopes.add(ts.findAncestor(node, scope => isFunction(scope) || ts.isSourceFile(scope)))
+    }
     if (
       ts.isImportDeclaration(node) &&
       /^(?:node:)?assert(?:\/strict)?$/.test(module ?? '') &&
@@ -194,6 +203,7 @@ export function parseSource(filename, text, deadline) {
       contexts = []
     let eager = true,
       parameterized = chain.members.includes('each')
+    let allowComponentReview = browserTest(chain.name) && !excludedComponentScopes.has(source)
     let inactive =
       ['xit', 'xtest'].includes(chain.name) ||
       chain.members.some((part) => ['skip', 'todo', 'fixme', 'fails', 'failing'].includes(part))
@@ -213,6 +223,7 @@ export function parseSource(filename, text, deadline) {
         eager = false
       }
       if (!ts.isFunctionLike(parent)) continue
+      if (excludedComponentScopes.has(parent)) allowComponentReview = false
       const caller = parent.parent
       const registration = ts.isCallExpression(caller) ? callChain(caller.expression) : null
       if (registration && (suites.has(registration.name) || registration.members.includes('describe'))) {
@@ -273,7 +284,8 @@ export function parseSource(filename, text, deadline) {
       statements: statements.map(hash),
       assertions: matchers,
       variedCalls,
-      layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source, {parameterized}) : [],
+      layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source) : [],
+      interactions: fn && !inactive && eager && allowComponentReview ? clientInteractions(fn, expectations, tests, source) : [],
       layerFacts: fn && !inactive && eager && !parameterized ? layerFacts(fn, layerBindings, expectations, tests, source) : [],
       navigation: fn && !inactive && eager ? navigationFacts(fn.body, expectations, tests, source) : undefined,
     })
