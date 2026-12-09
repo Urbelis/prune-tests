@@ -342,6 +342,7 @@ function trackedSnapshot(repo) {
     )
     const sources = new Map()
     const manifests = []
+    const importConfigs = []
     let bytes = 0,
       missingTrackedSources = 0
     for (const row of result.stdout.split('\0')) {
@@ -352,6 +353,7 @@ function trackedSnapshot(repo) {
       const name = row.slice(sep + 1)
       if (!['100644', '100755'].includes(mode)) continue
       if (!sourceExtension.test(name)) {
+        if (/(?:^|\/)(?:ts|js)config\.json$/.test(name) && relativeName(name)) importConfigs.push(name)
         if (path.posix.basename(name) === 'package.json' && relativeName(name) && manifests.length < 4000)
           manifests.push(name)
         continue
@@ -383,6 +385,8 @@ function trackedSnapshot(repo) {
       bytes += content.length
       sources.set(name, content.toString('utf8'))
     }
+    // Their presence rules out guessing an import from the source directory.
+    for (const name of importConfigs) sources.set(name, '')
     return { sources, missingTrackedSources }
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
@@ -495,7 +499,7 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
       scope:
         view === 'inventory' ? 'Test files and declaration counts in the selected sources.' : view === 'warnings'
           ? 'Warnings describe patterns in the selected source files. Review each location before editing.'
-          : 'Static candidates from selected sources and their relative imports. Package aliases and external runner settings are outside this scan.',
+          : 'Static candidates from selected sources. Component reviews list any import or rendering assumptions to verify.',
     }
   } catch (error) {
     if (error instanceof ToolInputError) throw error

@@ -6,6 +6,8 @@ The [seven-miss follow-up](results/scanner-misses/README.md) compares the scanne
 
 The [duplicate-review follow-up](results/duplicate-decisions/README.md) records the fixes for shared state and assertions inside action helpers, the earlier failed attempts, and the final full blinded comparison.
 
+The [original-fixture comparison](results/original-fixtures/README.md) records the five remaining scanner misses, the source conditions attached to each new finding, and the fresh blinded review against main.
+
 ## First comparison
 
 The first run compared `3189008` with `a991185` on December 9, 2026. Both revisions received the same source inputs. The reviewer and grader used `gpt-6.2-astra` in fresh sessions. Each answer was sampled once. These numbers describe this run.

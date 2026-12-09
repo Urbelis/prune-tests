@@ -207,7 +207,8 @@ export function traceClassForm(source, interaction, resolveImport) {
           const native = nativeField(field, source, interaction.observation, resolveImport)
           if (native?.editable !== true) continue
           traces.push({path: source.fileName, controlLine: line(source, field), rulePath: native.path,
-            ruleLine: native.line, renderPath: native.path, renderLine: native.line})
+            ruleLine: native.line, renderPath: native.path, renderLine: native.line,
+            ...(native.requirements && {requirements: native.requirements})})
         }
       }
       for (const button of controls.filter(n => tag(n) === 'button')) {

@@ -1,0 +1,281 @@
+{
+  "candidate": "3314d6bf26068e1c0e883a85bb0af180e705f093",
+  "spec": "tests/account-access.spec.ts",
+  "traces": {
+    "frozen": {
+      "21": {
+        "path": "webapp/channels/src/components/login/login.tsx",
+        "controlLine": 939,
+        "handlerLine": 545,
+        "setterLine": 601,
+        "rulePath": "webapp/channels/src/components/login/login.tsx",
+        "ruleLine": 580,
+        "renderPath": "webapp/channels/src/components/login/login.tsx",
+        "renderLine": 899,
+        "controlProps": {
+          "path": "webapp/channels/src/components/login/login.tsx",
+          "line": 939,
+          "import": "components/save_button",
+          "name": "defaultMessage",
+          "handler": "onClick"
+        },
+        "messageProp": {
+          "import": "components/alert_banner",
+          "prop": "title"
+        },
+        "nativeFields": [
+          {
+            "path": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+            "line": 251
+          }
+        ],
+        "requirements": [
+          "Confirm that utils/i18n formats the accessible name as \"Email or Username\".",
+          "Confirm that components/save_button exposes an enabled button named \"Log in\" from defaultMessage and calls preSubmit through onClick.",
+          "Confirm that components/alert_banner renders its title prop as visible text.",
+          "Confirm that the component's translation provider loads webapp/channels/src/i18n/en.json for message login.noEmailUsername.",
+          "Confirm that components/widgets/inputs/input/input resolves to webapp/channels/src/components/widgets/inputs/input/input.tsx.",
+          "Confirm that components/widgets/inputs/password_input/password_input resolves to webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx."
+        ],
+        "fixture": {
+          "visibleForm": [
+            "enableBaseLogin"
+          ],
+          "config": {
+            "enableSignInWithEmail": true,
+            "enableSignInWithUsername": true,
+            "ldapEnabled": false
+          },
+          "populated": [],
+          "empty": "loginId",
+          "initialCondition": "Choose route and configuration inputs that initialize loginId empty.",
+          "catalog": {
+            "key": "login.noEmailUsername",
+            "path": "webapp/channels/src/i18n/en.json"
+          }
+        }
+      },
+      "28": {
+        "path": "webapp/channels/src/components/login/login.tsx",
+        "controlLine": 939,
+        "handlerLine": 545,
+        "setterLine": 615,
+        "rulePath": "webapp/channels/src/components/login/login.tsx",
+        "ruleLine": 614,
+        "renderPath": "webapp/channels/src/components/login/login.tsx",
+        "renderLine": 899,
+        "controlProps": {
+          "path": "webapp/channels/src/components/login/login.tsx",
+          "line": 939,
+          "import": "components/save_button",
+          "name": "defaultMessage",
+          "handler": "onClick"
+        },
+        "messageProp": {
+          "import": "components/alert_banner",
+          "prop": "title"
+        },
+        "nativeFields": [
+          {
+            "path": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+            "line": 251
+          }
+        ],
+        "requirements": [
+          "Confirm that utils/i18n formats the accessible name as \"Email or Username\".",
+          "Confirm that components/save_button exposes an enabled button named \"Log in\" from defaultMessage and calls preSubmit through onClick.",
+          "Confirm that components/alert_banner renders its title prop as visible text.",
+          "Confirm that components/widgets/inputs/input/input resolves to webapp/channels/src/components/widgets/inputs/input/input.tsx.",
+          "Confirm that components/widgets/inputs/password_input/password_input resolves to webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx."
+        ],
+        "fixture": {
+          "visibleForm": [
+            "enableBaseLogin"
+          ],
+          "config": {
+            "enableSignInWithEmail": true,
+            "enableSignInWithUsername": true,
+            "ldapEnabled": false
+          },
+          "populated": [
+            "loginId"
+          ],
+          "empty": "password"
+        }
+      },
+      "34": {
+        "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "controlLine": 67,
+        "handlerLine": 51,
+        "setterLine": 51,
+        "rulePath": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "ruleLine": 51,
+        "renderLine": 251,
+        "requirements": [
+          "Confirm that utils/i18n formats the accessible name as \"Password\"."
+        ],
+        "slotPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "slotLine": 294,
+        "renderPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx"
+      },
+      "35": {
+        "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "controlLine": 67,
+        "handlerLine": 51,
+        "setterLine": 51,
+        "rulePath": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "ruleLine": 51,
+        "renderLine": 70,
+        "slotPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "slotLine": 294
+      },
+      "45": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "controlLine": 137,
+        "rulePath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "ruleLine": 251,
+        "renderPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "renderLine": 251,
+        "requirements": [
+          "Confirm that utils/i18n formats the accessible name as \"Email\".",
+          "Confirm that components/widgets/inputs/input/input resolves to webapp/channels/src/components/widgets/inputs/input/input.tsx."
+        ]
+      },
+      "51": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "controlLine": 155,
+        "handlerLine": 46,
+        "setterLine": 51,
+        "fieldPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "fieldLine": 251,
+        "rulePath": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "ruleLine": 50,
+        "renderLine": 154,
+        "requirements": [
+          "Confirm that components/widgets/inputs/input/input resolves to webapp/channels/src/components/widgets/inputs/input/input.tsx."
+        ]
+      }
+    },
+    "expanded": {
+      "21": {
+        "path": "webapp/channels/src/components/login/login.tsx",
+        "controlLine": 939,
+        "handlerLine": 545,
+        "setterLine": 601,
+        "rulePath": "webapp/channels/src/components/login/login.tsx",
+        "ruleLine": 580,
+        "renderPath": "webapp/channels/src/components/alert_banner/index.tsx",
+        "renderLine": 101,
+        "nativeControl": {
+          "path": "webapp/channels/src/components/save_button.tsx",
+          "line": 53
+        },
+        "nativeFields": [
+          {
+            "path": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+            "line": 251
+          }
+        ],
+        "fixture": {
+          "visibleForm": [
+            "enableBaseLogin"
+          ],
+          "config": {
+            "enableSignInWithEmail": true,
+            "enableSignInWithUsername": true,
+            "ldapEnabled": false
+          },
+          "populated": [],
+          "empty": "loginId",
+          "initialCondition": "Choose route and configuration inputs that initialize loginId empty.",
+          "catalog": {
+            "key": "login.noEmailUsername",
+            "path": "webapp/channels/src/i18n/en.json",
+            "importer": "webapp/channels/src/actions/views/root.ts"
+          }
+        }
+      },
+      "28": {
+        "path": "webapp/channels/src/components/login/login.tsx",
+        "controlLine": 939,
+        "handlerLine": 545,
+        "setterLine": 615,
+        "rulePath": "webapp/channels/src/components/login/login.tsx",
+        "ruleLine": 614,
+        "renderPath": "webapp/channels/src/components/alert_banner/index.tsx",
+        "renderLine": 101,
+        "nativeControl": {
+          "path": "webapp/channels/src/components/save_button.tsx",
+          "line": 53
+        },
+        "nativeFields": [
+          {
+            "path": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+            "line": 251
+          }
+        ],
+        "fixture": {
+          "visibleForm": [
+            "enableBaseLogin"
+          ],
+          "config": {
+            "enableSignInWithEmail": true,
+            "enableSignInWithUsername": true,
+            "ldapEnabled": false
+          },
+          "populated": [
+            "loginId"
+          ],
+          "empty": "password",
+          "catalog": {
+            "key": "login.noPassword",
+            "path": "webapp/channels/src/i18n/en.json",
+            "importer": "webapp/channels/src/actions/views/root.ts"
+          }
+        }
+      },
+      "34": {
+        "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "controlLine": 67,
+        "handlerLine": 51,
+        "setterLine": 51,
+        "rulePath": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "ruleLine": 51,
+        "renderLine": 251,
+        "slotPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "slotLine": 294,
+        "renderPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx"
+      },
+      "35": {
+        "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "controlLine": 67,
+        "handlerLine": 51,
+        "setterLine": 51,
+        "rulePath": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "ruleLine": 51,
+        "renderLine": 70,
+        "slotPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "slotLine": 294
+      },
+      "45": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "controlLine": 137,
+        "rulePath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "ruleLine": 251,
+        "renderPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "renderLine": 251
+      },
+      "51": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "controlLine": 155,
+        "handlerLine": 46,
+        "setterLine": 51,
+        "fieldPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "fieldLine": 251,
+        "rulePath": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "ruleLine": 50,
+        "renderLine": 154
+      }
+    }
+  }
+}

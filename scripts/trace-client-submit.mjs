@@ -1,6 +1,6 @@
 import ts from 'typescript'
 import { attr, attributeNames, element, identifier, jsxTag, line, literal, matches, normalize, tag, unknown, unwrap, walk } from './trace-client-jsx.mjs'
-import { attributes, nativeField, propBindings, reactStateBindings, readFieldValue, wrappedComponent } from './trace-client-field.mjs'
+import { attributes, missingImport, nativeField, propBindings, reactStateBindings, readFieldValue, wrappedComponent } from './trace-client-field.mjs'
 
 /** @param {ts.Node | undefined} n @returns {n is ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration} */
 const fn = n => !!n && (ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n))
@@ -149,13 +149,21 @@ function markup(root, env, resolve) {
     } else if (opening(n)) {
       const op = opening(n), props = attributes(op, read)
       if (!props) return
+      if (props.hidden || props.inert || props.style || props.dangerouslySetInnerHTML || [true, 'true', unknown].includes(props['aria-hidden'])) return
       if (/^[A-Z]/.test(tag(op))) {
         const f = wrappedComponent(op, resolve), body = returned(f)
-        if (!body) { if (button) button.opaque = true; return }
+        if (!body) {
+          if (button) button.opaque = true
+          const specifier = missingImport(op.tagName, resolve)
+          if (!specifier || !attr(op, 'onClick') || props.saving || props.loading || (props.role !== undefined && props.role !== 'button')) return
+          const names = ['aria-label', 'label', 'defaultMessage'].filter(key => key in props)
+          const named = names.length === 1 && typeof props[names[0]] === 'string' && !props['aria-labelledby']
+          buttons.push({node: op, props, parts: named ? [props[names[0]]] : [], specifier, nameProp: named ? names[0] : undefined})
+          return
+        }
         const values = propBindings(f, {...props, children: {nodes: n.children ?? [], scope}})
         if (values) return visit(body, values, button, depth + 1)
       } else {
-        if (props.hidden || props.inert || props.style || props.dangerouslySetInnerHTML || props['aria-hidden'] === 'true') return
         if (tag(op) === 'button') { button = {node: op, props, parts: []}; buttons.push(button) }
         for (const child of n.children ?? []) visit(child, scope, button, depth + 1)
         return
@@ -230,7 +238,7 @@ function messageFor(expr, branch, expected, scope, resolve, findMessageId) {
   if (!id) return
   const fallback = literal(prop(obj, 'defaultMessage'))
   const hit = findMessageId?.(expected, expr.getSourceFile().fileName)
-  if (fallback === expected && (!hit || literal(id) === hit.key)) return hit ? {catalog: hit} : {}
+  if (fallback === expected && (!hit?.importer || literal(id) === hit.key)) return hit?.importer ? {catalog: hit} : {}
   if (!hit || (fallback !== undefined && fallback !== expected)) return
   const variable = identifier(id), statements = branch.statements
   let key = literal(id)
@@ -319,8 +327,12 @@ function guardTrace(source, form, owner, click, handlerName, i, resolve, findMes
   const root = element(form)
   const fields = descendants(root, n => jsxTag(n) && !!attr(n, 'value') && inRender(n, owner, new Set()))
   const controls = markup(element(form), env, resolve).buttons.filter(b => !b.opaque && !b.props.disabled &&
-    !b.props['aria-labelledby'] && matches({role: 'button', name: b.props['aria-label'] ?? normalize(b.parts.join(''))}, i.control))
-  if (controls.length !== 1 || controls[0].props.onClick !== handlerToken || controls[0].props.onClickCapture) return
+    (b.props.role === undefined || b.props.role === 'button') &&
+    ![true, 'true', unknown].includes(b.props['aria-disabled']) &&
+    (b.specifier && !b.nameProp || !b.props['aria-labelledby'] && matches({role: 'button', name: b.props['aria-label'] ?? normalize(b.parts.join(''))}, i.control)))
+  if (controls.length !== 1) return
+  const button = controls[0]
+  if (button.props.onClick !== handlerToken || button.props.onClickCapture || button.specifier && !button.nameProp) return
   const statements = handler.body.statements
   const first = statements[0]
   if (!first || !ts.isExpressionStatement(first) || !ts.isCallExpression(first.expression) || first.expression.arguments.length ||
@@ -336,7 +348,8 @@ function guardTrace(source, form, owner, click, handlerName, i, resolve, findMes
   if (filled.length > 5 || filled.some(f => !f.populated && (typeof f.value !== 'string' || !f.value.trim()))) return
   const renders = descendants(owner.body, n => jsxTag(n) && /^[A-Z]/.test(tag(n)) && inRender(n, owner, new Set()))
   for (const [j, guard] of guards.entries()) {
-    if (j !== filled.length || !states.some(s => s.name === guard.state)) continue
+    const guardedState = states.find(s => s.name === guard.state)
+    if (j !== filled.length || !guardedState || guardedState.initial !== undefined && guardedState.initial !== '') continue
     const branch = guard.branch
     // Stop if a preceding early exit or asynchronous result can decide this path.
     if (statements.slice(0, guard.index).some(s => !guards.slice(0,j).some(g => g.stmt === s) &&
@@ -362,17 +375,22 @@ function guardTrace(source, form, owner, click, handlerName, i, resolve, findMes
       })) continue
       const scope = new Map([...env, ...Object.entries(config)])
       const read = n => formatted(n, owner, scope, resolve)
+      const nativeFields = []
       if (guard.readsRef) {
         const label = read(attr(guard.field, 'aria-label') ?? attr(guard.field, 'placeholder'))
         if (typeof label !== 'string') continue
         const native = nativeField(guard.field, source, {kind: 'getByRole', role: 'textbox', label}, resolve, read)
         const state = states.find(s => s.name === guard.state)
-        if (!state || !acceptsFill(guard.field, native, owner, state, resolve)) continue
+        if (!native || !state || !acceptsFill(guard.field, native, owner, state, resolve)) continue
+        nativeFields.push(native)
       }
       const matched = guards.slice(0,j).map((prior, index) => {
         const found = fields.map(f => nativeField(f, source, filled[index].control, resolve, read))
         const state = states.find(s => s.name === prior.state)
-        return state && found.filter(Boolean).length === 1 && acceptsFill(prior.field, found[fields.indexOf(prior.field)], owner, state, resolve)
+        const native = found[fields.indexOf(prior.field)]
+        if (!native || !state || found.filter(Boolean).length !== 1 || !acceptsFill(prior.field, native, owner, state, resolve)) return false
+        nativeFields.push(native)
+        return true
       })
       if (matched.some(v => !v)) continue
       for (const [writeIndex, st] of branch.statements.entries()) {
@@ -395,16 +413,27 @@ function guardTrace(source, form, owner, click, handlerName, i, resolve, findMes
           if (!message) continue
           const values = new Map(scope).set(outputState.name, {[property]: outputToken})
           for (const renderer of renders) {
-            if (!renderer.attributes.properties.some(a => ts.isJsxAttribute(a) && a.initializer && ts.isJsxExpression(a.initializer) &&
-                a.initializer.expression && ts.isPropertyAccessExpression(a.initializer.expression) &&
-                identifier(a.initializer.expression.expression) === outputState.name && a.initializer.expression.name.text === property)) continue
+            const props = attributes(renderer, expr => readFieldValue(expr, values, resolve))
+            if (!props || props.hidden || props.inert || props.style || props['aria-hidden'] === 'true' || props['aria-hidden'] === true) continue
+            const passed = Object.keys(props).filter(key => props[key] === outputToken)
+            if (!passed.length) continue
             const outputs = markup(element(renderer), values, resolve).outputs
-            if (outputs.length !== 1) continue
-            const target = outputs[0], control = controls[0].node
+            const outputImport = missingImport(renderer.tagName, resolve)
+            if (outputImport ? passed.length !== 1 || !['title','message','text','body','description','label','content'].includes(passed[0]) : outputs.length !== 1) continue
+            const target = outputImport ? renderer : outputs[0], control = button.node
+            const controlSite = {path: control.getSourceFile().fileName, line: at(control)}
+            const requirements = nativeFields.flatMap(f => f.requirements ?? [])
+            if (button.specifier) requirements.push(`Confirm that ${button.specifier} exposes an enabled button named "${i.control.label}" from ${button.nameProp} and calls ${handlerName} through onClick.`)
+            if (outputImport) requirements.push(`Confirm that ${outputImport} renders its ${passed[0]} prop as visible text.`)
+            if (message.catalog && !message.catalog.importer) requirements.push(`Confirm that the component's translation provider loads ${message.catalog.path} for message ${message.catalog.key}.`)
             return {path: source.fileName, controlLine: at(click), handlerLine: at(handler), setterLine: at(call),
               rulePath: source.fileName, ruleLine: at(guard.stmt), renderPath: target.getSourceFile().fileName, renderLine: at(target),
-              nativeControl: {path: control.getSourceFile().fileName, line: at(control)},
-              fixture: {visibleForm: [...conditions], config, populated: guards.slice(0,j).map(g => g.state), empty: guard.state, ...message}}
+              ...(button.specifier ? {controlProps: {...controlSite, import: button.specifier, name: button.nameProp, handler: 'onClick'}} : {nativeControl: controlSite}),
+              ...(outputImport ? {messageProp: {import: outputImport, prop: passed[0]}} : {}),
+              ...(nativeFields.length ? {nativeFields: nativeFields.map(f => ({path: f.path, line: f.line}))} : {}),
+              ...(requirements.length ? {requirements: [...new Set(requirements)]} : {}),
+              fixture: {visibleForm: [...conditions], config, populated: guards.slice(0,j).map(g => g.state), empty: guard.state,
+                ...(guardedState.initial === undefined ? {initialCondition: `Choose route and configuration inputs that initialize ${guard.state} empty.`} : {}), ...message}}
           }
         }
       }

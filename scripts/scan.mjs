@@ -10,6 +10,7 @@ import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { partialComponentImports } from './scan-component-import.mjs'
 import { messageLookup } from './scan-message-catalog.mjs'
 import { runStryker } from './stryker-cli.mjs'
 import { createComponentTrace } from './trace-client-component.mjs'
@@ -472,7 +473,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       if (!source.parseDiagnostics.length) return source
     }
     const findMessageId = messageLookup(new Set(tracked), reverse, implementationFiles, read)
-    const traceComponent = createComponentTrace(components, getSource, resolve, findMessageId)
+    const traceComponent = createComponentTrace(components, getSource, resolve, findMessageId, partialComponentImports(tracked, read))
     for (const { interaction, ...test } of interactions) {
       if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
       const trace = traceComponent(interaction)
@@ -487,7 +488,8 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
           ...(interaction.pageHeading ? { pageHeading: interaction.pageHeading } : {}),
           ...(interaction.fields?.length ? { filledControls: interaction.fields.map(field => field.control) } : {}),
         },
-        requirement: 'Render this component and repeat the interaction and assertion. Verify the replacement catches the same fault before moving the check.',
+        requirement: (trace.requirements?.length ? trace.requirements.join(' ') + ' ' : '') +
+          'Render this component and repeat the interaction and assertion. Verify the replacement catches the same fault before moving the check.',
         preserve: 'Keep any independent checks for routing, persistence, browser behavior, or a real service response.',
       })
     }

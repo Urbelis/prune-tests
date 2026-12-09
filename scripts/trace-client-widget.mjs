@@ -129,6 +129,7 @@ export function widgetTraces(source, owner, tags, states, interaction, resolveIm
       }
       if (render) candidate.trace = {path: candidate.path, controlLine: candidate.controlLine, handlerLine: proof.handlerLine, setterLine: proof.setterLine,
         rulePath: proof.rulePath, ruleLine: proof.ruleLine, renderLine: render.line,
+        ...(render.requirements && {requirements: render.requirements}),
         ...(visible.slot && {slotPath: visible.slot.getSourceFile().fileName, slotLine: line(visible.slot.getSourceFile(), visible.slot)}),
         ...(render.path !== source.fileName ? {renderPath: render.path} : {})}
     }
