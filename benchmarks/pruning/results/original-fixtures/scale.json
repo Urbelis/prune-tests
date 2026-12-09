@@ -1,0 +1,304 @@
+{
+  "node": "v25.9.0",
+  "scanners": {
+    "before": {
+      "commit": "58be0b183c41e9e76844cbf20751014118cf6488",
+      "modifiedScannerFiles": []
+    },
+    "after": {
+      "commit": "3314d6bf26068e1c0e883a85bb0af180e705f093",
+      "modifiedScannerFiles": []
+    }
+  },
+  "totals": {
+    "specs": 2961,
+    "expectedDeclarations": 12414,
+    "before": {
+      "specsInScannerInventory": 2960,
+      "declarations": 12414,
+      "filesWithMatchingDeclarationLines": 2960,
+      "candidates": 390,
+      "warnings": 0,
+      "diagnostics": 0,
+      "scannerSeconds": 13.502
+    },
+    "after": {
+      "specsInScannerInventory": 2960,
+      "declarations": 12414,
+      "filesWithMatchingDeclarationLines": 2960,
+      "candidates": 390,
+      "warnings": 0,
+      "diagnostics": 0,
+      "scannerSeconds": 12.994
+    },
+    "missingFindings": 0,
+    "newFindings": 0,
+    "newInventoryProblems": 0
+  },
+  "suites": [
+    {
+      "repo": "appsmithorg/appsmith",
+      "revision": "a1abc1fa2d1ebc0fb1dc3854379a7e9141de78f8",
+      "manifestSha256": "903b4756921cff5bf8f04b8a2871d4ca603d019a7fced0acaa5af27fda2b0959",
+      "specs": 844,
+      "expectedDeclarations": 3043,
+      "before": {
+        "specsInScannerInventory": 843,
+        "missingInventoryPaths": [
+          "app/client/cypress/e2e/Regression/ClientSide/Fork/ForkApplicationIntoWorkspace.ts"
+        ],
+        "declarations": 3043,
+        "filesWithMatchingDeclarationLines": 843,
+        "declarationLineDifferences": {},
+        "candidates": 96,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 36,
+          "identical-assertions": 54,
+          "identical-body": 6
+        },
+        "diagnostics": [],
+        "scannerSeconds": 3.073
+      },
+      "after": {
+        "specsInScannerInventory": 843,
+        "missingInventoryPaths": [
+          "app/client/cypress/e2e/Regression/ClientSide/Fork/ForkApplicationIntoWorkspace.ts"
+        ],
+        "declarations": 3043,
+        "filesWithMatchingDeclarationLines": 843,
+        "declarationLineDifferences": {},
+        "candidates": 96,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 36,
+          "identical-assertions": 54,
+          "identical-body": 6
+        },
+        "diagnostics": [],
+        "scannerSeconds": 2.339
+      },
+      "newInventoryProblems": [],
+      "missingFindings": [],
+      "newFindings": []
+    },
+    {
+      "repo": "grafana/grafana",
+      "revision": "0660b0004d9ac23ca44fa73a697c8584a9ae65ff",
+      "manifestSha256": "f2459b82bcb46b2795f544d9066586b0f2c3cb5b812db32bf5e3f9defe827272",
+      "specs": 203,
+      "expectedDeclarations": 687,
+      "before": {
+        "specsInScannerInventory": 203,
+        "missingInventoryPaths": [],
+        "declarations": 687,
+        "filesWithMatchingDeclarationLines": 203,
+        "declarationLineDifferences": {},
+        "candidates": 32,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 15,
+          "body-prefix": 8,
+          "identical-assertions": 8,
+          "observed-navigation": 1
+        },
+        "diagnostics": [],
+        "scannerSeconds": 1.2
+      },
+      "after": {
+        "specsInScannerInventory": 203,
+        "missingInventoryPaths": [],
+        "declarations": 687,
+        "filesWithMatchingDeclarationLines": 203,
+        "declarationLineDifferences": {},
+        "candidates": 32,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 15,
+          "body-prefix": 8,
+          "identical-assertions": 8,
+          "observed-navigation": 1
+        },
+        "diagnostics": [],
+        "scannerSeconds": 1.521
+      },
+      "newInventoryProblems": [],
+      "missingFindings": [],
+      "newFindings": []
+    },
+    {
+      "repo": "WordPress/gutenberg",
+      "revision": "d1333bc4e9c69231ffa7935bde66fdb956b1259d",
+      "manifestSha256": "7ff80f1fe9722430e1a1551a6e4994fd35eb8254d52ab56c314d01a0d1964fd3",
+      "specs": 361,
+      "expectedDeclarations": 2350,
+      "before": {
+        "specsInScannerInventory": 361,
+        "missingInventoryPaths": [],
+        "declarations": 2350,
+        "filesWithMatchingDeclarationLines": 361,
+        "declarationLineDifferences": {},
+        "candidates": 132,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 32,
+          "body-prefix": 4,
+          "identical-assertions": 94,
+          "identical-body": 1,
+          "observed-navigation": 1
+        },
+        "diagnostics": [],
+        "scannerSeconds": 2.736
+      },
+      "after": {
+        "specsInScannerInventory": 361,
+        "missingInventoryPaths": [],
+        "declarations": 2350,
+        "filesWithMatchingDeclarationLines": 361,
+        "declarationLineDifferences": {},
+        "candidates": 132,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 32,
+          "body-prefix": 4,
+          "identical-assertions": 94,
+          "identical-body": 1,
+          "observed-navigation": 1
+        },
+        "diagnostics": [],
+        "scannerSeconds": 2.527
+      },
+      "newInventoryProblems": [],
+      "missingFindings": [],
+      "newFindings": []
+    },
+    {
+      "repo": "elastic/kibana",
+      "revision": "0c93113b73f7efef2676c3e4bd9c1662569a70dc",
+      "manifestSha256": "e6c57c57bc4c43a589e22333f8fc801e397360da6106f4bec8d5dd01831fb124",
+      "specs": 223,
+      "expectedDeclarations": 1047,
+      "before": {
+        "specsInScannerInventory": 223,
+        "missingInventoryPaths": [],
+        "declarations": 1047,
+        "filesWithMatchingDeclarationLines": 223,
+        "declarationLineDifferences": {},
+        "candidates": 24,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 3,
+          "body-prefix": 5,
+          "identical-assertions": 13,
+          "identical-body": 3
+        },
+        "diagnostics": [],
+        "scannerSeconds": 0.928
+      },
+      "after": {
+        "specsInScannerInventory": 223,
+        "missingInventoryPaths": [],
+        "declarations": 1047,
+        "filesWithMatchingDeclarationLines": 223,
+        "declarationLineDifferences": {},
+        "candidates": 24,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 3,
+          "body-prefix": 5,
+          "identical-assertions": 13,
+          "identical-body": 3
+        },
+        "diagnostics": [],
+        "scannerSeconds": 0.892
+      },
+      "newInventoryProblems": [],
+      "missingFindings": [],
+      "newFindings": []
+    },
+    {
+      "repo": "mattermost/mattermost",
+      "revision": "aa33c01e1f87cd546b1fb48196b672c7b7f44c88",
+      "manifestSha256": "18243815febcc4e4650d5c7c06448189b97a2fdc1fcd13c1edaf7274eb97397b",
+      "specs": 1055,
+      "expectedDeclarations": 3499,
+      "before": {
+        "specsInScannerInventory": 1055,
+        "missingInventoryPaths": [],
+        "declarations": 3499,
+        "filesWithMatchingDeclarationLines": 1055,
+        "declarationLineDifferences": {},
+        "candidates": 103,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 22,
+          "body-prefix": 6,
+          "identical-assertions": 68,
+          "identical-body": 7
+        },
+        "diagnostics": [],
+        "scannerSeconds": 3.423
+      },
+      "after": {
+        "specsInScannerInventory": 1055,
+        "missingInventoryPaths": [],
+        "declarations": 3499,
+        "filesWithMatchingDeclarationLines": 1055,
+        "declarationLineDifferences": {},
+        "candidates": 103,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 22,
+          "body-prefix": 6,
+          "identical-assertions": 68,
+          "identical-body": 7
+        },
+        "diagnostics": [],
+        "scannerSeconds": 3.439
+      },
+      "newInventoryProblems": [],
+      "missingFindings": [],
+      "newFindings": []
+    },
+    {
+      "repo": "metabase/metabase",
+      "revision": "9e557c7aefa10f84c6780367c05ffb1a1f434db3",
+      "manifestSha256": "c4446a67799bc92a8f278d9386ed431497832729843f7c71a5578709715897b2",
+      "specs": 275,
+      "expectedDeclarations": 1788,
+      "before": {
+        "specsInScannerInventory": 275,
+        "missingInventoryPaths": [],
+        "declarations": 1788,
+        "filesWithMatchingDeclarationLines": 275,
+        "declarationLineDifferences": {},
+        "candidates": 3,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 1,
+          "identical-assertions": 2
+        },
+        "diagnostics": [],
+        "scannerSeconds": 2.142
+      },
+      "after": {
+        "specsInScannerInventory": 275,
+        "missingInventoryPaths": [],
+        "declarations": 1788,
+        "filesWithMatchingDeclarationLines": 275,
+        "declarationLineDifferences": {},
+        "candidates": 3,
+        "warnings": 0,
+        "byKind": {
+          "assertion-prefix": 1,
+          "identical-assertions": 2
+        },
+        "diagnostics": [],
+        "scannerSeconds": 2.276
+      },
+      "newInventoryProblems": [],
+      "missingFindings": [],
+      "newFindings": []
+    }
+  ]
+}

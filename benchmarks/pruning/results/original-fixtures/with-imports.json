@@ -1,0 +1,313 @@
+{
+  "format": 1,
+  "input_tree": "46543dbd33680861cff446cb2e64344c53de88b0",
+  "base": {
+    "revision": "58be0b183c41e9e76844cbf20751014118cf6488",
+    "product_hash": "1e835930f9e7533e50f91e4abfd67e3534630bb65b379afe50e6208c921eb99f",
+    "errors": []
+  },
+  "candidate": {
+    "revision": "3314d6bf26068e1c0e883a85bb0af180e705f093",
+    "product_hash": "9e9d9a4b03028f86390fe2914167ecbd4377f700e038969c74f669f62ff01ba7",
+    "errors": []
+  },
+  "review_protocol": null,
+  "review_model": null,
+  "review_cli": null,
+  "summary": {
+    "tool": {
+      "still_passing": 34
+    },
+    "review": {}
+  },
+  "scores": {
+    "tools": {
+      "total": 34,
+      "base": {
+        "passed": 34,
+        "failed": 0,
+        "not_run": 0
+      },
+      "candidate": {
+        "passed": 34,
+        "failed": 0,
+        "not_run": 0
+      }
+    }
+  },
+  "gates": [],
+  "cases": {
+    "public-01": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-02": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-03": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-04": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-05": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-06": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-07": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-08": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-09": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-10": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-11": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-12": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-13": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-14": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-15": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-16": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "public-17": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-14": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-15": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-21": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-28": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-34": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-35": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-44": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-45": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-51": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "mm-57": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "ui-workbench-one": {
+      "group": "frontend",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "ui-workbench-two": {
+      "group": "frontend",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "async-6": {
+      "group": "async",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "async-10": {
+      "group": "async",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "grafana-01": {
+      "group": "Grafana mutation evidence",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "grafana-02": {
+      "group": "Grafana mutation evidence",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    },
+    "grafana-03": {
+      "group": "Grafana mutation evidence",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      }
+    }
+  }
+}
