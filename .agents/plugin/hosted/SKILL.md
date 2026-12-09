@@ -2,6 +2,14 @@
 name: prune-tests
 description: Find test quality warnings and duplicate JS/TS tests, review checks for lower test layers, and verify proposed cuts with Jest and StrykerJS reports.
 ---
+## Review duplicate tests
+
+Establish the starting state of each test. Read the suite hooks and intervening tests in execution order. If a change to shared data explains different behavior, preserve both cases. If it conflicts with the later expectation, clarify the later starting state before proposing a cut. Look for an explicit reset or observe the state just before the later assertion with both tests present.
+
+Read the definitions of helpers called by the proposed survivor, including helpers named for actions. Search the supplied source for a method definition when an import is indirect. Identify each distinct outcome the helpers and the test assert. For text checks, follow the selector and make sure only the intended output can satisfy the assertion. If another element can supply the same text, narrow the assertion to the intended element.
+
+When proposing consolidation, name the surviving assertion and a separate fault for each outcome. Include completion conditions checked inside action helpers. The proposal passes verification when the survivor fails for each fault at the expected assertion and passes after restoration.
+
 ## Run overview
 
 Before an approved prune, capture test counts for the whole repository, including untouched packages and suites. Repeat the inventory after the edit. Use the same repository, counting unit, and discovery rules on both sides. For JS/TS, the default pyramid snapshot starts at the Git root. For other languages or custom test discovery, use complete runner inventories in a common unit. If the edit already happened, recover the baseline from the original worktree state or a matching saved inventory. End each run with a short review in chat.
@@ -24,7 +32,7 @@ For each cut, consolidation, or move, name the fault, the test that still catche
 
 ## Audit
 
-Call `scan_tests` with the source files the user selected for the hosted service. Compare setup, inputs, and outcomes. A `layer-overlap` row identifies a possible lower test. A `layer-review` row suggests a replacement to find or write. Move isolated rules to unit tests and interactions between components to integration tests. Keep distinct browser or integration wiring. Before a cut, confirm both tests catch the same fault and pass after restoration. Use `verify_fault` for the surviving Jest assertion.
+Call `scan_tests` with the source files the user selected for the hosted service. Apply the duplicate review above before recommending a cut. A `layer-overlap` row identifies a possible lower test. A `layer-review` row suggests a replacement to find or write. Move isolated rules to unit tests and interactions between components to integration tests. Keep distinct browser or integration wiring. Before a cut, confirm both tests catch the same fault and pass after restoration. Use `verify_fault` for the surviving Jest assertion.
 
 For each frontend E2E assertion, trace what determines the result and cite the source lines. For an interaction, follow the control, its handler, any helpers, the state change, and the rendered result. For a render-only check, trace the props or state that select what appears. If the component can reproduce the result with local inputs, propose a component test with the same interaction and assertion. Use fixture data for a request that only prepares the screen. Keep a separate check when the test also verifies that the page receives the real data. If a service response decides the outcome, retain coverage of that boundary. Keep separate checks for routing, persistence, or browser behavior that the component test cannot exercise.
 
