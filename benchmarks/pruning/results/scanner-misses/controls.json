@@ -1,0 +1,430 @@
+{
+  "repository": "mattermost/mattermost",
+  "revision": "317025c411ec8c34381fdd4f137a17c63895a4f2",
+  "frozenBase": "benchmarks/pruning/layer/inputs.zip (mattermost directory)",
+  "addedSources": [
+    {
+      "path": "webapp/channels/tsconfig.json",
+      "gitBlob": "b4be3d810b46b367acdd3661d118f1b17c23d34b",
+      "sha256": "8ea2dd9be3c1b50b7168ad983e5f4dc9b5a4cf95a4f632a5b49ce7d33f08d48b"
+    },
+    {
+      "path": "webapp/channels/src/utils/i18n.tsx",
+      "gitBlob": "abe731aa5400495fd915195dfaba5040f00aed9b",
+      "sha256": "9d43e6792dbd32bbf19e7e1b33d17689d4c2da343403f5e22fccee6bfbd48edc"
+    },
+    {
+      "path": "webapp/channels/src/components/save_button.tsx",
+      "gitBlob": "bf2c30dedb1a4fd616c52033ca3864a95cc7892a",
+      "sha256": "b8b05cf34b4c818e20ed93edff8b4ca18abf4453143bc2e649e57c266634597a"
+    },
+    {
+      "path": "webapp/channels/src/components/widgets/loading/loading_wrapper.tsx",
+      "gitBlob": "82678121f0cfc095fedd5f60a7c6f6fc26059d83",
+      "sha256": "cc08a94ebdd5a4a1cd49c2ac65f6adcbcbfeecfbe392f530b9b7d3464976b235"
+    },
+    {
+      "path": "webapp/channels/src/components/alert_banner/index.tsx",
+      "gitBlob": "e6598157632c8efff060b5a2882bd95e7f7e1eb1",
+      "sha256": "9d505064d2fbac53e49ed3868b578857eff41759e4bc62bca979897e4a51cb68"
+    },
+    {
+      "path": "webapp/channels/src/actions/views/root.ts",
+      "gitBlob": "f9c7866d7346c015b4192acda2d03a8ef9b9dfa0",
+      "sha256": "9e351b96b864d34ae6c41f2b71504d29c68dd86d94de8afb3b4acfddd1abd932"
+    },
+    {
+      "path": "webapp/channels/src/selectors/i18n.ts",
+      "gitBlob": "ff64bf138ee239f55416c2acf069b26f4d1898d3",
+      "sha256": "f033394d289ae61124a2466e1d6c4949710c289260bc16f9a94785f273c891dd"
+    },
+    {
+      "path": "webapp/channels/src/components/intl_provider/index.tsx",
+      "gitBlob": "2eba8faa672349006da0845b22ac43b7b77264e6",
+      "sha256": "41f4709741d24a92a1c34e5ec9d9d0acde5226e8ecf2baf8de5e8795a74928d4"
+    },
+    {
+      "path": "webapp/channels/src/components/intl_provider/intl_provider.tsx",
+      "gitBlob": "9f8ec2b3c2990b8bbaf2d49eb453922bd1262317",
+      "sha256": "5b692bab3028dc57c912e6e722a5ebff761939cbb6c4605a27e257232858faa7"
+    }
+  ],
+  "baseScanner": "3df02e085c000dafcdd1012ded95ed959a9b7f77",
+  "candidateScanner": "42a0c1f9ad0b733720d3edb47c10062cb61a1d75",
+  "assertionLines": [
+    14,
+    15,
+    21,
+    28,
+    34,
+    35,
+    44,
+    45,
+    51,
+    57
+  ],
+  "controls": [
+    {
+      "name": "restored imports",
+      "main": [],
+      "candidate": [
+        21,
+        28,
+        34,
+        35,
+        45,
+        51
+      ]
+    },
+    {
+      "name": "disconnect reveal button",
+      "change": {
+        "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+        "before": "onClick={toggleShowPassword}",
+        "after": "onClick={() => undefined}"
+      },
+      "main": [],
+      "candidate": [
+        21,
+        28,
+        45,
+        51
+      ]
+    },
+    {
+      "name": "make the shared native input read-only",
+      "change": {
+        "path": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "before": "onChange={handleOnChange}\n            />",
+        "after": "onChange={handleOnChange}\n                readOnly\n            />"
+      },
+      "main": [],
+      "candidate": [
+        34,
+        35,
+        51
+      ]
+    },
+    {
+      "name": "make only the recovery email read-only",
+      "change": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "before": "id='passwordResetEmailInput'",
+        "after": "id='passwordResetEmailInput' readOnly"
+      },
+      "main": [],
+      "candidate": [
+        21,
+        28,
+        34,
+        35,
+        51
+      ]
+    },
+    {
+      "name": "prefill the native recovery input",
+      "change": {
+        "path": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+        "before": "onChange={handleOnChange}\n            />",
+        "after": "onChange={handleOnChange}\n                defaultValue=\"already set\"\n            />"
+      },
+      "main": [],
+      "candidate": [
+        21,
+        28,
+        34,
+        35,
+        45
+      ]
+    },
+    {
+      "name": "remove client-side cancellation on recovery",
+      "change": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "before": "e.preventDefault();",
+        "after": ""
+      },
+      "main": [],
+      "candidate": [
+        21,
+        28,
+        34,
+        35,
+        45
+      ]
+    },
+    {
+      "name": "use a service decision for the recovery warning",
+      "change": {
+        "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+        "before": "if (!email || !isEmail(email))",
+        "after": "if (await this.props.actions.sendPasswordResetEmail(email))"
+      },
+      "main": [],
+      "candidate": [
+        21,
+        28,
+        34,
+        35,
+        45
+      ]
+    },
+    {
+      "name": "use a service decision for the password prompt",
+      "change": {
+        "path": "webapp/channels/src/components/login/login.tsx",
+        "before": "if (!password) {",
+        "after": "if (await submit({loginId, password})) {"
+      },
+      "main": [],
+      "candidate": [
+        21,
+        34,
+        35,
+        45,
+        51
+      ]
+    },
+    {
+      "name": "use a service decision for the identity prompt",
+      "change": {
+        "path": "webapp/channels/src/components/login/login.tsx",
+        "before": "if (!currentLoginId) {",
+        "after": "if (await submit({loginId, password})) {"
+      },
+      "main": [],
+      "candidate": [
+        34,
+        35,
+        45,
+        51
+      ]
+    }
+  ],
+  "expandedTree": "f620c4301297629278461115dd7b178a6c11bd9e",
+  "candidateTraces": {
+    "21": {
+      "path": "webapp/channels/src/components/login/login.tsx",
+      "controlLine": 939,
+      "handlerLine": 545,
+      "setterLine": 601,
+      "rulePath": "webapp/channels/src/components/login/login.tsx",
+      "ruleLine": 580,
+      "renderPath": "webapp/channels/src/components/alert_banner/index.tsx",
+      "renderLine": 101,
+      "nativeControl": {
+        "path": "webapp/channels/src/components/save_button.tsx",
+        "line": 53
+      },
+      "fixture": {
+        "visibleForm": [
+          "enableBaseLogin"
+        ],
+        "config": {
+          "enableSignInWithEmail": true,
+          "enableSignInWithUsername": true,
+          "ldapEnabled": false
+        },
+        "populated": [],
+        "empty": "loginId",
+        "catalog": {
+          "key": "login.noEmailUsername",
+          "path": "webapp/channels/src/i18n/en.json",
+          "importer": "webapp/channels/src/actions/views/root.ts"
+        }
+      }
+    },
+    "28": {
+      "path": "webapp/channels/src/components/login/login.tsx",
+      "controlLine": 939,
+      "handlerLine": 545,
+      "setterLine": 615,
+      "rulePath": "webapp/channels/src/components/login/login.tsx",
+      "ruleLine": 614,
+      "renderPath": "webapp/channels/src/components/alert_banner/index.tsx",
+      "renderLine": 101,
+      "nativeControl": {
+        "path": "webapp/channels/src/components/save_button.tsx",
+        "line": 53
+      },
+      "fixture": {
+        "visibleForm": [
+          "enableBaseLogin"
+        ],
+        "config": {
+          "enableSignInWithEmail": true,
+          "enableSignInWithUsername": true,
+          "ldapEnabled": false
+        },
+        "populated": [
+          "loginId"
+        ],
+        "empty": "password",
+        "catalog": {
+          "key": "login.noPassword",
+          "path": "webapp/channels/src/i18n/en.json",
+          "importer": "webapp/channels/src/actions/views/root.ts"
+        }
+      }
+    },
+    "34": {
+      "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+      "controlLine": 67,
+      "handlerLine": 51,
+      "setterLine": 51,
+      "rulePath": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+      "ruleLine": 51,
+      "renderLine": 251,
+      "slotPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+      "slotLine": 294,
+      "renderPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx"
+    },
+    "35": {
+      "path": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+      "controlLine": 67,
+      "handlerLine": 51,
+      "setterLine": 51,
+      "rulePath": "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx",
+      "ruleLine": 51,
+      "renderLine": 70,
+      "slotPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+      "slotLine": 294
+    },
+    "45": {
+      "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+      "controlLine": 137,
+      "rulePath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+      "ruleLine": 251,
+      "renderPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+      "renderLine": 251
+    },
+    "51": {
+      "path": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+      "controlLine": 155,
+      "handlerLine": 46,
+      "setterLine": 51,
+      "fieldPath": "webapp/channels/src/components/widgets/inputs/input/input.tsx",
+      "fieldLine": 251,
+      "rulePath": "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx",
+      "ruleLine": 50,
+      "renderLine": 154
+    }
+  },
+  "loginControls": [
+    {
+      "control": "pinned",
+      "expected": [
+        21,
+        28
+      ],
+      "observed": [
+        21,
+        28
+      ]
+    },
+    {
+      "control": "lost button forwarding",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "control": "lost rendered title",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "control": "changed imported English catalog text",
+      "expected": [
+        28
+      ],
+      "observed": [
+        28
+      ]
+    },
+    {
+      "control": "earlier credential service",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "control": "default submit navigation",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "control": "fill writes the wrong state",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "control": "field ref detached",
+      "expected": [],
+      "observed": []
+    },
+    {
+      "control": "password banner comes from a service",
+      "expected": [
+        21
+      ],
+      "observed": [
+        21
+      ]
+    },
+    {
+      "control": "blank identity cannot reach the second guard",
+      "expected": [
+        21
+      ],
+      "observed": [
+        21
+      ]
+    }
+  ],
+  "packagedCli": {
+    "comparison": "expanded Mattermost source",
+    "assertionLines": [
+      21,
+      28,
+      34,
+      35,
+      45,
+      51
+    ]
+  },
+  "mcp": {
+    "bundleSha256": "6af601a9b52ca13a5e5d67bac053bede11c2c942dc734c597cd001db78b1f36d",
+    "hostedEntryPoint": "api/mcp.js registered callScan with local paths disabled",
+    "cases": [
+      {
+        "control": "local-state",
+        "packagedLines": [
+          4,
+          5
+        ],
+        "hostedHandlerLines": [
+          4,
+          5
+        ]
+      },
+      {
+        "control": "missing-label-helper",
+        "packagedLines": [
+          5
+        ],
+        "hostedHandlerLines": [
+          5
+        ]
+      },
+      {
+        "control": "missing-component",
+        "packagedLines": [],
+        "hostedHandlerLines": []
+      },
+      {
+        "control": "server-selected-state",
+        "packagedLines": [],
+        "hostedHandlerLines": []
+      }
+    ]
+  }
+}

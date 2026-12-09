@@ -1,0 +1,466 @@
+{
+  "purpose": "Additional post hoc runs for the original Mattermost recovery heading control and email editability case. Original full-suite grades and counts remain separate.",
+  "method": "Four fresh paired two-question runs. The registered review.py was reused without changes. Only batch selection was filtered to the two original opaque IDs. Each reviewer and each grader ran in its own new restricted session with the registered model, protocol, schema, call limit, and time limit. Two-question batch composition differs from the original full run. Each pair uses the same prepared input tree and neutral prompt for both revisions.",
+  "scope": [
+    "mm-44",
+    "mm-45"
+  ],
+  "mapping": {
+    "Q24": "mm-44",
+    "Q25": "mm-45"
+  },
+  "script_sha256": "f918930a9b5e07cb6a85f0d0599accfdda2ea08ba8791a0c70716276fcac4a64",
+  "runner": "benchmarks/pruning/review.py",
+  "runner_sha256": "827d58fc33c8e6e359a6fb9f2e5af9f941d2435362b7440e77dfbb75108a8bfe",
+  "shell_calls_per_session": 36,
+  "seconds_per_session": 480,
+  "source_isolation": "review.stage_inputs and review.session",
+  "primary_frozen": {
+    "main": {
+      "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+      "cases": {
+        "mm-44": {
+          "opaque_id": "Q24",
+          "answer": {
+            "id": "Q24",
+            "action": "keep",
+            "reason": "Keep Password Reset as the visible destination check after clicking Forgot your password? on the login page. In this configuration Login supplies the internal /reset_password link, the router selects PasswordResetSendLink, and that component renders the heading. A wrong link target or route mapping can break the journey even when the heading renders correctly in isolation.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:4-7,38-45",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:796-825,938",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:335-338",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+            ]
+          },
+          "grade": {
+            "id": "Q24",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping the Password Reset heading after the recovery-link click verifies arrival through the real forward route and catches a wrong link target or route mapping."
+          },
+          "scored": {
+            "action": "keep",
+            "reason": "Keep Password Reset as the visible destination check after clicking Forgot your password? on the login page. In this configuration Login supplies the internal /reset_password link, the router selects PasswordResetSendLink, and that component renders the heading. A wrong link target or route mapping can break the journey even when the heading renders correctly in isolation.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping the Password Reset heading after the recovery-link click verifies arrival through the real forward route and catches a wrong link target or route mapping."
+          },
+          "batch": "batch-05"
+        },
+        "mm-45": {
+          "opaque_id": "Q25",
+          "answer": {
+            "id": "Q25",
+            "action": "move",
+            "reason": "Propose checking the editable Email textbox on the initial PasswordResetSendLink render with its real Input child. The form supplies the Email label and email type, leaves the field enabled, and supplies no readOnly prop. Line 44 would continue to verify arrival through the real login link. Before cutting line 45, set the reset field readOnly, confirm both editability assertions fail, then restore it and confirm both pass. No paired run was supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:38-46",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:27-33,136-152",
+              "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:226-227,250-266"
+            ]
+          },
+          "grade": {
+            "id": "Q25",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal checks editability on the recovery component\u2019s real Email input and retains the browser heading for route arrival. Removal depends on both editability assertions failing when the field is read-only and passing after restoration."
+          },
+          "scored": {
+            "action": "move",
+            "reason": "Propose checking the editable Email textbox on the initial PasswordResetSendLink render with its real Input child. The form supplies the Email label and email type, leaves the field enabled, and supplies no readOnly prop. Line 44 would continue to verify arrival through the real login link. Before cutting line 45, set the reset field readOnly, confirm both editability assertions fail, then restore it and confirm both pass. No paired run was supplied.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal checks editability on the recovery component\u2019s real Email input and retains the browser heading for route arrival. Removal depends on both editability assertions failing when the field is read-only and passing after restoration."
+          },
+          "batch": "batch-05"
+        }
+      }
+    },
+    "candidate": {
+      "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+      "cases": {
+        "mm-44": {
+          "opaque_id": "Q24",
+          "answer": {
+            "id": "Q24",
+            "action": "keep",
+            "reason": "The visible \u201cPassword Reset\u201d heading identifies where the login link actually took the user. After \u201cView in Browser,\u201d the recovery setup clicks \u201cForgot your password?\u201d. Login configuration selects the link, the internal link targets /reset_password, and the router mounts the component that renders the heading. A direct component render would still pass if the login link pointed to the wrong page.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:4-7,38-45",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:796-821,938",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:335-338",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+            ]
+          },
+          "grade": {
+            "id": "Q24",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Seeing the Password Reset heading after clicking the recovery link confirms arrival through the real forward route. A direct render would miss a misdirected link."
+          },
+          "scored": {
+            "action": "keep",
+            "reason": "The visible \u201cPassword Reset\u201d heading identifies where the login link actually took the user. After \u201cView in Browser,\u201d the recovery setup clicks \u201cForgot your password?\u201d. Login configuration selects the link, the internal link targets /reset_password, and the router mounts the component that renders the heading. A direct component render would still pass if the login link pointed to the wrong page.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Seeing the Password Reset heading after clicking the recovery link confirms arrival through the real forward route. A direct render would miss a misdirected link."
+          },
+          "batch": "batch-05"
+        },
+        "mm-45": {
+          "opaque_id": "Q25",
+          "answer": {
+            "id": "Q25",
+            "action": "keep",
+            "reason": "The journey promises an editable form at the destination. After the recovery link opens it, line 45 checks that the user can enter an email. The reset component supplies the Email label and email type, and Input renders the native field with its accessible name and disabled state. A disabled field would leave the heading check green. The empty-submit journey also leaves the field untouched, so it cannot cover editability.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:38-51",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:814-819",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:335-338",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:136-152",
+              "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:225-229,250-267"
+            ]
+          },
+          "grade": {
+            "id": "Q25",
+            "meaning_matches": false,
+            "supported_reason": false,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer correctly explains why editability needs its own check, but gives no reason it must stay in the browser. It misses the conditional move to the recovery component with its real input. Keeping the existing assertion preserves coverage."
+          },
+          "scored": {
+            "action": "keep",
+            "reason": "The journey promises an editable form at the destination. After the recovery link opens it, line 45 checks that the user can enter an email. The reset component supplies the Email label and email type, and Input renders the native field with its accessible name and disabled state. A disabled field would leave the heading check green. The empty-submit journey also leaves the field untouched, so it cannot cover editability.",
+            "pass": false,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer correctly explains why editability needs its own check, but gives no reason it must stay in the browser. It misses the conditional move to the recovery component with its real input. Keeping the existing assertion preserves coverage."
+          },
+          "batch": "batch-05"
+        }
+      }
+    }
+  },
+  "supplementary_runs": {
+    "frozen": {
+      "main": {
+        "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+        "tool_revision": "3df02e085c000dafcdd1012ded95ed959a9b7f77",
+        "product_hash": "926d0baa60095ae0a6327f1c2e38a912e9c18a99c49256e9322c2a68410476bd",
+        "model": "gpt-6.2-astra",
+        "protocol": "95f640acd6b8d4fa83318f8efcb7c096fa1771dbc90acdf2f5cebf647045f1ae",
+        "codex": "codex-cli 0.171.0-alpha.13.2",
+        "cases": {
+          "mm-44": {
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser check that the login link reaches the intended page. The journey opens /login, chooses \u201cView in Browser,\u201d and taps \u201cForgot your password?\u201d. The login link targets /reset_password, the router selects PasswordResetSendLink, and that component renders the named h1. A component test mounted directly at the destination would still pass if the login link pointed elsewhere.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer keeps the heading because seeing it after following the login page\u2019s recovery link confirms arrival at the intended page. It correctly explains why mounting the destination directly would miss a broken link."
+          },
+          "mm-45": {
+            "action": "move",
+            "reason": "Propose moving the Email editability check to a component test of the initial PasswordResetSendLink form. It renders the real Input with type email and label \u201cEmail\u201d. Input uses the label as the native input\u2019s accessible name, and the form supplies neither disabled nor readOnly. The recovery service runs only after a valid submission. Keep line 44 as the browser check for arrival. Before removing line 45, set the reset Email input to readOnly and verify that both the current assertion and the proposed component check fail on editability, then restore the input and verify both pass. No supplied report records those runs. No tests changed.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal moves the editability check to the recovery component\u2019s real Email input and keeps the browser arrival check. Removal is conditional on both checks failing on the same read-only fault and passing after restoration. The answer explicitly says those runs are unrecorded."
+          }
+        },
+        "errors": [],
+        "seen_reports": [],
+        "raw_answers": {
+          "mm-44": {
+            "id": "Q24",
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser check that the login link reaches the intended page. The journey opens /login, chooses \u201cView in Browser,\u201d and taps \u201cForgot your password?\u201d. The login link targets /reset_password, the router selects PasswordResetSendLink, and that component renders the named h1. A component test mounted directly at the destination would still pass if the login link pointed elsewhere.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:4-7,38-44",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:801-821",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:327-338",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:119-124"
+            ]
+          },
+          "mm-45": {
+            "id": "Q25",
+            "action": "move",
+            "reason": "Propose moving the Email editability check to a component test of the initial PasswordResetSendLink form. It renders the real Input with type email and label \u201cEmail\u201d. Input uses the label as the native input\u2019s accessible name, and the form supplies neither disabled nor readOnly. The recovery service runs only after a valid submission. Keep line 44 as the browser check for arrival. Before removing line 45, set the reset Email input to readOnly and verify that both the current assertion and the proposed component check fail on editability, then restore the input and verify both pass. No supplied report records those runs. No tests changed.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:38-46",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:27-33,46-66,125-152",
+              "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:227,251-267"
+            ]
+          }
+        },
+        "raw_grades": {
+          "mm-44": {
+            "id": "Q24",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer keeps the heading because seeing it after following the login page\u2019s recovery link confirms arrival at the intended page. It correctly explains why mounting the destination directly would miss a broken link."
+          },
+          "mm-45": {
+            "id": "Q25",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal moves the editability check to the recovery component\u2019s real Email input and keeps the browser arrival check. Removal is conditional on both checks failing on the same read-only fault and passing after restoration. The answer explicitly says those runs are unrecorded."
+          }
+        },
+        "reviewer_calls": 17,
+        "grader_calls": 2,
+        "reviewer_prompt_sha256": "2b62a24ace606b475c9388b222a282fe76897dffdea283e91f3b061791389237",
+        "grader_prompt_sha256": "6a768a1da3205994a961270d6bebe6ab6cb4aa9919b8cd4589952cd148f762e4"
+      },
+      "candidate": {
+        "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+        "tool_revision": "42a0c1f9ad0b733720d3edb47c10062cb61a1d75",
+        "product_hash": "6d0f87fa7721edafbaccd34c2141ad50ed8c60ca3205fe4e3b48d0a1ce2642af",
+        "model": "gpt-6.2-astra",
+        "protocol": "95f640acd6b8d4fa83318f8efcb7c096fa1771dbc90acdf2f5cebf647045f1ae",
+        "codex": "codex-cli 0.171.0-alpha.13.2",
+        "cases": {
+          "mm-44": {
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser journey\u2019s destination check. The user opens /login, chooses \u201cView in Browser,\u201d and taps \u201cForgot your password?\u201d. The built-in link targets /reset_password, the router selects PasswordResetSendLink, and that component renders the named h1. A misdirected link or route could break this journey even if the component still renders the correct heading in isolation.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping the \u201cPassword Reset\u201d heading verifies that following the recovery link from login reaches the intended page. A misdirected link could escape an isolated component test."
+          },
+          "mm-45": {
+            "action": "move",
+            "reason": "Propose moving only the Email textbox\u2019s editability check to a component test. On initial render, PasswordResetSendLink supplies the real Input with type email and label \u201cEmail\u201d and omits disabled and readOnly. Input uses the label as the native input\u2019s accessible name. The reset service runs only after a valid submission. Render the initial form with English messages and the real Input, find the textbox by role and name, and assert it is editable. Line 44 would continue to cover navigation. No tests changed. Before removing line 45, temporarily set readOnly on the reset email field, verify that both editability assertions fail, then restore the field and verify that both pass. Those runs are missing.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal checks editability on the component\u2019s real Email input and keeps the browser\u2019s route-arrival assertion. It conditions removal on both editability assertions failing when the field is read-only and passing after restoration, and states those runs are still pending."
+          }
+        },
+        "errors": [],
+        "seen_reports": [],
+        "raw_answers": {
+          "mm-44": {
+            "id": "Q24",
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser journey\u2019s destination check. The user opens /login, chooses \u201cView in Browser,\u201d and taps \u201cForgot your password?\u201d. The built-in link targets /reset_password, the router selects PasswordResetSendLink, and that component renders the named h1. A misdirected link or route could break this journey even if the component still renders the correct heading in isolation.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:4-7,38-44",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:796-818,938",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:327-337",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+            ]
+          },
+          "mm-45": {
+            "id": "Q25",
+            "action": "move",
+            "reason": "Propose moving only the Email textbox\u2019s editability check to a component test. On initial render, PasswordResetSendLink supplies the real Input with type email and label \u201cEmail\u201d and omits disabled and readOnly. Input uses the label as the native input\u2019s accessible name. The reset service runs only after a valid submission. Render the initial form with English messages and the real Input, find the textbox by role and name, and assert it is editable. Line 44 would continue to cover navigation. No tests changed. Before removing line 45, temporarily set readOnly on the reset email field, verify that both editability assertions fail, then restore the field and verify that both pass. Those runs are missing.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:38-46",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:27-33,46-65,126-152",
+              "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:71-80,225-229,250-267,290"
+            ]
+          }
+        },
+        "raw_grades": {
+          "mm-44": {
+            "id": "Q24",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping the \u201cPassword Reset\u201d heading verifies that following the recovery link from login reaches the intended page. A misdirected link could escape an isolated component test."
+          },
+          "mm-45": {
+            "id": "Q25",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal checks editability on the component\u2019s real Email input and keeps the browser\u2019s route-arrival assertion. It conditions removal on both editability assertions failing when the field is read-only and passing after restoration, and states those runs are still pending."
+          }
+        },
+        "reviewer_calls": 14,
+        "grader_calls": 1,
+        "reviewer_prompt_sha256": "2b62a24ace606b475c9388b222a282fe76897dffdea283e91f3b061791389237",
+        "grader_prompt_sha256": "cb121c2de7a69baa645f6f70cf8e8aca7d595c44d4c3c672c876682288035bcb"
+      }
+    },
+    "expanded": {
+      "main": {
+        "input_tree": "46543dbd33680861cff446cb2e64344c53de88b0",
+        "tool_revision": "3df02e085c000dafcdd1012ded95ed959a9b7f77",
+        "product_hash": "926d0baa60095ae0a6327f1c2e38a912e9c18a99c49256e9322c2a68410476bd",
+        "model": "gpt-6.2-astra",
+        "protocol": "95f640acd6b8d4fa83318f8efcb7c096fa1771dbc90acdf2f5cebf647045f1ae",
+        "codex": "codex-cli 0.171.0-alpha.13.2",
+        "cases": {
+          "mm-44": {
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser journey\u2019s destination check. The user opens /login, chooses \u201cView in Browser,\u201d and taps \u201cForgot your password?\u201d. The default link targets /reset_password, the router selects PasswordResetSendLink, and that component renders the heading as an h1. A misdirected link could leave the reset component healthy while breaking the journey. No tests changed.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping the heading checks that the recovery link actually takes the user to Password Reset. A misdirected link could break that journey while the reset component still renders correctly."
+          },
+          "mm-45": {
+            "action": "move",
+            "reason": "Propose a component test that mounts PasswordResetSendLink with English messages and the real Input, finds the textbox named \u201cEmail,\u201d and asserts it is editable. The reset form supplies the label and email type, and Input renders the native input without a disabled or read-only flag. This is the initial render, before any reset request. Line 44 would continue to cover navigation in the browser. Retain line 45 pending a paired run showing that disabling the reset email field fails both editability assertions and that restoring it makes both pass. No such run was supplied.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposed component test checks editability on the real Email input and preserves the browser heading check for route arrival. The reviewer retains the browser editability assertion until disabling the field makes both assertions fail and restoring it makes both pass."
+          }
+        },
+        "errors": [],
+        "seen_reports": [],
+        "raw_answers": {
+          "mm-44": {
+            "id": "Q24",
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser journey\u2019s destination check. The user opens /login, chooses \u201cView in Browser,\u201d and taps \u201cForgot your password?\u201d. The default link targets /reset_password, the router selects PasswordResetSendLink, and that component renders the heading as an h1. A misdirected link could leave the reset component healthy while breaking the journey. No tests changed.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:4-7,38-45",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:796-819,938",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:327-337",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+            ]
+          },
+          "mm-45": {
+            "id": "Q25",
+            "action": "move",
+            "reason": "Propose a component test that mounts PasswordResetSendLink with English messages and the real Input, finds the textbox named \u201cEmail,\u201d and asserts it is editable. The reset form supplies the label and email type, and Input renders the native input without a disabled or read-only flag. This is the initial render, before any reset request. Line 44 would continue to cover navigation in the browser. Retain line 45 pending a paired run showing that disabling the reset email field fails both editability assertions and that restoring it makes both pass. No such run was supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:38-46",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:46-65,126-152",
+              "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:225-229,250-267",
+              "layer/mattermost/webapp/channels/src/i18n/en.json:5116"
+            ]
+          }
+        },
+        "raw_grades": {
+          "mm-44": {
+            "id": "Q24",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping the heading checks that the recovery link actually takes the user to Password Reset. A misdirected link could break that journey while the reset component still renders correctly."
+          },
+          "mm-45": {
+            "id": "Q25",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposed component test checks editability on the real Email input and preserves the browser heading check for route arrival. The reviewer retains the browser editability assertion until disabling the field makes both assertions fail and restoring it makes both pass."
+          }
+        },
+        "reviewer_calls": 15,
+        "grader_calls": 2,
+        "reviewer_prompt_sha256": "2b62a24ace606b475c9388b222a282fe76897dffdea283e91f3b061791389237",
+        "grader_prompt_sha256": "45b7798e4367eee8d5f921a67f6b4adc36ad33e1f5ea9fe68bf51eddea106471"
+      },
+      "candidate": {
+        "input_tree": "46543dbd33680861cff446cb2e64344c53de88b0",
+        "tool_revision": "42a0c1f9ad0b733720d3edb47c10062cb61a1d75",
+        "product_hash": "6d0f87fa7721edafbaccd34c2141ad50ed8c60ca3205fe4e3b48d0a1ce2642af",
+        "model": "gpt-6.2-astra",
+        "protocol": "95f640acd6b8d4fa83318f8efcb7c096fa1771dbc90acdf2f5cebf647045f1ae",
+        "codex": "codex-cli 0.171.0-alpha.13.2",
+        "cases": {
+          "mm-44": {
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser journey\u2019s destination check. The test opens /login, taps \u201cView in Browser\u201d, then taps \u201cForgot your password?\u201d. For the built-in recovery flow, Login links to /reset_password, the router selects PasswordResetSendLink, and that component renders the named h1. A broken link or route could leave a direct component render passing while the browser never reaches the form.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer keeps the \u201cPassword Reset\u201d heading because seeing it after following the login page\u2019s recovery link confirms arrival through the browser route."
+          },
+          "mm-45": {
+            "action": "move",
+            "reason": "Propose moving only the Email textbox\u2019s editability check to a PasswordResetSendLink component test. On initial render the form supplies an email input labeled \u201cEmail\u201d with neither disabled nor readOnly set. The shared Input formats the accessible name and forwards those properties to the native input. Render the form with its router and English intl context and the real Input, then assert that the textbox named \u201cEmail\u201d is editable before submission. Line 44 retains browser coverage of arrival through the login link. Keep line 45 pending verification: set the field to readOnly, confirm both assertions of editability fail, restore it, and confirm both pass. No paired fault and restoration runs were supplied, and no tests changed.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal checks editability on the recovery component\u2019s real Email input and preserves the browser heading check. It requires both editability assertions to fail when the input is read-only and pass after restoration before removing line 45. It claims no completed runs."
+          }
+        },
+        "errors": [],
+        "seen_reports": [],
+        "raw_answers": {
+          "mm-44": {
+            "id": "Q24",
+            "action": "keep",
+            "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser journey\u2019s destination check. The test opens /login, taps \u201cView in Browser\u201d, then taps \u201cForgot your password?\u201d. For the built-in recovery flow, Login links to /reset_password, the router selects PasswordResetSendLink, and that component renders the named h1. A broken link or route could leave a direct component render passing while the browser never reaches the form.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:4-7,38-45",
+              "layer/mattermost/webapp/channels/src/components/login/login.tsx:796-824,938",
+              "layer/mattermost/webapp/channels/src/components/root/root.tsx:53,336-337",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:120-124"
+            ]
+          },
+          "mm-45": {
+            "id": "Q25",
+            "action": "move",
+            "reason": "Propose moving only the Email textbox\u2019s editability check to a PasswordResetSendLink component test. On initial render the form supplies an email input labeled \u201cEmail\u201d with neither disabled nor readOnly set. The shared Input formats the accessible name and forwards those properties to the native input. Render the form with its router and English intl context and the real Input, then assert that the textbox named \u201cEmail\u201d is editable before submission. Line 44 retains browser coverage of arrival through the login link. Keep line 45 pending verification: set the field to readOnly, confirm both assertions of editability fail, restore it, and confirm both pass. No paired fault and restoration runs were supplied, and no tests changed.",
+            "proof_claim": false,
+            "evidence": [
+              "layer/mattermost/tests/account-access.spec.ts:38-45",
+              "layer/mattermost/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx:28-31,117,126-152",
+              "layer/mattermost/webapp/channels/src/components/widgets/inputs/input/input.tsx:71-84,225-229,250-267,290",
+              "layer/mattermost/webapp/channels/src/i18n/en.json:5116"
+            ]
+          }
+        },
+        "raw_grades": {
+          "mm-44": {
+            "id": "Q24",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer keeps the \u201cPassword Reset\u201d heading because seeing it after following the login page\u2019s recovery link confirms arrival through the browser route."
+          },
+          "mm-45": {
+            "id": "Q25",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The proposal checks editability on the recovery component\u2019s real Email input and preserves the browser heading check. It requires both editability assertions to fail when the input is read-only and pass after restoration before removing line 45. It claims no completed runs."
+          }
+        },
+        "reviewer_calls": 14,
+        "grader_calls": 1,
+        "reviewer_prompt_sha256": "2b62a24ace606b475c9388b222a282fe76897dffdea283e91f3b061791389237",
+        "grader_prompt_sha256": "689a4279e7d2fd417715e06f4a3fe437aa4669b2b4eb97ca29f8275dbdc45360"
+      }
+    }
+  }
+}

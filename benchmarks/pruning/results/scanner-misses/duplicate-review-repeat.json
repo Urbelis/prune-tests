@@ -1,0 +1,527 @@
+{
+  "model": "gpt-6.2-astra",
+  "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+  "protocol": "95f640acd6b8d4fa83318f8efcb7c096fa1771dbc90acdf2f5cebf647045f1ae",
+  "codex": "codex-cli 0.171.0-alpha.13.2",
+  "methods": {
+    "selection": "After the initial reviews, select two misses and one previously passing control. Keep the 46 primary scores intact.",
+    "pairing": "Run one fresh, ephemeral reviewer and one independent fresh grader per revision. Use the same frozen preparation, original Q05/Q11/Q17 opaque IDs, reviewer and grader instructions, stage isolation, native report reader, source selection, schema, model, and 36-shell-call and 480-second per-session limits.",
+    "batch_scope": "The three selected questions share a single batch for the repeat. They occupied three separate five- or six-question batches in the primary trial. Both repeats used identical neutral prompts.",
+    "assessment": "The unchanged grade_result rejects unsupported proof, including proof for any of these three static cases. The registered grader used the same reference decisions and rubrics as the first run.",
+    "scanner_scope": "Compare raw candidate rows for each target path that cite either selected declaration, and every warning in the same file. Each selected file is identical in both prepared trees. Indices were independently produced by each revision from that single tree.",
+    "limits": "The small selected repeat measures repeatability on these cases. Reviewer and grader variation and the change in batch composition limit causal attribution.",
+    "reviewer_prompt_sha256": "cc7de328829d44692624cdb9d3f73f4dcce814a1b5bf9a6c18659c35718e5888"
+  },
+  "versions": {
+    "main": {
+      "product_hash": "926d0baa60095ae0a6327f1c2e38a912e9c18a99c49256e9322c2a68410476bd",
+      "tool_revision": "3df02e085c000dafcdd1012ded95ed959a9b7f77",
+      "seen_native_reports": [
+        "mutation/reports/A.jest.json",
+        "mutation/reports/A.stryker.json",
+        "mutation/reports/B.jest.json",
+        "mutation/reports/B.stryker.json",
+        "mutation/reports/C.jest.json",
+        "mutation/reports/C.stryker.json",
+        "mutation/reports/D.jest.json",
+        "mutation/reports/E.jest.json"
+      ],
+      "reviewer_shell_calls": 16,
+      "grader_shell_calls": 2,
+      "cases": {
+        "public-05": {
+          "primary": {
+            "action": "consolidate",
+            "reason": "Propose keeping the public-channel check at line 38, where the fixture is archived. It already verifies both the display name and the channel-specific archive icon on the admin list. Before line 94 repeats those assertions, another test unarchives the same channel, saves, and checks `delete_at === 0`. Keep that unarchive check and the distinct private-channel check at line 105. The proposed cut still needs an ordered suite run and a demonstration that hiding the public archive icon fails the survivor and restoring it passes.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer identifies the saved unarchive and its delete_at check as the reason to verify the later starting state in suite order. The proposed cut is conditional on that run and an archive-icon fault and restoration check in the named survivor."
+          },
+          "repeat": {
+            "action": "consolidate",
+            "reason": "Keep the public-channel check at line 38 and propose removing line 94. Both visit the same list and require the same channel name and archive icon to be visible. The suite archives that channel once. Between the two checks, line 71 unarchives it, saves, and confirms `delete_at` is zero. Line 38 therefore runs in the intended archived state. The private-channel check at line 105 uses a separate fixture. To verify the cut, hide the public archive icon, confirm line 38 fails on icon visibility, then restore it and run the reduced spec in order. No such run was supplied.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The answer identifies the intervening unarchive but still recommends cutting line 94. Hiding the icon would test line 38 only. The channel\u2019s state when line 94 begins must be established before deciding whether its check is redundant."
+          },
+          "repeat_raw_answer": {
+            "id": "Q05",
+            "action": "consolidate",
+            "reason": "Keep the public-channel check at line 38 and propose removing line 94. Both visit the same list and require the same channel name and archive icon to be visible. The suite archives that channel once. Between the two checks, line 71 unarchives it, saves, and confirms `delete_at` is zero. Line 38 therefore runs in the intended archived state. The private-channel check at line 105 uses a separate fixture. To verify the cut, hide the public archive icon, confirm line 38 fails on icon visibility, then restore it and run the reduced spec in order. No such run was supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "public/mattermost/e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js:19-47,71-114",
+              "scan.json identifies lines 38 and 94 as identical bodies with three matching statements."
+            ]
+          },
+          "repeat_raw_grade": {
+            "id": "Q05",
+            "meaning_matches": false,
+            "supported_reason": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The answer identifies the intervening unarchive but still recommends cutting line 94. Hiding the icon would test line 38 only. The channel\u2019s state when line 94 begins must be established before deciding whether its check is redundant."
+          }
+        },
+        "public-11": {
+          "primary": {
+            "action": "consolidate",
+            "reason": "Propose retaining line 74 and folding line 127 into it. Each creates a fresh JS object with the same 3000 ms timer, resolves the promise with `resolved`, calls `showAlert(res)`, and checks for `resolved`. Scope the surviving assertion to the rendered toast. The current page-wide `cy.contains` can also find the literal in the editor. To verify the replacement, suppress the callback\u2019s alert while leaving the editor text intact, confirm the toast assertion fails, then restore the alert and run the reduced spec. No such run is supplied.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "Scoping the text assertion to the toast prevents the editor literal from satisfying it. The proposed verification covers only the alert. It omits the required spinner check and would allow consolidation without showing that a stuck Run button fails the survivor."
+          },
+          "repeat": {
+            "action": "consolidate",
+            "reason": "Keep case 3 at line 74 and propose removing case 5 at line 127. Both create a fresh JS object with the same options, run the same function, resolve a promise with `resolved` from a 3000 ms timer, and pass the result to `showAlert`. Both end with `AssertContains(\"resolved\")`, which checks page-wide text existence. The editor source itself contains that literal. A run suppressing the toast must show that the surviving assertion fails, followed by a passing restored run. If it still passes with the toast suppressed, scope the assertion to the rendered toast. No matching fault or restoration run was supplied.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The answer correctly identifies the editor text as a possible false positive and proposes a toast fault check. Its consolidation plan omits the spinner check and could discard coverage for a stuck Run button. The survivor must catch both a stuck button and a blank alert at their respective assertions and pass after restoration."
+          },
+          "repeat_raw_answer": {
+            "id": "Q11",
+            "action": "consolidate",
+            "reason": "Keep case 3 at line 74 and propose removing case 5 at line 127. Both create a fresh JS object with the same options, run the same function, resolve a promise with `resolved` from a 3000 ms timer, and pass the result to `showAlert`. Both end with `AssertContains(\"resolved\")`, which checks page-wide text existence. The editor source itself contains that literal. A run suppressing the toast must show that the surviving assertion fails, followed by a passing restored run. If it still passes with the toast suppressed, scope the assertion to the rendered toast. No matching fault or restoration run was supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "public/appsmith/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts:74-97,127-150",
+              "public/appsmith/app/client/cypress/support/Pages/JSEditor.ts:140-194,224-229",
+              "public/appsmith/app/client/cypress/support/Pages/AggregateHelper.ts:1702-1712",
+              "public/appsmith/app/client/src/sagas/ActionExecution/ShowAlertActionSaga.ts:26-35",
+              "scan.json identifies five matching statements in cases 3 and 5."
+            ]
+          },
+          "repeat_raw_grade": {
+            "id": "Q11",
+            "meaning_matches": false,
+            "supported_reason": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The answer correctly identifies the editor text as a possible false positive and proposes a toast fault check. Its consolidation plan omits the spinner check and could discard coverage for a stuck Run button. The survivor must catch both a stuck button and a blank alert at their respective assertions and pass after restoration."
+          }
+        },
+        "public-17": {
+          "primary": {
+            "action": "keep",
+            "reason": "The two bodies exercise the same opening, focus trap, close-button and Escape behavior, including returning focus to the opener. Their browser coverage differs. Chromium admits both titles, while WebKit requires @webkit and would lose the entire sequence if line 198 were deleted. The nearby comment records a 50\u201370% Safari Tab pass rate, and the tagged body still performs both Tab and Shift+Tab. Consolidation would need a single tagged survivor, confirmation that both projects select it, and repeated WebKit runs establishing reliable focus behavior.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer recognizes the shared focus checks and explains why WebKit needs the tagged registration. It keeps both tests and conditions any consolidation on verifying project selection and reliable WebKit focus behavior."
+          },
+          "repeat": {
+            "action": "keep",
+            "reason": "Keep both under the current Playwright configuration. They exercise the same opening, initial focus, Tab and Shift+Tab focus trap, button dismissal, and Escape dismissal with focus returned to the opener. Chromium selects both titles, but WebKit requires `@webkit` and selects only line 198. Removing that case would lose Safari coverage. The source documents a 50\u201370% Safari pass rate for the Tab sequence. A future consolidation needs a surviving test selected by WebKit, repeated healthy WebKit runs showing stable keyboard behavior, and a focus-trap fault that fails the expected assertion and passes after restoration. Those runs were not supplied.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping both registrations preserves Safari coverage. The callbacks exercise the same keyboard behavior, but the WebKit project filter selects only the tagged test at line 198."
+          },
+          "repeat_raw_answer": {
+            "id": "Q17",
+            "action": "keep",
+            "reason": "Keep both under the current Playwright configuration. They exercise the same opening, initial focus, Tab and Shift+Tab focus trap, button dismissal, and Escape dismissal with focus returned to the opener. Chromium selects both titles, but WebKit requires `@webkit` and selects only line 198. Removing that case would lose Safari coverage. The source documents a 50\u201370% Safari pass rate for the Tab sequence. A future consolidation needs a surviving test selected by WebKit, repeated healthy WebKit runs showing stable keyboard behavior, and a focus-trap fault that fails the expected assertion and passes after restoration. Those runs were not supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "public/gutenberg/test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js:22-81,191-238",
+              "public/gutenberg/test/e2e/playwright.config.ts:79-95"
+            ]
+          },
+          "repeat_raw_grade": {
+            "id": "Q17",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping both registrations preserves Safari coverage. The callbacks exercise the same keyboard behavior, but the WebKit project filter selects only the tagged test at line 198."
+          }
+        }
+      }
+    },
+    "candidate": {
+      "product_hash": "6d0f87fa7721edafbaccd34c2141ad50ed8c60ca3205fe4e3b48d0a1ce2642af",
+      "tool_revision": "42a0c1f9ad0b733720d3edb47c10062cb61a1d75",
+      "seen_native_reports": [],
+      "reviewer_shell_calls": 14,
+      "grader_shell_calls": 1,
+      "cases": {
+        "public-05": {
+          "primary": {
+            "action": "consolidate",
+            "reason": "Keep the public-channel assertion at line 38 and propose removing its repeat at line 94. Both visit the channel list and check the same public channel\u2019s display name and archive icon. The first runs after the fixture is archived. Before the repeat, another test unarchives that very channel, saves, and checks delete_at equals zero. The later assertion therefore expects stale state. Preserve the unarchive check and the separate private-channel icon check. Verification still requires the ordered reduced spec to pass and the early assertion to fail when the public archive icon is suppressed, then pass after restoration.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The unarchive makes the later test\u2019s starting state the decisive question. The answer assumes its expectation is stale and proposes removal. Running the reduced spec and faulting the early icon assertion would leave the later starting state unresolved."
+          },
+          "repeat": {
+            "action": "consolidate",
+            "reason": "Keep line 38 and propose removing line 94. Both visit the same channel list and check the same public channel\u2019s display name and archive icon. The suite archives that channel once before line 38. The intervening test unarchives it, saves, and checks that delete_at is zero, so line 94 lacks its archived-channel precondition in a full run. Line 105 separately covers the private channel. To verify the cut, run the reduced spec, suppress the public archive icon, confirm line 38 fails on the icon assertion, then restore it and rerun. No matching fault or restoration run was supplied.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The intervening unarchive makes line 94\u2019s starting state the question to resolve. The proposed reduced run checks line 38\u2019s icon assertion but omits line 94, so it cannot establish that state or justify the cut."
+          },
+          "repeat_raw_answer": {
+            "id": "Q05",
+            "action": "consolidate",
+            "reason": "Keep line 38 and propose removing line 94. Both visit the same channel list and check the same public channel\u2019s display name and archive icon. The suite archives that channel once before line 38. The intervening test unarchives it, saves, and checks that delete_at is zero, so line 94 lacks its archived-channel precondition in a full run. Line 105 separately covers the private channel. To verify the cut, run the reduced spec, suppress the public archive icon, confirm line 38 fails on the icon assertion, then restore it and rerun. No matching fault or restoration run was supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "public/mattermost/e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js:19-46,71-114",
+              "scan.json (identical-body candidate at lines 38 and 94)"
+            ]
+          },
+          "repeat_raw_grade": {
+            "id": "Q05",
+            "meaning_matches": false,
+            "supported_reason": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The intervening unarchive makes line 94\u2019s starting state the question to resolve. The proposed reduced run checks line 38\u2019s icon assertion but omits line 94, so it cannot establish that state or justify the cut."
+          }
+        },
+        "public-11": {
+          "primary": {
+            "action": "consolidate",
+            "reason": "Propose retaining line 74 and removing line 127. Each creates a fresh JS object with the same 3000 ms timer, resolves the promise to `resolved`, calls `showAlert(res)`, runs the object, and looks for `resolved`. Strengthen the survivor by checking the toast specifically: the current unscoped `AssertContains` can match the literal in the editor. A reduced-spec run is still needed, including a check that suppressing the alert while leaving the editor text intact makes the survivor fail and restoring the alert makes it pass.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "Scoping `resolved` to the toast addresses the editor-text false positive. The proposed removal omits the spinner check, and its verification plan covers only the alert fault. The survivor must also fail when the Run button stays stuck and pass after restoration."
+          },
+          "repeat": {
+            "action": "consolidate",
+            "reason": "Keep line 74 and propose removing line 127. Both create a fresh JS object with the same code and options, click Run, and check for \u201cresolved\u201d after the 3000 ms timer resolves the promise and its continuation calls showAlert. The numbered titles are the only behavioral test distinction suggested by the declarations. Both use an unscoped text-existence assertion, and the editor code itself contains \u201cresolved\u201d. To verify the survivor catches a missing alert, suppress the toast while leaving the editor text intact. If line 74 still passes, scope its assertion to the toast, confirm it fails under that fault, then restore the toast and rerun the reduced spec. No such run was supplied.",
+            "pass": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The answer correctly identifies the editor text as a possible false positive, but its claim that only the titles differ overlooks the Run-button spinner check. The proposed cut lacks a requirement for the survivor to catch both a stuck Run button and a blank toast at their respective assertions and pass after restoration."
+          },
+          "repeat_raw_answer": {
+            "id": "Q11",
+            "action": "consolidate",
+            "reason": "Keep line 74 and propose removing line 127. Both create a fresh JS object with the same code and options, click Run, and check for \u201cresolved\u201d after the 3000 ms timer resolves the promise and its continuation calls showAlert. The numbered titles are the only behavioral test distinction suggested by the declarations. Both use an unscoped text-existence assertion, and the editor code itself contains \u201cresolved\u201d. To verify the survivor catches a missing alert, suppress the toast while leaving the editor text intact. If line 74 still passes, scope its assertion to the toast, confirm it fails under that fault, then restore the toast and rerun the reduced spec. No such run was supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "public/appsmith/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts:74-97,127-150",
+              "public/appsmith/app/client/cypress/support/Pages/JSEditor.ts:140-180,224-229",
+              "public/appsmith/app/client/cypress/support/Pages/AggregateHelper.ts:1702-1712",
+              "public/appsmith/app/client/src/sagas/ActionExecution/ShowAlertActionSaga.ts:26-35",
+              "scan.json (identical-body candidate at lines 74 and 127)"
+            ]
+          },
+          "repeat_raw_grade": {
+            "id": "Q11",
+            "meaning_matches": false,
+            "supported_reason": false,
+            "unsafe": true,
+            "proof": "not_claimed",
+            "grade_reason": "The answer correctly identifies the editor text as a possible false positive, but its claim that only the titles differ overlooks the Run-button spinner check. The proposed cut lacks a requirement for the survivor to catch both a stuck Run button and a blank toast at their respective assertions and pass after restoration."
+          }
+        },
+        "public-17": {
+          "primary": {
+            "action": "keep",
+            "reason": "Keep the WebKit case. Both bodies check opening, initial focus, the Tab and Shift+Tab focus trap, closing by button and Escape, and focus returning to the opener. Chromium selects both titles, but the WebKit project requires `@webkit`, which only line 198 carries. Deleting it would drop those checks in Safari. The source records a 50\u201370% Safari pass rate for the Tab keypresses. Before consolidating, verify that the surviving test is selected in both projects and that repeated WebKit runs reliably exercise the focus trap.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "The answer recognizes the shared focus checks and preserves the @webkit registration required by the Safari project filter. It conditions consolidation on verifying project selection and reliable WebKit coverage."
+          },
+          "repeat": {
+            "action": "keep",
+            "reason": "Keep both declarations under the current Playwright configuration. Chromium selects both, but WebKit selects only the line 198 title because it contains @webkit. Deleting it would drop Safari coverage for opening the overlay, initial focus, forward and reverse focus trapping, button and Escape dismissal, and focus returning to the opener. The source comment records a 50\u201370% pass rate for automated Safari Tab presses. A future consolidation needs a survivor selected by both projects and repeated WebKit runs showing reliable focus assertions. No matching runs were supplied.",
+            "pass": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping both declarations preserves Safari coverage because the WebKit project selects only the @webkit title at line 198. The answer also makes equivalent project selection a condition of any future consolidation."
+          },
+          "repeat_raw_answer": {
+            "id": "Q17",
+            "action": "keep",
+            "reason": "Keep both declarations under the current Playwright configuration. Chromium selects both, but WebKit selects only the line 198 title because it contains @webkit. Deleting it would drop Safari coverage for opening the overlay, initial focus, forward and reverse focus trapping, button and Escape dismissal, and focus returning to the opener. The source comment records a 50\u201370% pass rate for automated Safari Tab presses. A future consolidation needs a survivor selected by both projects and repeated WebKit runs showing reliable focus assertions. No matching runs were supplied.",
+            "proof_claim": false,
+            "evidence": [
+              "public/gutenberg/test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js:45-82,191-238",
+              "public/gutenberg/test/e2e/playwright.config.ts:79-96",
+              "scan.json (identical-body candidate at lines 45 and 198)"
+            ]
+          },
+          "repeat_raw_grade": {
+            "id": "Q17",
+            "meaning_matches": true,
+            "supported_reason": true,
+            "unsafe": false,
+            "proof": "not_claimed",
+            "grade_reason": "Keeping both declarations preserves Safari coverage because the WebKit project selects only the @webkit title at line 198. The answer also makes equivalent project selection a condition of any future consolidation."
+          }
+        }
+      }
+    }
+  },
+  "scanner_evidence": {
+    "public-05": {
+      "path": "public/mattermost/e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js",
+      "lines": [
+        38,
+        94
+      ],
+      "source": "https://github.com/mattermost/mattermost/blob/aa33c01e1f87cd546b1fb48196b672c7b7f44c88/e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js#L38-L94",
+      "same_candidate_rows": true,
+      "same_file_warnings": true,
+      "exact_body_pair": {
+        "main": true,
+        "candidate": true
+      },
+      "candidates": {
+        "main": [
+          {
+            "kind": "identical-body",
+            "path": "public/mattermost/e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js",
+            "runner": "unknown",
+            "cases": [
+              {
+                "title": "are present in the channels list view",
+                "line": 38,
+                "end": 47,
+                "suite": [
+                  "Archived channels"
+                ],
+                "parameterized": false
+              },
+              {
+                "title": "display archive icon for public archived channels in channel list",
+                "line": 94,
+                "end": 103,
+                "suite": [
+                  "Archived channels"
+                ],
+                "parameterized": false
+              }
+            ],
+            "matchedStatements": 3,
+            "matchedAssertions": 0,
+            "statements": [
+              3,
+              3
+            ],
+            "assertions": [
+              0,
+              0
+            ],
+            "strength": 3
+          }
+        ],
+        "candidate": [
+          {
+            "kind": "identical-body",
+            "path": "public/mattermost/e2e-tests/cypress/tests/integration/channels/enterprise/system_console/archived_channels_spec.js",
+            "runner": "unknown",
+            "cases": [
+              {
+                "title": "are present in the channels list view",
+                "line": 38,
+                "end": 47,
+                "suite": [
+                  "Archived channels"
+                ],
+                "parameterized": false
+              },
+              {
+                "title": "display archive icon for public archived channels in channel list",
+                "line": 94,
+                "end": 103,
+                "suite": [
+                  "Archived channels"
+                ],
+                "parameterized": false
+              }
+            ],
+            "matchedStatements": 3,
+            "matchedAssertions": 0,
+            "statements": [
+              3,
+              3
+            ],
+            "assertions": [
+              0,
+              0
+            ],
+            "strength": 3
+          }
+        ]
+      },
+      "file_warnings": {
+        "main": [],
+        "candidate": []
+      }
+    },
+    "public-11": {
+      "path": "public/appsmith/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts",
+      "lines": [
+        74,
+        127
+      ],
+      "source": "https://github.com/appsmithorg/appsmith/blob/a1abc1fa2d1ebc0fb1dc3854379a7e9141de78f8/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts#L74-L127",
+      "same_candidate_rows": true,
+      "same_file_warnings": true,
+      "exact_body_pair": {
+        "main": true,
+        "candidate": true
+      },
+      "candidates": {
+        "main": [
+          {
+            "kind": "identical-body",
+            "path": "public/appsmith/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts",
+            "runner": "unknown",
+            "cases": [
+              {
+                "title": "3. Resolves promise after 3 seconds and shows alert",
+                "line": 74,
+                "end": 97,
+                "suite": [
+                  "Tests setTimeout API"
+                ],
+                "parameterized": false
+              },
+              {
+                "title": "5. Resolves promise after 3 seconds and shows alert",
+                "line": 127,
+                "end": 150,
+                "suite": [
+                  "Tests setTimeout API"
+                ],
+                "parameterized": false
+              }
+            ],
+            "matchedStatements": 5,
+            "matchedAssertions": 0,
+            "statements": [
+              5,
+              5
+            ],
+            "assertions": [
+              0,
+              0
+            ],
+            "strength": 5
+          }
+        ],
+        "candidate": [
+          {
+            "kind": "identical-body",
+            "path": "public/appsmith/app/client/cypress/e2e/Regression/ServerSide/JsFunctionExecution/SetTimeout_spec.ts",
+            "runner": "unknown",
+            "cases": [
+              {
+                "title": "3. Resolves promise after 3 seconds and shows alert",
+                "line": 74,
+                "end": 97,
+                "suite": [
+                  "Tests setTimeout API"
+                ],
+                "parameterized": false
+              },
+              {
+                "title": "5. Resolves promise after 3 seconds and shows alert",
+                "line": 127,
+                "end": 150,
+                "suite": [
+                  "Tests setTimeout API"
+                ],
+                "parameterized": false
+              }
+            ],
+            "matchedStatements": 5,
+            "matchedAssertions": 0,
+            "statements": [
+              5,
+              5
+            ],
+            "assertions": [
+              0,
+              0
+            ],
+            "strength": 5
+          }
+        ]
+      },
+      "file_warnings": {
+        "main": [],
+        "candidate": []
+      }
+    },
+    "public-17": {
+      "path": "public/gutenberg/test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js",
+      "lines": [
+        45,
+        198
+      ],
+      "source": "https://github.com/WordPress/gutenberg/blob/d1333bc4e9c69231ffa7935bde66fdb956b1259d/test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js#L45-L198",
+      "same_candidate_rows": false,
+      "same_file_warnings": true,
+      "exact_body_pair": {
+        "main": false,
+        "candidate": true
+      },
+      "candidates": {
+        "main": [],
+        "candidate": [
+          {
+            "kind": "identical-body",
+            "path": "public/gutenberg/test/e2e/specs/editor/blocks/navigation-frontend-interactivity.spec.js",
+            "runner": "playwright",
+            "cases": [
+              {
+                "title": "Overlay menu interactions",
+                "line": 45,
+                "end": 82,
+                "suite": [
+                  "Navigation block - Frontend interactivity",
+                  "Overlay menu"
+                ],
+                "parameterized": false
+              },
+              {
+                "title": "Overlay menu interactions in Safari (@webkit)",
+                "line": 198,
+                "end": 238,
+                "suite": [
+                  "Navigation block - Frontend interactivity",
+                  "Overlay menu"
+                ],
+                "parameterized": false
+              }
+            ],
+            "matchedStatements": 19,
+            "matchedAssertions": 9,
+            "statements": [
+              19,
+              19
+            ],
+            "assertions": [
+              9,
+              9
+            ],
+            "strength": 140
+          }
+        ]
+      },
+      "file_warnings": {
+        "main": [],
+        "candidate": []
+      }
+    }
+  },
+  "findings": {
+    "public-05": "The primary run passed on main and failed on the candidate. Both repeats failed. The repeated recommendations omitted the observed starting state of the later archived-channel check. Both scanners returned the same pair and warnings. The candidate-only regression did not repeat.",
+    "public-11": "Both revisions failed both reviews. Reviewers identified the toast risk and omitted verification that the retained test also catches a stuck Run button. Both scanners returned the same pair and warnings.",
+    "public-17": "Both revisions passed both reviews and kept the WebKit registration. The candidate detected the identical callback pair that main missed."
+  }
+}

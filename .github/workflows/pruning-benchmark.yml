@@ -38,9 +38,20 @@ jobs:
             --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/pruning-comparison.json" \
             | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+      - name: Compare the same probes with component imports
+        run: |
+          echo '### With pinned Mattermost imports' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
+          trap 'echo "~~~" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          python benchmarks/pruning/runner.py evaluate --layer-imports \
+            --base "$RUNNER_TEMP/benchmark-base" --candidate . --out "$RUNNER_TEMP/with-imports" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pruning-comparison
-          path: ${{ runner.temp }}/pruning-comparison.json
+          path: |
+            ${{ runner.temp }}/pruning-comparison.json
+            ${{ runner.temp }}/with-imports/comparison.json
           if-no-files-found: warn

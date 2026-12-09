@@ -2,6 +2,8 @@
 
 Use the same pinned inputs to compare the base of a PR with the proposed change. The tool score measures what the local scanner finds and what the verifier accepts. The reviewer uses the selected checkout’s root `SKILL.md`. The review score measures what the agent recommends after it reads the source. A finding earns no credit for a safe removal by itself.
 
+The [seven-miss follow-up](results/scanner-misses/README.md) compares the scanner fixes with main on the original snapshot and the same tests with additional component imports. It also reports the two decisions that lost a passing grade in the blinded review.
+
 ## First comparison
 
 The first run compared `3189008` with `a991185` on December 9, 2026. Both revisions received the same source inputs. The reviewer and grader used `gpt-6.2-astra` in fresh sessions. Each answer was sampled once. These numbers describe this run.
@@ -33,7 +35,7 @@ python3 benchmarks/pruning/runner.py evaluate \
   --base "$run_dir/base" --candidate . --out "$run_dir/tools"
 ```
 
-Open `comparison.json` in the output directory. Each row shows the old and new result. The command exits with 0 for a complete comparison without regressions, 1 for a regression, and 2 for missing or invalid results. Known misses appear in the report. The GitHub Actions workflow runs this tool comparison on each PR and attaches the JSON.
+Open `comparison.json` in the output directory. Each row shows the old and new result. The command exits with 0 for a complete comparison without regressions, 1 for a regression, and 2 for missing or invalid results. Known misses appear in the report. Each PR runs these probes twice. The first run uses the original source snapshot. The second includes nine additional Mattermost files from the same upstream revision so the scanner can follow imports to native inputs, buttons, messages, and the translation provider. Both runs use the same test assertions and grading rules. The workflow attaches both reports. To reproduce the second run locally, add `--layer-imports` to `prepare` or `evaluate`. [Pinned imports](layer/imports.json)
 
 When a rule or the skill instructions change, include the agent review. Use a signed-in Codex CLI that supports named filesystem permissions and JSON output. Use the same model on both sides. The command starts fresh model sessions and consumes the model account's quota. For a release, include the twelve additional questions with `--release`.
 
