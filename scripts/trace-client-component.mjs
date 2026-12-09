@@ -132,7 +132,7 @@ function possiblePage(path, route) {
  * @typedef {{control: Selector, observation: Observation, route?: string, pageHeading?: Selector, fields?: import('./scan-e2e.mjs').FilledField[]} &
  *   ({action: 'click'|'inspect'} | {action: 'fill'|'blur', value: string})} Interaction
  * @typedef {{path: string, controlLine: number, handlerLine?: number, handlerPath?: string, setterLine?: number, setterPath?: string,
- *   rulePath: string, ruleLine: number, renderLine: number, renderPath?: string}} ComponentTrace
+ *   rulePath: string, ruleLine: number, renderLine: number, renderPath?: string, requirements?: string[]}} ComponentTrace
  */
 
 /**
@@ -140,17 +140,34 @@ function possiblePage(path, route) {
  * @param {Iterable<string>} componentPaths
  * @param {(path: string) => ts.SourceFile | undefined} getSource
  * @param {(specifier: string, importer: string) => string | undefined} resolve
- * @param {((text: string, sourcePath: string) => {key: string, path: string, importer: string} | undefined)} [findMessageId]
+ * @param {((text: string, sourcePath: string) => {key: string, path: string, importer?: string} | undefined)} [findMessageId]
+ * @param {ReturnType<typeof import('./scan-component-import.mjs').partialComponentImports>} [partialImport]
  * @returns {(interaction: Interaction) => ComponentTrace | undefined}
  */
-export function createComponentTrace(componentPaths, getSource, resolve, findMessageId) {
+export function createComponentTrace(componentPaths, getSource, resolve, findMessageId, partialImport) {
+  const inferred = new Set()
   const resolveImport = (source, specifier) => {
+    const path = resolve(specifier, source.fileName)
+    if (path) return getSource(path)
+    const local = partialImport?.(specifier, source.fileName)
+    if (local?.kind !== 'inferred') return
+    const target = getSource(local.path)
+    if (target) inferred.add(`Confirm that ${specifier} resolves to ${local.path}.`)
+    return target
+  }
+  resolveImport.missing = (source, specifier) => !resolve(specifier, source.fileName) &&
+    partialImport?.(specifier, source.fileName)?.kind === 'missing'
+  function record(trace) {
+    if (trace && inferred.size) trace.requirements = [...new Set([...(trace.requirements ?? []), ...inferred])]
+    return trace
+  }
+  const resolveKnown = (source, specifier) => {
     const path = resolve(specifier, source.fileName)
     return path ? getSource(path) : undefined
   }
   const reader = (source, state, value) => expression => {
     const constant = literal(expression)
-    return constant !== undefined ? constant : clientRenderValue({source, expression, state, value, resolveImport})?.value
+    return constant !== undefined ? constant : clientRenderValue({source, expression, state, value, resolveImport: resolveKnown})?.value
   }
   const paths = [...componentPaths], controls = []
   // Only screen-runner interactions need the additional React source index.
@@ -186,10 +203,18 @@ export function createComponentTrace(componentPaths, getSource, resolve, findMes
       for (const {path, source, widgets} of screenIndex()) {
         if (!possiblePage(path, interaction.route)) continue
         const hits = []
-        for (const form of [traceClassForm(source, interaction, resolveImport), traceSubmitGuard(source, interaction, resolveImport, findMessageId)])
+        for (const traceForm of [traceClassForm, traceSubmitGuard]) {
+          inferred.clear()
+          const form = record(traceForm(source, interaction, resolveImport, findMessageId))
           if (form) hits.push({path: form.path, controlLine: form.controlLine, trace: form})
-        for (const {owner, tags, states} of widgets)
-          hits.push(...widgetTraces(source, owner, tags, states, interaction, resolveImport))
+        }
+        for (const {owner, tags, states} of widgets) {
+          inferred.clear()
+          for (const hit of widgetTraces(source, owner, tags, states, interaction, resolveImport)) {
+            record(hit.trace)
+            hits.push(hit)
+          }
+        }
         for (const hit of hits) {
           const key = hit.path + ':' + hit.controlLine
           if (positions.has(key) && hit.pos !== undefined && positions.get(key).pos !== hit.pos) return
@@ -232,7 +257,7 @@ export function createComponentTrace(componentPaths, getSource, resolve, findMes
     for (const state of states) {
       const proof = traceClientHandler({
         source, handler, setter: state.setter, field: field?.name, event,
-        inputValue: 'value' in interaction ? interaction.value : undefined, otherSetters, initialValue: state.initial, resolveImport,
+        inputValue: 'value' in interaction ? interaction.value : undefined, otherSetters, initialValue: state.initial, resolveImport: resolveKnown,
       })
       if (!proof || proof.value === undefined || proof.value === state.initial) continue
       const calls = new Set(proof.setterCalls.map(call => call.expression))

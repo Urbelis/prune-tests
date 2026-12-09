@@ -85,6 +85,15 @@ function exported(source, name) {
   }
 }
 
+export function missingImport(name, resolveImport) {
+  const declaration = name && ts.isIdentifier(name) && binding(name.text, name)
+  if (!declaration || !(ts.isImportSpecifier(declaration) || ts.isImportClause(declaration))) return
+  const specifier = ts.findAncestor(declaration, ts.isImportDeclaration)?.moduleSpecifier
+  if (specifier && ts.isStringLiteralLike(specifier) && resolveImport.missing?.(name.getSourceFile(), specifier.text))
+    return specifier.text
+}
+
+
 function resolveDeclaration(node, resolveImport) {
   if (!node || !ts.isIdentifier(node)) return
   const b = binding(node.text, node)
@@ -244,6 +253,22 @@ export function nativeField(node, source, selector, resolveImport, read, priorNo
   return fieldMatch(node, resolveImport, read, selector, priorNode)
 }
 
+// Keep a possible accessible name separate from evaluated values. An unavailable
+// formatter can change the label, even when its input matches the browser test.
+const possibleName = Symbol('unverified accessible name')
+function formattedLabel(expression, env, resolveImport) {
+  let call = expression
+  if (ts.isIdentifier(call)) call = initializer(binding(call.text, call))
+  if (!call || !ts.isCallExpression(call) || !ts.isIdentifier(call.expression) || call.arguments.length !== 2 ||
+      readFieldValue(call.arguments[0], env, resolveImport) !== formatter) return
+  const specifier = missingImport(call.expression, resolveImport)
+  if (!specifier) return
+  const input = readFieldValue(call.arguments[1], env, resolveImport)
+  const name = typeof input === 'string' ? input : input?.defaultMessage
+  if (typeof name !== 'string' || !name || /[{}]/.test(name)) return
+  return {[possibleName]: name, requirement: `Confirm that ${specifier} formats the accessible name as ${JSON.stringify(name)}.`}
+}
+
 // An explicit ref can identify the field read by a submit handler without a text selector.
 export function emptyNativeRef(node, source, resolveImport) {
   if (!attr(node, 'ref')) return
@@ -272,10 +297,11 @@ function fieldMatch(node, resolveImport, read, selector, priorNode) {
       fields.push({path, line: row})
       return
     }
+    const label = values['aria-label'] ?? values.placeholder
     if (priorNode) {
       if (priorNode.path !== path || priorNode.line !== row) return
     } else {
-      const name = values['aria-label'] ?? values.placeholder
+      const name = label?.[possibleName] ?? label
       if (typeof name !== 'string' || !matches({name, role, label: name, tag: tag(opening), id: values.id,
         testId: values['data-testid'], nameAttr: values.name}, selector)) return
     }
@@ -284,7 +310,8 @@ function fieldMatch(node, resolveImport, read, selector, priorNode) {
     const enabledForInput = flags.includes(unknown) ? undefined : !values.disabled && !values.readOnly &&
       ![true, 'true'].includes(values['aria-disabled']) && ![true, 'true'].includes(values['aria-readonly']) &&
       (tag(opening) === 'textarea' || implicit === 'textbox' || type === 'password')
-    fields.push({path, line: row, type, enabledForInput, editable: writable ? enabledForInput : undefined})
+    fields.push({path, line: row, type, enabledForInput, editable: writable ? enabledForInput : undefined,
+      ...(label?.[possibleName] && !priorNode && {requirements: [label.requirement]})})
   }
   if (['input', 'textarea'].includes(tag(node))) collect(node, props)
   else {
@@ -317,7 +344,14 @@ function fieldMatch(node, resolveImport, read, selector, priorNode) {
       else if (ts.isJsxElement(body) || ts.isJsxSelfClosingElement(body) || ts.isJsxFragment(body)) {
         const opening = ts.isJsxElement(body) ? body.openingElement : body
         if (jsxTag(opening)) {
-          if (['input', 'textarea'].includes(tag(opening))) return collect(opening, attributes(opening, value))
+          if (['input', 'textarea'].includes(tag(opening))) {
+            const label = attr(opening, 'aria-label')
+            return collect(opening, attributes(opening, expression => {
+              const result = value(expression)
+              return result === unknown && selector && !priorNode && expression === label
+                ? formattedLabel(expression, env, resolveImport) ?? unknown : result
+            }))
+          }
           if (!/^[a-z]/.test(tag(opening)) || attributeNames(opening).some(n => !n || ['hidden','style','inert','disabled','aria-hidden','aria-disabled','dangerouslySetInnerHTML'].includes(n))) return
         }
         for (const child of ts.isJsxSelfClosingElement(body) ? [] : body.children) {
