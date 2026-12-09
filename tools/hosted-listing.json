@@ -1,12 +1,13 @@
 {
   "interface": {
-    "longDescription": "Review the JavaScript or TypeScript test files you choose to send. The scanner finds matching test bodies, shared setup, and other candidates for review. The fault checker reads two supplied Jest reports to confirm whether a surviving case caught the expected fault at the specified line. The tools analyze the files and reports on the hosted service and return findings without running project code.",
+    "longDescription": "Review the JavaScript or TypeScript files and reports you choose to send. Find tests with matching bodies or shared setup. Use StrykerJS reports to find Jest tests that catch the same mutants and check the effect of removing one test. Use Jest reports to confirm whether a surviving test caught the expected fault at the specified line. The hosted tools read supplied data without running project code.",
     "websiteURL": "https://github.com/Urbelis/prune-tests",
     "privacyPolicyURL": "https://prune-tests-mcp.vercel.app/privacy",
     "termsOfServiceURL": "https://prune-tests-mcp.vercel.app/terms",
     "defaultPrompt": [
       "Find duplicate checks in the test files I selected.",
-      "Use these two Jest reports to see whether the surviving test caught the expected fault."
+      "Use these two Jest reports to see whether the surviving test caught the expected fault.",
+      "Which Jest tests caught the same mutants in this StrykerJS report?"
     ]
   },
   "review": {
@@ -65,11 +66,11 @@
       ],
       "negative": [
         {
-          "description": "The caller wants a new test execution. Neither tool executes supplied project code. Explain that the user can run Jest locally and provide the JSON reports. Do not call either tool.",
+          "description": "The caller wants a new test run. The hosted tools read existing files and reports. Explain that the user can run Jest locally and provide the reports.",
           "prompt": "Run my test suite on your server and tell me its exit code."
         },
         {
-          "description": "The caller requests a repository write and a push. Both hosted tools analyze supplied data and cannot modify a checkout. Explain the limitation without calling either tool.",
+          "description": "The caller requests a repository write and a push. The hosted tools provide read-only analysis of supplied data. Explain the limitation without calling a tool.",
           "prompt": "Delete the redundant tests and push the changes to my release branch."
         },
         {

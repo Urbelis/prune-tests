@@ -1,6 +1,6 @@
 ---
 name: prune-tests
-description: Find test quality warnings and duplicate JS/TS tests, review checks for lower test layers, and verify proposed cuts with Jest reports.
+description: Find test quality warnings and duplicate JS/TS tests, review checks for lower test layers, and verify proposed cuts with Jest and StrykerJS reports.
 ---
 
 From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The scanner creates a fresh temporary index. Use its returned `indexPath` in `query --index "<indexPath>" --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Compare setup, inputs, assertions, and the behavior of the survivor before recommending a cut. Use the inventory view to inspect browser and integration suites for moves the scanner missed.
@@ -12,6 +12,12 @@ Review the assertion that can move. A unit test can cover a rule in isolation. U
 A `layer-overlap` row points to an existing lower test. A `layer-review` row suggests where to look for or write one. Trace the input, actor, state, and outcome through the implementation, including client validation and service decisions. Before removing an assertion, run both tests against the same relevant fault. Confirm both catch it and pass after restoration. If the replacement is missing or unverified, keep the original and report the proposed test.
 
 For each `observed-navigation` finding, use its `editBoundary`. Keep the caller, rendered assertions, and the original sequence. Arm the wait, perform the action, and await the same method and URL. A reload must still observe its own request. For a shared helper, check every caller. Remove only the listed comparisons you can trace to the active mock at each call. Keep uncertain comparisons. Check the proposed patch in an isolated checkout with `node <skill-dir>/scripts/scan.mjs check-edit --index <before-index> --repo <edited-checkout> --path <candidate-path> --line <call-line>`. A rejected edit needs revision.
+
+When a Jest project has a StrykerJS report or the user requests mutation testing, use Stryker's Jest runner and JSON reporter with `disableBail: true` and `incremental: false`. Save a fresh baseline. Review groups whose tests killed the same nonempty set of mutants. Read the source and assertions. Keep both tests if a relevant fault or input distinguishes them.
+
+To verify a proposed cut, remove only that test in a temporary checkout. Run healthy Jest and Stryker again with the same targets and settings. Compare the reports using the exact test paths and full names. If verification passes, replay the returned mutant from the baseline report on the reduced suite. If several tests kill that mutant, run the named survivor on its own for the fault check. Confirm the expected assertion fails, restore the source, and rerun the healthy suite. Recommend the cut only when these checks pass.
+
+Use `node <skill-dir>/scripts/scan.mjs stryker candidates --before REPORT` for groups and `stryker verify` for the cut. See `--help` for selectors. Run `scripts/check_fault.py` on the fault and restored Jest reports.
 
 For Jest evidence, use `scripts/check_cuts.py --help` and `scripts/check_fault.py --help`.
 

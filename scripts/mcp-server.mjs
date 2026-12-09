@@ -7,11 +7,12 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 
 export function createToolServer({
-  toolDefinitions, scanTests, verifyFault, ToolInputError, allowLocalPaths = false, pythonDir,
+  toolDefinitions, scanTests, verifyFault, reviewStryker, ToolInputError, allowLocalPaths = false, pythonDir,
 }) {
   const handlers = new Map([
     ['scan_tests', scanTests],
     ['verify_fault', verifyFault],
+    ['review_stryker', reviewStryker],
   ])
   const server = new Server({ name: 'prune-tests', version: '0.4.1' }, { capabilities: { tools: {} } })
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolDefinitions }))

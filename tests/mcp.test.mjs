@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -7,10 +8,44 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import handleMcp from '../api/mcp.js'
+import { removed, strykerJson, survivor } from './fixtures/stryker.mjs'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
 
-test('a fresh stdio client lists both tools and verifies positive and negative controls', async t => {
+async function checkStryker(client, localDirectory) {
+  const call = (args) => client.callTool({ name: 'review_stryker', arguments: args })
+  const beforeJson = strykerJson([removed, survivor]), afterJson = strykerJson([survivor])
+  const candidates = { mode: 'candidates', beforeJson, offset: 1, limit: 1 }
+  const verify = { mode: 'verify', beforeJson, afterJson, removed, survivor }
+  const found = await call(candidates)
+  assert.ok(!found.isError, JSON.stringify(found.content))
+  assert.equal(found.structuredContent.pairCount, 1)
+  assert.deepEqual(found.structuredContent.groups[0].tests, [survivor])
+  const verified = await call(verify)
+  assert.ok(!verified.isError, JSON.stringify(verified.content))
+  assert.equal(verified.structuredContent.verified, true)
+  assert.equal((await call({ ...verify, afterJson: beforeJson })).structuredContent.verified, false)
+  assert.equal((await call({ ...candidates, beforeJson: '{' })).isError, true)
+  assert.equal((await call({ ...candidates, beforeJson: '{}' })).isError, true)
+  if (localDirectory) {
+    const beforePath = path.join(localDirectory, 'before.json'), afterPath = path.join(localDirectory, 'after.json')
+    await Promise.all([writeFile(beforePath, beforeJson), writeFile(afterPath, afterJson)])
+    const paths = await call({ mode: 'verify', beforePath, afterPath, removed, survivor })
+    assert.deepEqual(paths.structuredContent, verified.structuredContent)
+  } else {
+    const denied = await call({ mode: 'candidates', beforePath: '/private/report.json' })
+    assert.equal(denied.isError, true)
+    assert.match(denied.content[0].text, /Local paths/)
+    const { tools } = await client.listTools()
+    const spec = tools.find(tool => tool.name === 'review_stryker')
+    assert.equal(spec.annotations.readOnlyHint, true)
+    assert.doesNotMatch(JSON.stringify(spec.inputSchema), /beforePath|afterPath/)
+  }
+}
+
+test('a fresh stdio client lists the shipped tools and verifies positive and negative controls', async t => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'prune tests MCP '))
   t.after(() => rm(temp, { recursive: true, force: true }))
   const archive = path.join(temp, 'plugin.zip')
@@ -23,7 +58,7 @@ test('a fresh stdio client lists both tools and verifies positive and negative c
   t.after(() => client.close())
 
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['scan_tests', 'verify_fault'])
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['review_stryker', 'scan_tests', 'verify_fault'])
   for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, true)
 
   async function call(name, args) {
@@ -80,4 +115,22 @@ test('a fresh stdio client lists both tools and verifies positive and negative c
     assert.equal((await call('verify_fault', { ...identity, ...pair })).verified, true)
     assert.equal((await call('verify_fault', { ...identity, ...pair, line: 9 })).verified, false)
   }
+  await checkStryker(client, temp)
+})
+
+test('the hosted HTTP endpoint reviews inline Stryker reports and rejects local paths', async t => {
+  const server = createServer(async (req, res) => {
+    const chunks = []
+    for await (const chunk of req) chunks.push(chunk)
+    req.body = Buffer.concat(chunks).toString('utf8')
+    await handleMcp(req, res)
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const client = new Client({ name: 'hosted-test', version: '1' })
+  t.after(async () => {
+    await client.close()
+    await new Promise(resolve => server.close(resolve))
+  })
+  await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${server.address().port}/mcp`)))
+  await checkStryker(client)
 })

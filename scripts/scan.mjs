@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { runStryker } from './stryker-cli.mjs'
 import { testWarnings } from './scan-warnings.mjs'
 import { playwrightFixtureResolver } from './scan-fixtures.mjs'
 import { unsuppressedWarnings } from './warning-suppressions.mjs'
@@ -592,6 +593,10 @@ const help = `Scan tracked JavaScript and TypeScript without running project cod
       [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
 
+  node scripts/scan.mjs stryker candidates --before REPORT [--offset N] [--limit N]
+  node scripts/scan.mjs stryker verify --before BASELINE --after AFTER
+      --remove-file FILE --remove-name TITLE --keep-file FILE --keep-name TITLE
+
 --paths takes a JSON array of repository-relative paths. A shared module also matches
 its importing specs. --details adds test titles, suite names, lines and calls to inventory.
 Candidate kinds: ${candidateKinds.join(', ')}.
@@ -699,6 +704,7 @@ function main(argv) {
     return
   }
   const [command, ...args] = argv
+  if (command === 'stryker') return runStryker(args)
   const opts = Object.fromEntries(
     ['repo', 'out', 'index', 'view', 'runner', 'kind', 'level', 'paths', 'offset', 'limit', 'path', 'line'].map(
       (name) => [name, { type: 'string' }]
@@ -762,7 +768,7 @@ function main(argv) {
         })
       )
     )
-  } else throw new Error('Expected index, query, or check-edit. See --help.')
+  } else throw new Error('Expected index, query, check-edit, or stryker. See --help.')
 }
 
 const entry = process.argv[1]

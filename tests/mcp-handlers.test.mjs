@@ -7,6 +7,7 @@ import test from 'node:test'
 import {
   callScan,
   hostedToolDefinitions,
+  reviewStryker,
   scanTests,
   ToolInputError,
   verifyFault,
@@ -197,9 +198,9 @@ test('checkout warnings recognize runner scripts from tracked package files', as
 })
 
 test('hosted tools reject host paths, ambiguous input, and input over their budgets', async () => {
-  assert.equal(hostedToolDefinitions.length, 2)
+  assert.equal(hostedToolDefinitions.length, 3)
   for (const spec of hostedToolDefinitions) {
-    for (const name of ['repo', 'restoredPath', 'faultPath'])
+    for (const name of ['repo', 'restoredPath', 'faultPath', 'beforePath', 'afterPath'])
       assert.ok(!(name in spec.inputSchema.properties))
   }
   await assert.rejects(callScan({ repo: '/some/project' }, { allowLocalPaths: true }), /Local paths/)
@@ -226,6 +227,24 @@ test('hosted tools reject host paths, ambiguous input, and input over their budg
   const invalid = await callScan({ files: [file('broken.test.ts', 'test((')] })
   assert.equal(invalid.diagnosticFiles, 1)
   assert.equal(invalid.total, 0)
+})
+
+test('Stryker review enforces mode arguments, report size, and regular file selection', async (t) => {
+  const root = temp(t)
+  const original = path.join(root, 'report.json'), link = path.join(root, 'link.json')
+  fs.writeFileSync(original, '{}')
+  fs.symlinkSync(original, link)
+  for (const [args, error] of [
+    [{ beforeJson: '{}' }, /mode/],
+    [{ mode: 'candidates', afterJson: '{}' }, /argument/],
+    [{ mode: 'candidates', beforeJson: '{}', beforePath: original }, /one source/],
+    [{ mode: 'candidates', beforePath: link }, /symbolic link/],
+    [{ mode: 'candidates', beforePath: 'relative.json' }, /absolute path/],
+    [{ mode: 'candidates', beforeJson: 'é'.repeat(1024 ** 2 + 1) }, /2 MiB/],
+    [{ mode: 'candidates', beforeJson: '{}', offset: -1 }, /offset/],
+    [{ mode: 'candidates', beforeJson: '{}', limit: 21 }, /limit/],
+    [{ mode: 'verify', beforeJson: '{}', limit: 1 }, /argument/],
+  ]) await assert.rejects(reviewStryker(args, { allowLocalPaths: true }), error)
 })
 
 const identity = {
