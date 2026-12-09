@@ -119,7 +119,15 @@ footer { border-top: 1px solid var(--line); }
   .footer-inner nav { gap: 1rem; }
 }
 @media (max-width: 23rem) {
+  .masthead-inner { gap: .35rem; }
+  .masthead .brand { font-size: 1.125rem; }
+  .masthead nav a { font-size: .88rem; }
   .hero-copy > p { font-size: 1rem; letter-spacing: -.01em; }
-  .masthead nav { gap: .6rem; }
+  .masthead nav { gap: .35rem; }
   .masthead .code-symbol { display: none; }
+}
+nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .26em; }
+@media (max-width: 27rem) {
+  .masthead .repo-link { display: none; }
+  .footer-inner nav { flex-wrap: wrap; gap: .65rem 1rem; }
 }
