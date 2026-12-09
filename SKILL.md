@@ -11,6 +11,10 @@ Review the assertion that can move. A unit test can cover a rule in isolation. U
 
 A `layer-overlap` row points to an existing lower test. A `layer-review` row suggests where to look for or write one. Trace the input, actor, state, and outcome through the implementation, including client validation and service decisions. Before removing an assertion, run both tests against the same relevant fault. Confirm both catch it and pass after restoration. If the replacement is missing or unverified, keep the original and report the proposed test.
 
+For each frontend E2E assertion, trace what determines the result and cite the source lines. For an interaction, follow the control, its handler, any helpers, the state change, and the rendered result. For a render-only check, trace the props or state that select what appears. If the component can reproduce the result with local inputs, propose a component test with the same interaction and assertion. Use fixture data for a request that only prepares the screen. Keep a separate check when the test also verifies that the page receives the real data. If a service response decides the outcome, retain coverage of that boundary. Keep separate checks for routing, persistence, or browser behavior that the component test cannot exercise.
+
+A `client-interaction` finding includes the control, handler, state update, and render locations. Apply the same review to browser tests in the inventory when their syntax or framework has no automatic trace. If a dependency is unresolved, inspect the missing source or rerun the interaction with the relevant response withheld. Require evidence that the asserted behavior still works before proposing the move.
+
 For each `observed-navigation` finding, use its `editBoundary`. Keep the caller, rendered assertions, and the original sequence. Arm the wait, perform the action, and await the same method and URL. A reload must still observe its own request. For a shared helper, check every caller. Remove only the listed comparisons you can trace to the active mock at each call. Keep uncertain comparisons. Check the proposed patch in an isolated checkout with `node <skill-dir>/scripts/scan.mjs check-edit --index <before-index> --repo <edited-checkout> --path <candidate-path> --line <call-line>`. A rejected edit needs revision.
 
 When a Jest project has a StrykerJS report or the user requests mutation testing, use Stryker's Jest runner and JSON reporter with `disableBail: true` and `incremental: false`. Save a fresh baseline. Review groups whose tests killed the same nonempty set of mutants. Read the source and assertions. Keep both tests if a relevant fault or input distinguishes them.
@@ -19,15 +23,19 @@ To verify a proposed cut, remove only that test in a temporary checkout. Run hea
 
 Use `node <skill-dir>/scripts/scan.mjs stryker candidates --before REPORT` for groups and `stryker verify` for the cut. See `--help` for selectors. Run `scripts/check_fault.py` on the fault and restored Jest reports.
 
+For a terminal report, run `pyramid snapshot --repo .` with the scanner before and after the prune. Save each JSON result outside the checkout. Compare them with `pyramid --before BEFORE.json --after AFTER.json`.
+
 For Jest evidence, use `scripts/check_cuts.py --help` and `scripts/check_fault.py --help`.
 
 ## Run overview
 
-Before editing, note existing changes in the files you will touch. End each run with a short review in chat.
+Before an approved prune, capture test counts for the whole repository, including untouched packages and suites. Repeat the inventory after the edit. Use the same repository, counting unit, and discovery rules on both sides. For JS/TS, the default pyramid snapshot starts at the Git root. For other languages or custom test discovery, use complete runner inventories in a common unit. If the edit already happened, recover the baseline from the original worktree state or a matching saved inventory. End each run with a short review in chat.
 
 - State what you reviewed, what this run changed, and any limits. For a read-only audit, say that no tests changed.
 - For each cut or move, name the file, the affected assertion, and the test that keeps covering it. Report the checks you ran and their results.
 - Identify checks to keep and why. If evidence is missing, say what would establish coverage.
+
+After an applied prune, show the whole repository’s Before and After pyramids side by side, even when counts stayed the same. Print them in the terminal or in a fenced text block in chat before the decision. Use the pyramid command or pass repository totals to `render_pyramid`. Name the scope and counting unit. Include measured cases with an unresolved layer in `unclassified`. Use `null` for an unmeasured count. If only a subset is available, label its limits and say which repository totals are unknown. For a read-only proposal, reserve the chart for the completed change.
 
 Finish with a separate **Decision** line. For a proposal, say “Approve removing or moving [specific check].” For an applied edit, say “Review the diff in [file] for [specific change]” and link it when available. If there is no action, say “Nothing to approve.”
 
@@ -35,6 +43,6 @@ Finish with a separate **Decision** line. For a proposal, say “Approve removin
 
 When drafting a PR, read the target repository's contribution guidelines and applicable PR template. Keep the required sections and place the evidence in them. If the repository gives no format, use **Change**, **Test layers**, and **Evidence**.
 
-Credit Prune Tests in the description. Show the test pyramid before and after this PR in a compact chart or table. Label the scope and use measured test counts by layer. If totals are unavailable, show verified changes by layer and label unknowns.
+Credit Prune Tests in the description. Show the repository’s Before and After pyramids side by side. Label the scope and use measured test counts by layer. If totals are unavailable, show verified changes by layer and label unknowns.
 
 For each cut, consolidation, or move, name the fault, the test that still catches it, and the behavior that stays covered. Report the test results and any gaps in the evidence.

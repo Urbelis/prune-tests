@@ -99,6 +99,21 @@ test('a hosted review lead asks for a replacement without naming a survivor', as
   assert.equal(row.lower, undefined)
 })
 
+test('the inventory lists a browser suite even when its component source is missing', async () => {
+  const files = [file('form.spec.ts', `import { test, expect } from '@playwright/test'
+    test('opens the panel', async ({page}) => {
+      await page.getByRole('button', {name:'More'}).click()
+      await expect(page.getByTestId('panel')).toBeVisible()
+    })`)]
+  for (const scan of [scanTests, callScan]) {
+    assert.equal((await scan({ files })).total, 0)
+    const inventory = await scan({ files, view: 'inventory' })
+    assert.equal(inventory.total, 1)
+    assert.equal(inventory.rows[0].path, 'form.spec.ts')
+    assert.equal(inventory.rows[0].caseCount, 1)
+  }
+})
+
 function temp(t) {
   const result = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'prune-handler-')))
   t.after(() => fs.rmSync(result, { recursive: true, force: true }))
@@ -198,7 +213,7 @@ test('checkout warnings recognize runner scripts from tracked package files', as
 })
 
 test('hosted tools reject host paths, ambiguous input, and input over their budgets', async () => {
-  assert.equal(hostedToolDefinitions.length, 3)
+  assert.deepEqual(hostedToolDefinitions.map(tool => tool.name).sort(), ['render_pyramid', 'review_stryker', 'scan_tests', 'verify_fault'])
   for (const spec of hostedToolDefinitions) {
     for (const name of ['repo', 'restoredPath', 'faultPath', 'beforePath', 'afterPath'])
       assert.ok(!(name in spec.inputSchema.properties))

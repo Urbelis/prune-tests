@@ -4,11 +4,13 @@ description: Find test quality warnings and duplicate JS/TS tests, review checks
 ---
 ## Run overview
 
-Before editing, note existing changes in the files you will touch. End each run with a short review in chat.
+Before an approved prune, capture test counts for the whole repository, including untouched packages and suites. Repeat the inventory after the edit. Use the same repository, counting unit, and discovery rules on both sides. For JS/TS, the default pyramid snapshot starts at the Git root. For other languages or custom test discovery, use complete runner inventories in a common unit. If the edit already happened, recover the baseline from the original worktree state or a matching saved inventory. End each run with a short review in chat.
 
 - State what you reviewed, what this run changed, and any limits. For a read-only audit, say that no tests changed.
 - For each cut or move, name the file, the affected assertion, and the test that keeps covering it. Report the checks you ran and their results.
 - Identify checks to keep and why. If evidence is missing, say what would establish coverage.
+
+After an applied prune, show the whole repository’s Before and After pyramids side by side, even when counts stayed the same. Print them in the terminal or in a fenced text block in chat before the decision. Use the pyramid command or pass repository totals to `render_pyramid`. Name the scope and counting unit. Include measured cases with an unresolved layer in `unclassified`. Use `null` for an unmeasured count. If only a subset is available, label its limits and say which repository totals are unknown. For a read-only proposal, reserve the chart for the completed change.
 
 Finish with a separate **Decision** line. For a proposal, say “Approve removing or moving [specific check].” For an applied edit, say “Review the diff in [file] for [specific change]” and link it when available. If there is no action, say “Nothing to approve.”
 
@@ -16,13 +18,17 @@ Finish with a separate **Decision** line. For a proposal, say “Approve removin
 
 When drafting a PR, read the target repository's contribution guidelines and applicable PR template. Keep the required sections and place the evidence in them. If the repository gives no format, use **Change**, **Test layers**, and **Evidence**.
 
-Credit Prune Tests in the description. Show the test pyramid before and after this PR in a compact chart or table. Label the scope and use measured test counts by layer. If totals are unavailable, show verified changes by layer and label unknowns.
+Credit Prune Tests in the description. Show the repository’s Before and After pyramids side by side. Label the scope and use measured test counts by layer. If totals are unavailable, show verified changes by layer and label unknowns.
 
 For each cut, consolidation, or move, name the fault, the test that still catches it, and the behavior that stays covered. Report the test results and any gaps in the evidence.
 
 ## Audit
 
 Use `scan_tests` on the selected checkout or files. Compare setup, inputs, and outcomes. A `layer-overlap` row identifies a possible lower test. A `layer-review` row suggests a replacement to find or write. Move isolated rules to unit tests and interactions between components to integration tests. Keep distinct browser or integration wiring. Before a cut, confirm both tests catch the same fault and pass after restoration. Use `verify_fault` for the surviving Jest assertion.
+
+For each frontend E2E assertion, trace what determines the result and cite the source lines. For an interaction, follow the control, its handler, any helpers, the state change, and the rendered result. For a render-only check, trace the props or state that select what appears. If the component can reproduce the result with local inputs, propose a component test with the same interaction and assertion. Use fixture data for a request that only prepares the screen. Keep a separate check when the test also verifies that the page receives the real data. If a service response decides the outcome, retain coverage of that boundary. Keep separate checks for routing, persistence, or browser behavior that the component test cannot exercise.
+
+A `client-interaction` finding includes the control, handler, state update, and render locations. Use `scan_tests` with `view: "inventory"` to find browser suites without automatic findings. Trace their assertions in the selected source files. If a dependency is unresolved, inspect the missing source or rerun the interaction with the relevant response withheld. Require evidence that the asserted behavior still works before proposing the move.
 
 When a Jest project has a StrykerJS report or the user requests mutation testing, use Stryker's Jest runner and JSON reporter with `disableBail: true` and `incremental: false`. Save a fresh baseline. Review groups whose tests killed the same nonempty set of mutants. Read the source and assertions. Keep both tests if a relevant fault or input distinguishes them.
 
@@ -40,3 +46,5 @@ node "$plugin_dir/server/index.cjs" scan query --index "<returned indexPath>" --
 ```
 
 Page through the inventory and inspect browser and integration suites even when no pair appears. For an `observed-navigation` edit, keep the observer, action, completion, and rendered behavior. Remove only comparisons traced to the active mock. Use the bundled `scan check-edit` command to check the patch. Run `python3 "$plugin_dir/server/check_cuts.py" --help` for Jest cut plans.
+
+Use the bundled `scan pyramid snapshot --repo .` command before and after the prune. Pass the saved snapshots to `scan pyramid --before BEFORE.json --after AFTER.json`.

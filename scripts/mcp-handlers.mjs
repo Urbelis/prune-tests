@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { buildSourceIndex, candidateKinds, queryIndex, warningKinds, warningLevels } from './scan.mjs'
 import { findStrykerCandidates, parseStrykerReport, StrykerReportError } from './stryker-report.mjs'
 import { verifyStrykerCut } from './stryker-cut.mjs'
+import { pyramidLayers } from './pyramid.mjs'
 
 const KiB = 1024
 const MiB = KiB * KiB
@@ -39,8 +40,8 @@ const fileArray = {
 const page = {
   view: {
     type: 'string',
-    enum: ['candidates', 'warnings'],
-    description: 'Defaults to pruning candidates. Select warnings for test quality findings.',
+    enum: ['candidates', 'warnings', 'inventory'],
+    description: 'Defaults to pruning candidates. Select warnings for test quality findings or inventory to inspect suites without candidates.',
   },
   kind: {
     type: 'string',
@@ -62,6 +63,12 @@ const faultFields = {
   message: string('Expected matcher message fragment or exact query diagnostic.', 4096),
 }
 const requiredFault = ['restoredRoot', 'faultRoot', 'suite', 'name', 'line', 'message']
+const layerCounts = {
+  type: 'object', additionalProperties: false,
+  properties: Object.fromEntries([...pyramidLayers, 'unclassified'].map(layer => [
+    layer, { type: ['integer', 'null'], minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+  ])),
+}
 
 function descriptors(hosted) {
   const sources = hosted ? { files: fileArray } : { files: fileArray, repo: absolutePath }
@@ -72,12 +79,21 @@ function descriptors(hosted) {
   }
   return [
     {
+      name: 'render_pyramid',
+      description: 'Draw side-by-side Before and After ASCII test pyramids from measured repository-wide counts. Include untouched suites. Include counted tests with an unresolved layer in unclassified. Use null for an unmeasured count. Label the scope and counting unit. Returns plain text.',
+      inputSchema: {
+        type: 'object', additionalProperties: false, required: ['scope', 'before', 'after'],
+        properties: { scope: string('Scope and counting unit of both measurements.', 512), before: layerCounts, after: layerCounts },
+      },
+      annotations,
+    },
+    {
       name: 'scan_tests',
       description:
         (hosted
           ? 'Select only files intended for the Prune Tests hosted service. It receives their full contents. '
           : 'Read selected JavaScript or TypeScript files or a local Git checkout. ') +
-        'Find duplicates and possible moves from end-to-end to integration or unit, or from integration to unit. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
+        'Find duplicates and possible moves from end-to-end to component, integration, or unit tests, or from integration to unit tests. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
       inputSchema: {
         type: 'object',
         additionalProperties: false,
@@ -391,6 +407,7 @@ function candidate(row) {
       abbreviated: true, pattern: evidence.pattern,
       higherLine: evidence.higherLine, lowerLine: evidence.lowerLine,
       setupLine: evidence.setupLine, assertionLine: evidence.assertionLine,
+      ...(evidence.trace ? { trace: evidence.trace } : {}),
     }
     return {
       ...summary, fromLayer, toLayer, reviewOnly: true, evidence: compact,
@@ -444,7 +461,8 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
   requireInput(keys(args, ['files', 'repo', 'view', 'kind', 'level', 'offset', 'limit']), 'Unknown scan argument.')
   const { offset = 0, limit = 20, view = 'candidates', kind, level } = args
   requirePage(offset, limit)
-  requireInput(['candidates', 'warnings'].includes(view), 'Select the candidates or warnings view.')
+  requireInput(['candidates', 'warnings', 'inventory'].includes(view), 'Select the candidates, warnings, or inventory view.')
+  requireInput(view !== 'inventory' || kind === undefined, 'Use kind with the candidates or warnings view.')
   const kinds = view === 'warnings' ? warningKinds : candidateKinds
   requireInput(kind === undefined || kinds.includes(kind), 'Select a supported kind for this view.')
   requireInput(
@@ -466,16 +484,16 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
       parsedSources: index.parsedSources,
       ...(local ? { missingTrackedSources: snapshot.missingTrackedSources } : {}),
       diagnosticFiles: index.diagnostics.length,
-      ...(view === 'warnings' ? { view } : {}),
+      ...(view !== 'candidates' ? { view } : {}),
       ...(warningCounts ? { warningCounts } : {}),
       total,
       counts,
       offset,
       limit,
       more,
-      rows: view === 'warnings' ? rows : rows.map(candidate),
+      rows: view === 'candidates' ? rows.map(candidate) : rows,
       scope:
-        view === 'warnings'
+        view === 'inventory' ? 'Test files and declaration counts in the selected sources.' : view === 'warnings'
           ? 'Warnings describe patterns in the selected source files. Review each location before editing.'
           : 'Static candidates from selected sources and their relative imports. Package aliases and external runner settings are outside this scan.',
     }

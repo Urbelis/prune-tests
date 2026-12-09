@@ -45,7 +45,7 @@ async function checkStryker(client, localDirectory) {
   }
 }
 
-test('a fresh stdio client lists the shipped tools and verifies positive and negative controls', async t => {
+test('a fresh stdio client lists the installed tools and verifies positive and negative controls', async t => {
   const temp = await mkdtemp(path.join(os.tmpdir(), 'prune tests MCP '))
   t.after(() => rm(temp, { recursive: true, force: true }))
   const archive = path.join(temp, 'plugin.zip')
@@ -58,8 +58,20 @@ test('a fresh stdio client lists the shipped tools and verifies positive and neg
   t.after(() => client.close())
 
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['review_stryker', 'scan_tests', 'verify_fault'])
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['render_pyramid', 'review_stryker', 'scan_tests', 'verify_fault'])
   for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, true)
+
+  const measured = { scope: 'Repository tests (declarations)',
+    before: { e2e: 7, unclassified: 2 }, after: { e2e: 6, unclassified: 2 } }
+  const pyramid = await client.callTool({ name: 'render_pyramid', arguments: measured })
+  assert.ok(!pyramid.isError)
+  assert.equal(pyramid.content[0].text, pyramid.structuredContent.pyramid)
+  assert.match(pyramid.content[0].text, /^\s*Before\s+After$/m)
+  assert.match(pyramid.content[0].text, /E2E[^\n]*-1/)
+  assert.match(pyramid.content[0].text, /^Unclassified\s*\|\s*2\s*\|\s*2\s*\|\s*0$/m)
+  assert.match(pyramid.content[0].text, /\? = unknown/)
+  const invalid = await client.callTool({ name: 'render_pyramid', arguments: { ...measured, before: { e2e: -1 } } })
+  assert.equal(invalid.isError, true)
 
   async function call(name, args) {
     const reply = await client.callTool({ name, arguments: args })

@@ -1,6 +1,6 @@
 {
   "interface": {
-    "longDescription": "Review the JavaScript or TypeScript files and reports you choose to send. Find tests with matching bodies or shared setup. Use StrykerJS reports to find Jest tests that catch the same mutants and check the effect of removing one test. Use Jest reports to confirm whether a surviving test caught the expected fault at the specified line. The hosted tools read supplied data without running project code.",
+    "longDescription": "Review the JavaScript or TypeScript files and reports you choose to send. Find tests with matching bodies or shared setup. Trace browser assertions to component or service code. Use StrykerJS reports to find Jest tests that catch the same mutants and verify a proposed cut. Use Jest reports to confirm where the survivor caught a fault. Compare repository-wide test pyramids side by side from measured counts. The hosted tools read the supplied data without running project code.",
     "websiteURL": "https://github.com/Urbelis/prune-tests",
     "privacyPolicyURL": "https://prune-tests-mcp.vercel.app/privacy",
     "termsOfServiceURL": "https://prune-tests-mcp.vercel.app/terms",
@@ -66,11 +66,11 @@
       ],
       "negative": [
         {
-          "description": "The caller wants a new test run. The hosted tools read existing files and reports. Explain that the user can run Jest locally and provide the reports.",
+          "description": "The caller wants a new test execution. The tools do not execute supplied project code. Explain that the user can run Jest locally and provide the JSON reports. No tool call is needed.",
           "prompt": "Run my test suite on your server and tell me its exit code."
         },
         {
-          "description": "The caller requests a repository write and a push. The hosted tools provide read-only analysis of supplied data. Explain the limitation without calling a tool.",
+          "description": "The caller requests a repository write and a push. The hosted tools read the supplied data. Explain that editing and pushing require a checkout.",
           "prompt": "Delete the redundant tests and push the changes to my release branch."
         },
         {
