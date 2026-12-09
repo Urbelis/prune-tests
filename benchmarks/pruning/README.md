@@ -4,6 +4,8 @@ Use the same pinned inputs to compare the base of a PR with the proposed change.
 
 The [seven-miss follow-up](results/scanner-misses/README.md) compares the scanner fixes with main on the original snapshot and the same tests with additional component imports. It also reports the two decisions that lost a passing grade in the blinded review.
 
+The [duplicate-review follow-up](results/duplicate-decisions/README.md) records the fixes for shared state and assertions inside action helpers, the earlier failed attempts, and the final full blinded comparison.
+
 ## First comparison
 
 The first run compared `3189008` with `a991185` on December 9, 2026. Both revisions received the same source inputs. The reviewer and grader used `gpt-6.2-astra` in fresh sessions. Each answer was sampled once. These numbers describe this run.
