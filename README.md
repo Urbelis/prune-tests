@@ -103,6 +103,25 @@ After reviewing both proposals, you can approve just one.
 
 Ask the agent to rerun the affected tests, then inspect the edit with `git diff -- tests/stay.test.ts`.
 
+Which frontend checks need a full E2E test? A button that opens a panel and a form that rejects an input can both be tested at the component level when local state determines what the user sees. A username availability message that depends on a service reply still needs coverage of that service interaction.
+
+For supported Playwright and React cases, the scanner matches the tested control to its JSX event handler, follows the state update, and locates the element the test checks. It can follow supported synchronous helpers in relative imports. The finding links those steps to source lines. Changing the language of the UI does not change the rule. Include the browser test, component source, and relevant helpers when scanning selected files. If the source is missing or the path is ambiguous, the agent can investigate the test from the inventory.
+
+<details>
+<summary>Run the scanner from the command line</summary>
+
+Set `skill_dir` to the installed `prune-tests` folder. Run these commands from the repository under review.
+
+```sh
+scanner="$skill_dir/scripts/scan.mjs"
+index="$(mktemp -d)/index.json"
+node "$scanner" index --repo . --out "$index"
+node "$scanner" query --index "$index" --view candidates
+node "$scanner" query --index "$index" --view warnings
+```
+
+</details>
+
 ### See how the test pyramid changed
 
 After a prune, the agent shows the whole repository’s Before and After pyramids side by side. In this four-package example, two E2E declarations were removed and one component test was added. The other packages stayed in the count.
@@ -143,21 +162,6 @@ node "$scanner" pyramid --before "$report/before.json" --after "$report/after.js
 Each snapshot counts recognized JS/TS test declarations from the Git root. It includes untouched packages and new, nonignored tests. It skips dependencies and generated output. Skipped tests count once, and each parameterized declaration counts once. An explicit layer in a test path, such as `tests/unit/` or `.component.test.tsx`, assigns its layer. Ambiguous cases appear under `Unclassified` and count toward the total.
 
 For other languages or custom test discovery, use complete runner inventories with the same counting unit before and after. Pass the counts to `pyramid --counts counts.json` or the agent tool `render_pyramid`. Include the scope and unit, and use `null` for an unmeasured count. For a selected-file comparison, pass the same `--manifest FILE` to both snapshots. The manifest contains a `scope` label and a `files` object that maps each JS/TS path to its layer.
-
-</details>
-
-<details>
-<summary>Run the scanner from the command line</summary>
-
-Set `skill_dir` to the installed `prune-tests` folder. Run these commands from the repository under review.
-
-```sh
-scanner="$skill_dir/scripts/scan.mjs"
-index="$(mktemp -d)/index.json"
-node "$scanner" index --repo . --out "$index"
-node "$scanner" query --index "$index" --view candidates
-node "$scanner" query --index "$index" --view warnings
-```
 
 </details>
 

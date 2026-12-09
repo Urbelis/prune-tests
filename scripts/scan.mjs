@@ -10,6 +10,7 @@ import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { createComponentTrace } from './trace-client-component.mjs'
 import { testWarnings } from './scan-warnings.mjs'
 import { playwrightFixtureResolver } from './scan-fixtures.mjs'
 import { unsuppressedWarnings } from './warning-suppressions.mjs'
@@ -327,6 +328,9 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   const isFixtureTest = playwrightFixtureResolver(read, resolve)
   let pairBudget = 50000
   const layerCases = [],
+    interactions = [],
+    components = [],
+    implementationFiles = new Set(),
     parsedSources = new Set()
   const tests = [],
     helpers = [],
@@ -368,6 +372,11 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     const isNamed = namedSpec.test(filename)
     if (isNamed) named.add(filename)
     const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
+    if (!isNamed && !result.cases.length && !importedRunners.size &&
+        !/(?:^|\/)(?:__tests__|__mocks__|__fixtures__|fixtures|node_modules|tests?|e2e|stories|\.storybook)(?:\/|$)|\.(?:stories|story|spec|test|cy|d)\.[^.]+$/i.test(filename)) {
+      implementationFiles.add(filename)
+      if (/<(?:input|textarea|button)\b/.test(content)) components.push(filename)
+    }
     if (!isNamed && !result.cases.length && !importedRunners.size) continue
     const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
     const warningRunners = new Set(importedRunners)
@@ -401,6 +410,10 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       ])
     )
     for (const c of result.cases) {
+      if (runner === 'playwright') {
+        for (const interaction of c.interactions)
+          interactions.push({ path: filename, runner, cases: [caseRef(c)], interaction })
+      }
       const facts = c.layerFacts.filter((fact) => fact.layer !== 'e2e' || runner === 'playwright')
       for (const fact of facts) if (fact.unitModule) fact.implementation = targets.get(fact.unitModule)
       if (facts.length) layerCases.push({ path: filename, runner, declaration: caseRef(c), facts })
@@ -446,6 +459,29 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     )
   }
   for (const row of layerCandidates(layerCases, bounded)) candidates.push(row)
+  if (interactions.length && components.length) {
+    const getSource = filename => {
+      if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+      if (!implementationFiles.has(filename)) return
+      const text = read(filename)
+      if (text === undefined) return
+      const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true)
+      if (!source.parseDiagnostics.length) return source
+    }
+    const traceComponent = createComponentTrace(components, getSource, resolve)
+    for (const { interaction, ...test } of interactions) {
+      if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+      const trace = traceComponent(interaction)
+      if (!trace) continue
+      const { action, control, observation, setupLine, assertionLine } = interaction
+      candidates.push({
+        ...test, kind: 'layer-review', fromLayer: 'e2e', toLayer: 'component', reviewOnly: true, strength: 1,
+        evidence: { pattern: 'client-interaction', action, control, observation, setupLine, assertionLine, trace },
+        requirement: 'Render this component and repeat the interaction and assertion. Verify the replacement catches the same fault before moving the check.',
+        preserve: 'Keep any independent checks for routing, persistence, browser behavior, or a real service response.',
+      })
+    }
+  }
   const sources = sourceReader(read, resolve)
   const navigation = navigationCandidates(tests, helpers, reverse, named, bounded)
   for (const row of navigation) {
@@ -528,11 +564,12 @@ export function queryIndex(index, options = {}) {
     )
     counts = countBy(rows, 'kind')
   } else if (view === 'candidates') {
-    const eligible = index.candidates.filter(
-      (c) =>
-        (!runner || c.runner === runner) &&
-        (!selected || selected.has(c.path) || selected.has(c.lower?.path) || c.importers?.some((p) => selected.has(p)))
-    )
+    const eligible = index.candidates.filter((c) => {
+      if (runner && c.runner !== runner) return false
+      if (!selected || selected.has(c.path) || selected.has(c.lower?.path) || c.importers?.some(p => selected.has(p))) return true
+      const trace = c.evidence?.trace
+      return trace && [trace.path, trace.rulePath, trace.handlerPath, trace.setterPath].some(p => selected.has(p))
+    })
     counts = countBy(eligible, 'kind')
     const buckets = new Map([...reviewKinds, ...indirect].map((k) => [k, []]))
     for (const row of eligible) if (!kind || row.kind === kind) buckets.get(row.kind).push(row)
