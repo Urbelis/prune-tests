@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { git } from './scan-git.mjs'
+import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
@@ -33,13 +34,6 @@ const runnerModules = new Map([
 ])
 const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const slash = (name) => name.split(path.sep).join('/')
-
-function git(repo, ...args) {
-  return execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', repo, ...args], {
-    encoding: 'utf8',
-    maxBuffer: 128 * 1024 * 1024,
-  })
-}
 
 function trackedFiles(repo) {
   const paths = []
@@ -621,13 +615,19 @@ export function queryIndex(index, options = {}) {
   }
 }
 
-const help = `Scan tracked JavaScript and TypeScript without running project code.
+const help = `Review JavaScript and TypeScript tests without running project code.
 
   node scripts/scan.mjs index --repo DIR [--out FILE]
+  node scripts/scan.mjs pyramid snapshot --repo DIR [--manifest FILE] > snapshot.json
+  node scripts/scan.mjs pyramid --before before.json --after after.json
+  node scripts/scan.mjs pyramid --counts FILE
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory|warnings]
       [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
+
+pyramid snapshot counts recognized JS/TS test declarations from the Git root, including new nonignored files.
+Use --manifest only to select specific files. Compare snapshots from the same checkout or linked Git worktrees.
 
 --paths takes a JSON array of repository-relative paths. A shared module also matches
 its importing specs. --details adds test titles, suite names, lines and calls to inventory.
@@ -736,6 +736,10 @@ function main(argv) {
     return
   }
   const [command, ...args] = argv
+  if (command === 'pyramid') {
+    console.log(pyramidReport(args))
+    return
+  }
   const opts = Object.fromEntries(
     ['repo', 'out', 'index', 'view', 'runner', 'kind', 'level', 'paths', 'offset', 'limit', 'path', 'line'].map(
       (name) => [name, { type: 'string' }]

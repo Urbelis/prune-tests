@@ -58,7 +58,7 @@ codex plugin marketplace add Urbelis/prune-tests
 codex plugin add prune-tests@urbelis
 ```
 
-The plugin runs two tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward.
+The plugin runs three tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward. `render_pyramid` draws a before-and-after chart from measured counts.
 
 Other MCP clients can start the same tools from a clone of this repository with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs`.
 
@@ -119,6 +119,49 @@ node "$scanner" index --repo . --out "$index"
 node "$scanner" query --index "$index" --view candidates
 node "$scanner" query --index "$index" --view warnings
 ```
+
+</details>
+
+### See how the test pyramid changed
+
+After a prune, the agent shows the whole repository’s Before and After pyramids side by side. In this four-package example, two E2E declarations were removed and one component test was added. The other packages stayed in the count.
+
+```text
+Test pyramid - Repository-wide recognized JS/TS test declarations
+
+Before      After
+/####\       /##\     E2E
+ /##\        /##\     Integration
+/###\       /####\    Component
+/####\      /####\    Unit
+
+Layer        | Before | After | Change
+E2E          |      4 |     2 |     -2
+Integration  |      2 |     2 |      0
+Component    |      3 |     4 |     +1
+Unit         |      4 |     4 |      0
+Unclassified |      1 |     1 |      0
+Total        |     14 |    13 |     -1
+Each # represents one test.
+Test files with recognized declarations: 8 before, 8 after.
+```
+
+<details>
+<summary>Print the repository pyramids in a terminal</summary>
+
+Set `scanner` to the path to `scripts/scan.mjs` in your Prune Tests installation. Start anywhere inside a Git checkout. Save one snapshot before the prune and another after it.
+
+```sh
+report="$(mktemp -d)"
+node "$scanner" pyramid snapshot --repo . > "$report/before.json"
+# Apply the approved prune.
+node "$scanner" pyramid snapshot --repo . > "$report/after.json"
+node "$scanner" pyramid --before "$report/before.json" --after "$report/after.json"
+```
+
+Each snapshot counts recognized JS/TS test declarations from the Git root. It includes untouched packages and new, nonignored tests. It skips dependencies and generated output. Skipped tests count once, and each parameterized declaration counts once. An explicit layer in a test path, such as `tests/unit/` or `.component.test.tsx`, assigns its layer. Ambiguous cases appear under `Unclassified` and count toward the total.
+
+For other languages or custom test discovery, use complete runner inventories with the same counting unit before and after. Pass the counts to `pyramid --counts counts.json` or the agent tool `render_pyramid`. Include the scope and unit, and use `null` for an unmeasured count. For a selected-file comparison, pass the same `--manifest FILE` to both snapshots. The manifest contains a `scope` label and a `files` object that maps each JS/TS path to its layer.
 
 </details>
 

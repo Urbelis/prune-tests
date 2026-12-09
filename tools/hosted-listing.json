@@ -1,6 +1,6 @@
 {
   "interface": {
-    "longDescription": "Review the JavaScript or TypeScript test files you choose to send. The scanner finds matching test bodies, shared setup, and other candidates for review. The fault checker reads two supplied Jest reports to confirm whether a surviving case caught the expected fault at the specified line. The tools analyze the files and reports on the hosted service and return findings without running project code.",
+    "longDescription": "Review the JavaScript or TypeScript test files you choose to send. The scanner finds matching test bodies, shared setup, and other candidates for review. The fault checker reads two supplied Jest reports to confirm whether a surviving case caught the expected fault at the specified line. The pyramid tool displays the repository’s Before and After test pyramids side by side from measured counts. The tools process the inputs on the hosted service without running project code.",
     "websiteURL": "https://github.com/Urbelis/prune-tests",
     "privacyPolicyURL": "https://prune-tests-mcp.vercel.app/privacy",
     "termsOfServiceURL": "https://prune-tests-mcp.vercel.app/terms",
@@ -65,11 +65,11 @@
       ],
       "negative": [
         {
-          "description": "The caller wants a new test execution. Neither tool executes supplied project code. Explain that the user can run Jest locally and provide the JSON reports. Do not call either tool.",
+          "description": "The caller wants a new test execution. The tools do not execute supplied project code. Explain that the user can run Jest locally and provide the JSON reports. No tool call is needed.",
           "prompt": "Run my test suite on your server and tell me its exit code."
         },
         {
-          "description": "The caller requests a repository write and a push. Both hosted tools analyze supplied data and cannot modify a checkout. Explain the limitation without calling either tool.",
+          "description": "The caller requests a repository write and a push. The hosted tools read the supplied data. Explain that editing and pushing require a checkout.",
           "prompt": "Delete the redundant tests and push the changes to my release branch."
         },
         {

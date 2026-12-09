@@ -212,7 +212,7 @@ test('checkout warnings recognize runner scripts from tracked package files', as
 })
 
 test('hosted tools reject host paths, ambiguous input, and input over their budgets', async () => {
-  assert.equal(hostedToolDefinitions.length, 2)
+  assert.deepEqual(hostedToolDefinitions.map(tool => tool.name).sort(), ['render_pyramid', 'scan_tests', 'verify_fault'])
   for (const spec of hostedToolDefinitions) {
     for (const name of ['repo', 'restoredPath', 'faultPath'])
       assert.ok(!(name in spec.inputSchema.properties))
