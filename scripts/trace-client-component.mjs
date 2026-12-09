@@ -1,159 +1,11 @@
 import ts from 'typescript'
+import { reactStateBindings } from './trace-client-field.mjs'
+import { widgetTraces } from './trace-client-widget.mjs'
+import { traceClassForm } from './trace-client-form.mjs'
+import { traceSubmitGuard } from './trace-client-submit.mjs'
 import { clientRenderValue, traceClientHandler } from './trace-client-handler.mjs'
 
-const identifier = node => node && ts.isIdentifier(node) ? node.text : undefined
-const tag = node => node.tagName.getText()
-const line = (source, node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
-const normalize = text => typeof text === 'string' ? text.trim().replace(/\s+/g, ' ') : undefined
-const jsxTag = node => ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)
-const literal = node => {
-  if (node && ts.isStringLiteralLike(node)) return node.text
-  if (node && ts.isNumericLiteral(node)) return Number(node.text)
-  if (node?.kind === ts.SyntaxKind.TrueKeyword) return true
-  if (node?.kind === ts.SyntaxKind.FalseKeyword) return false
-  if (node?.kind === ts.SyntaxKind.NullKeyword) return null
-}
-
-function walk(node, visit) {
-  visit(node)
-  ts.forEachChild(node, child => { walk(child, visit) })
-}
-
-function unwrap(node) {
-  while (node && (ts.isParenthesizedExpression(node) || ts.isAsExpression(node))) node = node.expression
-  return node
-}
-
-function attr(node, name) {
-  const item = node.attributes.properties.find(prop => ts.isJsxAttribute(prop) && identifier(prop.name) === name)
-  const value = item?.initializer
-  return value && ts.isJsxExpression(value) ? unwrap(value.expression) : value
-}
-
-const textAttr = (node, name, read = literal) => {
-  const expression = attr(node, name)
-  const result = expression && read(expression)
-  return typeof result === 'string' ? result : undefined
-}
-const attributeNames = node => node.attributes.properties.map(prop => prop.name?.text)
-const element = node => ts.isJsxOpeningElement(node) ? node.parent : node
-const unknown = Symbol('unknown')
-
-function contents(node, read = literal) {
-  const parts = []
-  for (const child of node.children ?? []) {
-    if (ts.isJsxText(child)) parts.push(child.text)
-    else if (ts.isJsxExpression(child)) {
-      if (!child.expression) continue
-      const result = read(child.expression)
-      if (result === undefined) return
-      parts.push(typeof result === 'string' || typeof result === 'number' ? String(result) : '')
-    } else if (ts.isJsxElement(child) && /^[a-z]/.test(tag(child.openingElement))) {
-      const result = contents(child, read)
-      if (result === undefined) return
-      parts.push(result)
-    } else return
-  }
-  return normalize(parts.join(''))
-}
-
-function enclosingFunction(node) {
-  while (node && !ts.isFunctionLike(node)) node = node.parent
-  return node
-}
-
-function labelText(node, tags, read) {
-  const labelledBy = textAttr(node, 'aria-labelledby', read)
-  if (typeof labelledBy === 'string') {
-    const labels = labelledBy.trim().split(/\s+/).map(id => {
-      const targets = tags.filter(tag => textAttr(tag, 'id') === id)
-      return targets.length === 1 ? contents(element(targets[0]), read) : undefined
-    })
-    if (labels.every(label => label !== undefined)) return normalize(labels.join(' '))
-    return
-  }
-  const label = textAttr(node, 'aria-label', read)
-  if (label !== undefined) return normalize(label)
-  const id = textAttr(node, 'id')
-  for (const candidate of tags) {
-    if (tag(candidate) !== 'label' || !ts.isJsxOpeningElement(candidate)) continue
-    const parent = candidate.parent
-    if (id && textAttr(candidate, 'htmlFor') === id) return contents(parent, read)
-    if (node.pos > parent.pos && node.end < parent.end) {
-      // Only a label with one field and plain text can identify a wrapped control.
-      if (parent.children.filter(child => ts.isJsxSelfClosingElement(child)).length !== 1) return
-      const words = parent.children.filter(ts.isJsxText).map(child => child.text)
-      if (words.length) return normalize(words.join(' '))
-    }
-  }
-}
-
-function role(node) {
-  const explicit = textAttr(node, 'role')
-  if (explicit) return explicit
-  const name = tag(node)
-  if (name === 'button' || name === 'dialog') return name
-  if (name === 'textarea' || (name === 'input' && [undefined, 'text', 'tel', 'url', 'email'].includes(textAttr(node, 'type'))))
-    return 'textbox'
-}
-
-function selectorInfo(node, tags, read) {
-  const label = labelText(node, tags, read)
-  const text = contents(element(node), read)
-  return {
-    tag: tag(node), role: role(node), label, name: label ?? (tag(node) === 'button' ? text : undefined),
-    text, id: textAttr(node, 'id'), nameAttr: textAttr(node, 'name'),
-    testId: textAttr(node, 'data-testid'), ariaLabel: textAttr(node, 'aria-label'),
-  }
-}
-
-function matches(info, target) {
-  const name = normalize(target.label)
-  const textMatches = text => typeof text === 'string' && name !== undefined &&
-    (target.exact ? text === name : text.toLowerCase().includes(name.toLowerCase()))
-  if (target.kind === 'getByLabel') return textMatches(info.label)
-  if (target.kind === 'getByTestId') return info.testId === target.label
-  if (target.kind === 'getByText') return textMatches(info.text)
-  if (target.kind === 'locator') {
-    if (name === undefined) return false
-    if (/^#[\w-]+$/.test(name)) return info.id === name.slice(1)
-    const css = /^(input|textarea|button)?\[(name|id|data-testid|aria-label)=["']([^"'\]]+)["']\]$/.exec(name)
-    if (!css || (css[1] && css[1] !== info.tag)) return false
-    return info[{name:'nameAttr', id:'id', 'data-testid':'testId', 'aria-label':'ariaLabel'}[css[2]]] === css[3]
-  }
-  return info.role === (target.role ?? target.kind) && (name === undefined || textMatches(info.name))
-}
-
-function reactStateBindings(owner, source) {
-  const hooks = new Set(), namespaces = new Set()
-  for (const stmt of source.statements) {
-    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier) || stmt.moduleSpecifier.text !== 'react' || stmt.importClause?.isTypeOnly) continue
-    const clause = stmt.importClause
-    if (clause?.name) namespaces.add(clause.name.text)
-    const bindings = clause?.namedBindings
-    if (bindings && ts.isNamespaceImport(bindings)) namespaces.add(bindings.name.text)
-    if (bindings && ts.isNamedImports(bindings))
-      for (const item of bindings.elements)
-        if (!item.isTypeOnly && (item.propertyName ?? item.name).text === 'useState') hooks.add(item.name.text)
-  }
-  const states = []
-  for (const stmt of owner.body.statements) {
-    if (!ts.isVariableStatement(stmt) || !(stmt.declarationList.flags & ts.NodeFlags.Const)) continue
-    for (const decl of stmt.declarationList.declarations) {
-      const init = decl.initializer
-      if (!init || !ts.isCallExpression(init) || !ts.isArrayBindingPattern(decl.name)) continue
-      const fn = init.expression
-      const isHook = ts.isIdentifier(fn) ? hooks.has(fn.text) :
-        ts.isPropertyAccessExpression(fn) && namespaces.has(identifier(fn.expression)) && fn.name.text === 'useState'
-      const [state, setter] = decl.name.elements
-      if (!isHook || decl.name.elements.length !== 2 || !ts.isBindingElement(state) || !ts.isBindingElement(setter) ||
-          !ts.isIdentifier(state.name) || !ts.isIdentifier(setter.name) || init.arguments.length !== 1) continue
-      const initial = literal(init.arguments[0])
-      if (initial !== undefined) states.push({name: state.name.text, setter: setter.name.text, binding: setter.name, initial})
-    }
-  }
-  return states
-}
+import { identifier, tag, line, normalize, jsxTag, literal, walk, unwrap, attr, textAttr, attributeNames, element, unknown, enclosingFunction, selectorInfo, matches } from './trace-client-jsx.mjs'
 
 // Follow the JSX tree back to the component's single return. Unknown conditions, wrappers,
 // and spread attributes can hide the element or replace its public behavior.
@@ -182,7 +34,7 @@ function present(node, root, read = literal) {
   }
 }
 
-function plainFieldUpdate(handler, state, owner) {
+export function plainFieldUpdate(handler, state, owner) {
   if (handler && ts.isIdentifier(handler)) {
     const name = handler.text
     handler = owner.body.statements.find(stmt => ts.isFunctionDeclaration(stmt) && stmt.name?.text === name) ??
@@ -205,6 +57,7 @@ function plainFieldUpdate(handler, state, owner) {
 }
 
 function allowedEvents(control, root, event, field, owner) {
+  if (event === 'onClick' && attributeNames(control).includes('form')) return false
   for (let node = control; node; node = node.parent) {
     const opening = ts.isJsxElement(node) ? node.openingElement : (jsxTag(node) ? node : undefined)
     if (opening) {
@@ -222,7 +75,7 @@ function allowedEvents(control, root, event, field, owner) {
   return true
 }
 
-function observedOutput(tags, root, observation, read) {
+export function observedOutput(tags, root, observation, read) {
   const matchesOutput = []
   for (const node of tags) {
     if (present(node, root, read) !== true) continue
@@ -274,12 +127,12 @@ function possiblePage(path, route) {
 /**
  * @typedef {({kind: 'getByRole', role: string, label?: string} |
  *   {kind: 'getByLabel'|'getByTestId'|'getByText'|'locator', label: string}) & {exact?: true}} Selector
- * @typedef {Selector & ({matcher: 'toBeVisible'} | {matcher: 'toHaveText', value: string} |
+ * @typedef {Selector & ({matcher: 'toBeVisible' | 'toBeEditable'} | {matcher: 'toHaveText', value: string} |
  *   {matcher: 'toHaveAttribute', attribute: string, value: string})} Observation
- * @typedef {{control: Selector, observation: Observation, route?: string} &
- *   ({action: 'click'} | {action: 'fill'|'blur', value: string})} Interaction
- * @typedef {{path: string, controlLine: number, handlerLine: number, handlerPath?: string, setterLine: number, setterPath?: string,
- *   rulePath: string, ruleLine: number, renderLine: number}} ComponentTrace
+ * @typedef {{control: Selector, observation: Observation, route?: string, pageHeading?: Selector, fields?: import('./scan-e2e.mjs').FilledField[]} &
+ *   ({action: 'click'|'inspect'} | {action: 'fill'|'blur', value: string})} Interaction
+ * @typedef {{path: string, controlLine: number, handlerLine?: number, handlerPath?: string, setterLine?: number, setterPath?: string,
+ *   rulePath: string, ruleLine: number, renderLine: number, renderPath?: string}} ComponentTrace
  */
 
 /**
@@ -287,9 +140,10 @@ function possiblePage(path, route) {
  * @param {Iterable<string>} componentPaths
  * @param {(path: string) => ts.SourceFile | undefined} getSource
  * @param {(specifier: string, importer: string) => string | undefined} resolve
+ * @param {((text: string, sourcePath: string) => {key: string, path: string, importer: string} | undefined)} [findMessageId]
  * @returns {(interaction: Interaction) => ComponentTrace | undefined}
  */
-export function createComponentTrace(componentPaths, getSource, resolve) {
+export function createComponentTrace(componentPaths, getSource, resolve, findMessageId) {
   const resolveImport = (source, specifier) => {
     const path = resolve(specifier, source.fileName)
     return path ? getSource(path) : undefined
@@ -298,20 +152,57 @@ export function createComponentTrace(componentPaths, getSource, resolve) {
     const constant = literal(expression)
     return constant !== undefined ? constant : clientRenderValue({source, expression, state, value, resolveImport})?.value
   }
-  const controls = []
-  for (const path of componentPaths) {
+  const paths = [...componentPaths], controls = []
+  // Only screen-runner interactions need the additional React source index.
+  let screenSources
+  function screenIndex() {
+    return screenSources ??= paths.flatMap(path => {
+      const source = getSource(path)
+      if (!source) return []
+      const widgets = []
+      for (const [owner, tags] of components(source)) {
+        if (!owner.body || !ts.isBlock(owner.body) || !tags.some(n => tag(n) === 'button')) continue
+        const states = reactStateBindings(owner, source)
+        if (states.some(s => typeof s.initial === 'boolean')) widgets.push({owner, tags, states})
+      }
+      return [{path, source, widgets}]
+    })
+  }
+  for (const path of paths) {
     const source = getSource(path)
     if (!source) continue
     for (const tags of components(source).values())
       for (const node of tags)
         if (['button', 'textarea', 'input'].includes(tag(node)))
-          controls.push({path, pos: node.pos, ...selectorInfo(node, tags, reader(source))})
+          controls.push({path, pos: node.pos, controlLine: line(source, node), ...selectorInfo(node, tags, reader(source))})
   }
   return function trace(interaction) {
     const {action, control, observation} = interaction
     const candidates = controls.filter(info =>
       (action === 'click' ? info.tag === 'button' : info.tag !== 'button') &&
       matches(info, control) && possiblePage(info.path, interaction.route))
+    if (interaction.fields && (action === 'click' || action === 'inspect')) {
+      const positions = new Map()
+      for (const {path, source, widgets} of screenIndex()) {
+        if (!possiblePage(path, interaction.route)) continue
+        const hits = []
+        for (const form of [traceClassForm(source, interaction, resolveImport), traceSubmitGuard(source, interaction, resolveImport, findMessageId)])
+          if (form) hits.push({path: form.path, controlLine: form.controlLine, trace: form})
+        for (const {owner, tags, states} of widgets)
+          hits.push(...widgetTraces(source, owner, tags, states, interaction, resolveImport))
+        for (const hit of hits) {
+          const key = hit.path + ':' + hit.controlLine
+          if (positions.has(key) && hit.pos !== undefined && positions.get(key).pos !== hit.pos) return
+          if (!positions.has(key) || hit.trace) positions.set(key, hit)
+        }
+      }
+      if (positions.size) {
+        if (positions.size !== 1 || candidates.length > 1 || candidates.some(c => !positions.has(c.path + ':' + c.controlLine))) return
+        const hit = [...positions.values()][0]
+        if (hit.trace) return hit.trace
+      }
+      if (action === 'inspect') return
+    }
     if (candidates.length !== 1) return
     const [{path, pos}] = candidates
     const source = getSource(path)
@@ -341,7 +232,7 @@ export function createComponentTrace(componentPaths, getSource, resolve) {
     for (const state of states) {
       const proof = traceClientHandler({
         source, handler, setter: state.setter, field: field?.name, event,
-        inputValue: action === 'click' ? undefined : interaction.value, otherSetters, initialValue: state.initial, resolveImport,
+        inputValue: 'value' in interaction ? interaction.value : undefined, otherSetters, initialValue: state.initial, resolveImport,
       })
       if (!proof || proof.value === undefined || proof.value === state.initial) continue
       const calls = new Set(proof.setterCalls.map(call => call.expression))

@@ -112,6 +112,8 @@ Which frontend checks need a full E2E test? A button that opens a panel and a fo
 
 For supported Playwright and React cases, the scanner matches the tested control to its JSX event handler, follows the state update, and locates the element the test checks. It can follow supported synchronous helpers in relative imports. The finding links those steps to source lines. Changing the language of the UI does not change the rule. Include the browser test, component source, and relevant helpers when scanning selected files. If the source is missing or the path is ambiguous, the agent can investigate the test from the inventory.
 
+For tests that import `test` and `expect` from `e2e`, the scanner can follow a screen tap through a React form or widget to the visible result. It can also identify an editable field after a browser test checks the page heading. Use the repository checkout when a component depends on TypeScript path aliases or an imported translation catalog. Each suggestion identifies one assertion to review. Keep the browser journey and verify the replacement against the same fault.
+
 <details>
 <summary>Run the scanner from the command line</summary>
 

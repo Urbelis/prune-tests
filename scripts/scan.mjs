@@ -10,6 +10,7 @@ import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { messageLookup } from './scan-message-catalog.mjs'
 import { runStryker } from './stryker-cli.mjs'
 import { createComponentTrace } from './trace-client-component.mjs'
 import { testWarnings } from './scan-warnings.mjs'
@@ -273,11 +274,11 @@ export function buildIndex(directory) {
     pathSet = new Set(tracked)
   const resolve = resolver(root, pathSet)
   const read = (filename) => fs.readFileSync(path.join(root, filename), 'utf8')
-  const readSource = (filename) => {
+  const readSource = (filename, maxBytes = Infinity) => {
     const absolute = path.join(root, filename)
+    const stat = fs.lstatSync(absolute, { throwIfNoEntry: false })
     if (
-      !fs.existsSync(absolute) ||
-      !fs.lstatSync(absolute).isFile() ||
+      !stat?.isFile() || stat.size > maxBytes ||
       path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
     ) return undefined
     return read(filename)
@@ -312,7 +313,7 @@ export function buildSourceIndex(files) {
     getCurrentDirectory: () => '/',
     useCaseSensitiveFileNames: true,
   }
-  const options = { moduleResolution: ts.ModuleResolutionKind.Node10 }
+  const options = { moduleResolution: ts.ModuleResolutionKind.Node10, resolveJsonModule: true }
   const cache = ts.createModuleResolutionCache('/', (name) => name, options)
   function resolve(specifier, importer) {
     if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined
@@ -373,10 +374,11 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     const isNamed = namedSpec.test(filename)
     if (isNamed) named.add(filename)
     const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
+    if (result.cases.some(c => c.e2eTest)) importedRunners.add('e2e')
     if (!isNamed && !result.cases.length && !importedRunners.size &&
         !/(?:^|\/)(?:__tests__|__mocks__|__fixtures__|fixtures|node_modules|tests?|e2e|stories|\.storybook)(?:\/|$)|\.(?:stories|story|spec|test|cy|d)\.[^.]+$/i.test(filename)) {
       implementationFiles.add(filename)
-      if (/<(?:input|textarea|button)\b/.test(content)) components.push(filename)
+      if (/<(?:input|textarea|button|form)\b/.test(content)) components.push(filename)
     }
     if (!isNamed && !result.cases.length && !importedRunners.size) continue
     const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
@@ -411,9 +413,9 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       ])
     )
     for (const c of result.cases) {
-      if (runner === 'playwright') {
+      if (c.e2eTest || runner === 'playwright') {
         for (const interaction of c.interactions)
-          interactions.push({ path: filename, runner, cases: [caseRef(c)], interaction })
+          interactions.push({ path: filename, runner: c.e2eTest ? 'e2e' : runner, cases: [caseRef(c)], interaction })
       }
       const facts = c.layerFacts.filter((fact) => fact.layer !== 'e2e' || runner === 'playwright')
       for (const fact of facts) if (fact.unitModule) fact.implementation = targets.get(fact.unitModule)
@@ -469,7 +471,8 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true)
       if (!source.parseDiagnostics.length) return source
     }
-    const traceComponent = createComponentTrace(components, getSource, resolve)
+    const findMessageId = messageLookup(new Set(tracked), reverse, implementationFiles, read)
+    const traceComponent = createComponentTrace(components, getSource, resolve, findMessageId)
     for (const { interaction, ...test } of interactions) {
       if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
       const trace = traceComponent(interaction)
@@ -477,7 +480,13 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       const { action, control, observation, setupLine, assertionLine } = interaction
       candidates.push({
         ...test, kind: 'layer-review', fromLayer: 'e2e', toLayer: 'component', reviewOnly: true, strength: 1,
-        evidence: { pattern: 'client-interaction', action, control, observation, setupLine, assertionLine, trace },
+        evidence: {
+          pattern: action === 'inspect' ? 'client-render' : 'client-interaction',
+          action, control, observation, setupLine, assertionLine, trace,
+          ...(interaction.entryLink ? { entryLink: interaction.entryLink } : {}),
+          ...(interaction.pageHeading ? { pageHeading: interaction.pageHeading } : {}),
+          ...(interaction.fields?.length ? { filledControls: interaction.fields.map(field => field.control) } : {}),
+        },
         requirement: 'Render this component and repeat the interaction and assertion. Verify the replacement catches the same fault before moving the check.',
         preserve: 'Keep any independent checks for routing, persistence, browser behavior, or a real service response.',
       })
@@ -537,7 +546,7 @@ export function queryIndex(index, options = {}) {
   if (index.version !== 1) throw new Error('Unsupported index version.')
   const { view = 'candidates', runner, kind, level, paths, offset = 0, limit = 20, details = false } = options
   if (!['candidates', 'inventory', 'warnings'].includes(view)) throw new Error('Unknown view.')
-  if (runner && ![...runners, 'unknown'].includes(runner)) throw new Error('Unknown runner.')
+  if (runner && ![...runners, 'e2e', 'unknown'].includes(runner)) throw new Error('Unknown runner.')
   if (kind && view === 'inventory') throw new Error('--kind applies to candidates or warnings.')
   if (kind && !(view === 'warnings' ? warningKinds : candidateKinds).includes(kind))
     throw new Error(`Unknown kind for the ${view} view.`)
@@ -624,7 +633,7 @@ const help = `Review JavaScript and TypeScript tests without running project cod
   node scripts/scan.mjs pyramid --counts FILE
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory|warnings]
-      [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
+      [--runner jest|playwright|vitest|e2e|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
 
   node scripts/scan.mjs stryker candidates --before REPORT [--offset N] [--limit N]
