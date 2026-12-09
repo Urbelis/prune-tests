@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f1">
   <meta name="description" content="Find duplicate JavaScript and TypeScript tests. Use Prune Tests with your coding agent to see which remaining test still catches the bug.">
-  <meta property="og:title" content="Prune Tests | Which tests can you cut?">
+  <meta property="og:title" content="Prune Tests | Make your test suites faster and more reliable">
   <meta property="og:description" content="Find repeated checks and see which test still catches the bug. Explore a real example from Appsmith.">
   <meta property="og:type" content="website">
-  <title>Prune Tests | Which tests can you cut?</title>
+  <title>Prune Tests | Make your test suites faster and more reliable</title>
   <link rel="icon" href="/site/mark.png" type="image/png">
   <link rel="preload" href="/site/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/landing.css">
@@ -30,7 +30,7 @@
   <main id="main">
     <section class="hero shell" aria-labelledby="headline">
       <div class="hero-copy">
-        <h1 id="headline">Which tests<br>can you cut?</h1>
+        <h1 id="headline">Make your test suites faster and more reliable</h1>
         <p>Run fewer tests. Catch the same bugs.</p>
         <div class="hero-actions">
           <a class="button" href="#install">Get the skill</a>
@@ -63,7 +63,7 @@
             </div>
           </dl>
         </div>
-        <p class="pt-pyramid-note"><span class="pt-pyramid-before"><strong>48 tests</strong> before pruning. Each tile is one test.</span><span class="pt-pyramid-after"><strong>32 tests</strong> after pruning. 16 duplicates removed.</span></p>
+        <p class="pt-pyramid-note"><span class="pt-pyramid-before"><strong>48 tests</strong> before pruning. Each tile is one test.</span><span class="pt-pyramid-after">32 tests after pruning. <a class="text-link" href="#appsmith-timing"><strong>40% off one Appsmith test run</strong>*</a></span></p>
       </figure>
     </section>
     <section class="case" id="appsmith" aria-labelledby="case-title">
@@ -89,6 +89,7 @@
           </dl>
           <p class="saving"><strong>12.687 s</strong> saved in this comparison</p>
           <p class="chart-note">One local run per version on healthy Appsmith. Both used the same alert check.</p>
+          <p class="chart-note" id="appsmith-timing">* With the Run button stuck, two tests took 61.694 s. One took 37.218 s and still caught the bug. That saved 39.7% in one local run per version. <a href="https://github.com/Urbelis/prune-tests/tree/main/showcases/appsmith#how-much-time-did-the-cut-save">See the timings.</a></p>
         </figure>
       </div>
     </section>

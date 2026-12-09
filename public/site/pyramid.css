@@ -105,6 +105,7 @@
   font-size: .85rem;
   color: #415a4b;
 }
+.pt-pyramid-note a { display: inline-block; }
 @media (max-width: 420px) {
   .pt-pyramid-head { padding: .55rem .65rem; }
   .pt-pyramid-note { padding: .6rem .65rem; }
