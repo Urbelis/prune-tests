@@ -76,6 +76,24 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
   }
 })
 
+test('each pyramid has one tile per passing test and highlights only the cuts', (t) => {
+  const build = builder(t)
+  for (const [before, cuts] of [[96, 28], [120, 24], [105, 5], [6, 6]]) {
+    const example = article('example', 'Example', cuts).replace('<article ', `<article data-before="${before}" `)
+    const board = scoreboard(build(page(example)))
+    const columns = [...board.matchAll(/<div class="pyr-stack"[^>]*>([\s\S]*?)<div class="pyr-caption"><span>(Before|After)<\/span><b>(\d+)<\/b>/g)]
+    assert.deepEqual(columns.map(([, stack, label, count]) => ({
+      label,
+      count: Number(count),
+      tiles: [...stack.matchAll(/<i\b/g)].length,
+      pruned: [...stack.matchAll(/class="pyr-cut"/g)].length,
+    })), [
+      { label: 'Before', count: before, tiles: before, pruned: cuts },
+      { label: 'After', count: before - cuts, tiles: before - cuts, pruned: 0 },
+    ])
+  }
+})
+
 test('three cuts qualify, ties sort by name, and smaller cases still increase the total', (t) => {
   const build = builder(t)
   const articles = [article('zebra', 'Zebra', 3), article('small', 'Small', 2), article('large', 'Large', 5), article('ant', 'Ant', 3)].join('')
