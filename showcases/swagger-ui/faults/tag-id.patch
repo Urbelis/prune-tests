@@ -1,0 +1,11 @@
+--- a/src/core/components/operation-tag.jsx
++++ b/src/core/components/operation-tag.jsx
+@@ -72,7 +72,7 @@
+       <h3
+         onClick={() => layoutActions.show(isShownKey, !showTag)}
+         className={!tagDescription ? "opblock-tag no-desc" : "opblock-tag"}
+-        id={isShownKey.map(v => escapeDeepLinkPath(v)).join("-")}
++        id={isShownKey.map(v => escapeDeepLinkPath(v)).join("-") + "-changed"}
+         data-tag={tag}
+         data-is-open={showTag}
+       >

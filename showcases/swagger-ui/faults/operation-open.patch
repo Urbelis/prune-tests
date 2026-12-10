@@ -1,0 +1,11 @@
+--- a/src/core/components/operation.jsx
++++ b/src/core/components/operation.jsx
+@@ -120,7 +120,7 @@
+     const validationErrors = specSelectors.validationErrors([path, method])
+ 
+     return (
+-        <div className={deprecated ? "opblock opblock-deprecated" : isShown ? `opblock opblock-${methodClassName} is-open` : `opblock opblock-${methodClassName}`} id={escapeDeepLinkPath(isShownKey.join("-"))} >
++        <div className={deprecated ? "opblock opblock-deprecated" : isShown ? `opblock opblock-${methodClassName}` : `opblock opblock-${methodClassName}`} id={escapeDeepLinkPath(isShownKey.join("-"))} >
+           <OperationSummary operationProps={operationProps} isShown={isShown} toggleShown={toggleShown} getComponent={getComponent} authActions={authActions} authSelectors={authSelectors} specPath={specPath} />
+           <Collapse isOpened={isShown}>
+             <div className="opblock-body">

@@ -1,0 +1,434 @@
+[
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should ignore the \\\"url\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"indentWidth\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1",
+    "bytes": 792,
+    "sha256": "e90c928583bd2b71c6ece3b0660aa41eaeed02695f7f67f0c04d1c167d7a8b12"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1",
+    "bytes": 548,
+    "sha256": "f2a41196fe4cb7eb28cc66ed8e1df83a8ea99962491f7d969be0055ae3752b2e"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+    "removed": "sassOptions option > should work with the \\\"linefeed\\\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3",
+    "kept": "sassOptions option > should work when the option is empty \\\"Object\\\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3",
+    "bytes": 2,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+]

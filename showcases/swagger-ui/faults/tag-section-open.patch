@@ -1,0 +1,11 @@
+--- a/src/core/components/operation-tag.jsx
++++ b/src/core/components/operation-tag.jsx
+@@ -117,7 +117,7 @@
+     }
+ 
+     return (
+-      <div className={showTag ? "opblock-tag-section is-open" : "opblock-tag-section"} >
++      <div className={showTag ? "opblock-tag-section" : "opblock-tag-section"} >
+         {header}
+         <Collapse isOpened={showTag}>
+           {children}

@@ -1,0 +1,393 @@
+diff --git a/test/__snapshots__/sassOptions-option.test.js.snap b/test/__snapshots__/sassOptions-option.test.js.snap
+index 519fd5e..29cfdef 100644
+--- a/test/__snapshots__/sassOptions-option.test.js.snap
++++ b/test/__snapshots__/sassOptions-option.test.js.snap
+@@ -94,102 +94,6 @@ exports[`sassOptions option > should ignore the \"data\" option ('sass-embedded'
+ []
+ `;
+ 
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+ exports[`sassOptions option > should respect the \"style\" option ('dart-sass', 'modern' API, 'sass' syntax) 1`] = `
+ "@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+ `;
+@@ -1006,198 +910,6 @@ exports[`sassOptions option > should work with the \"functions\" option ('sass-e
+ []
+ `;
+ 
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.message, .warning, .error, .success {\\n  border: 1px solid #ccc;\\n  padding: 10px;\\n  color: #333;\\n}\\n\\n.success {\\n  border-color: green;\\n}\\n\\n.error {\\n  border-color: red;\\n}\\n\\n.warning {\\n  border-color: yellow;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax) 3`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 1`] = `
+-"@charset \\"UTF-8\\";\\n@import \\"./file.css\\";\\nbody {\\n  font: 100% Helvetica, sans-serif;\\n  color: #333;\\n}\\n\\nnav ul {\\n  margin: 0;\\n  padding: 0;\\n  list-style: none;\\n}\\nnav li {\\n  display: inline-block;\\n}\\nnav a {\\n  display: block;\\n  padding: 6px 12px;\\n  text-decoration: none;\\n}\\n\\n.box {\\n  -webkit-border-radius: 10px;\\n  -moz-border-radius: 10px;\\n  -ms-border-radius: 10px;\\n  border-radius: 10px;\\n}\\n\\n.foo:before {\\n  content: \\"\\\\e0c6\\";\\n}\\n\\n.bar:before {\\n  content: \\"∑\\";\\n}"
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 2`] = `
+-[]
+-`;
+-
+-exports[`sassOptions option > should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax) 3`] = `
+-[]
+-`;
+-
+ exports[`sassOptions option > should work with the \"loadPaths\" option ('dart-sass', 'modern' API, 'sass' syntax) 1`] = `
+ ".include-path-module {\\n  background: hotpink;\\n}\\n\\n._underscore-include-path-module {\\n  background: hotpink;\\n}"
+ `;
+diff --git a/test/sassOptions-option.test.js b/test/sassOptions-option.test.js
+index bfa2910..87af19b 100644
+--- a/test/sassOptions-option.test.js
++++ b/test/sassOptions-option.test.js
+@@ -115,26 +115,6 @@ describe("sassOptions option", () => {
+         await close(compiler);
+       });
+ 
+-      it(`should ignore the "url" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`, async (t) => {
+-        const testId = getTestId("language", syntax);
+-        const options = {
+-          implementation,
+-          api,
+-          sassOptions: {},
+-        };
+-        const compiler = getCompiler(testId, { loader: { options } });
+-        const stats = await compile(compiler);
+-        const codeFromBundle = getCodeFromBundle(stats, compiler);
+-        const codeFromSass = await getCodeFromSass(testId, options);
+-
+-        assert.strictEqual(codeFromBundle.css, codeFromSass.css);
+-        t.assert.snapshot(codeFromBundle.css);
+-        t.assert.snapshot(getWarnings(stats));
+-        t.assert.snapshot(getErrors(stats));
+-
+-        await close(compiler);
+-      });
+-
+       it(`should work with custom scheme import ('${implementationName}', '${api}' API, '${syntax}' syntax)`, async (t) => {
+         const testId = getTestId("modern", syntax);
+         const options = {
+@@ -236,27 +216,6 @@ describe("sassOptions option", () => {
+         await close(compiler);
+       });
+ 
+-      it(`should work with the "indentWidth" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`, async (t) => {
+-        const testId = getTestId("language", syntax);
+-        const options = {
+-          implementation,
+-          api,
+-          // Doesn't supported by modern API
+-          sassOptions: {},
+-        };
+-        const compiler = getCompiler(testId, { loader: { options } });
+-        const stats = await compile(compiler);
+-        const codeFromBundle = getCodeFromBundle(stats, compiler);
+-        const codeFromSass = await getCodeFromSass(testId, options);
+-
+-        assert.strictEqual(codeFromBundle.css, codeFromSass.css);
+-        t.assert.snapshot(codeFromBundle.css);
+-        t.assert.snapshot(getWarnings(stats));
+-        t.assert.snapshot(getErrors(stats));
+-
+-        await close(compiler);
+-      });
+-
+       it(`should work with the "syntax" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`, async (t) => {
+         const testId = getTestId("language", syntax);
+         const options = {
+@@ -279,27 +238,6 @@ describe("sassOptions option", () => {
+         await close(compiler);
+       });
+ 
+-      it(`should work with the "linefeed" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`, async (t) => {
+-        const testId = getTestId("language", syntax);
+-        const options = {
+-          implementation,
+-          api,
+-          // Doesn't supported by modern API
+-          sassOptions: {},
+-        };
+-        const compiler = getCompiler(testId, { loader: { options } });
+-        const stats = await compile(compiler);
+-        const codeFromBundle = getCodeFromBundle(stats, compiler);
+-        const codeFromSass = await getCodeFromSass(testId, options);
+-
+-        assert.strictEqual(codeFromBundle.css, codeFromSass.css);
+-        t.assert.snapshot(codeFromBundle.css);
+-        t.assert.snapshot(getWarnings(stats));
+-        t.assert.snapshot(getErrors(stats));
+-
+-        await close(compiler);
+-      });
+-
+       it(`should respect the "style" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`, async (t) => {
+         const testId = getTestId("language", syntax);
+         const options = {

@@ -1,0 +1,31 @@
+{
+  "repository": "swagger-api/swagger-ui",
+  "commit": "3ff8bf610f65834bae5df80c2d15c555b229314d",
+  "license": "Apache-2.0",
+  "starsObserved": 29107,
+  "observedDate": "2026-12-10",
+  "scope": "test/e2e-playwright/features/deep-linking.spec.ts",
+  "inputs": "https://github.com/swagger-api/swagger-ui/blob/3ff8bf610f65834bae5df80c2d15c555b229314d/test/e2e-playwright/features/deep-linking.spec.ts#L14-L212",
+  "operationFactory": "https://github.com/swagger-api/swagger-ui/blob/3ff8bf610f65834bae5df80c2d15c555b229314d/test/e2e-playwright/features/deep-linking.spec.ts#L214-L265",
+  "tagFactory": "https://github.com/swagger-api/swagger-ui/blob/3ff8bf610f65834bae5df80c2d15c555b229314d/test/e2e-playwright/features/deep-linking.spec.ts#L268-L319",
+  "originalSpecSha256": "59a423597b205c7316419909e3b2164df1207cb1c2b7eead4fe42a3cd9202901",
+  "prunedSpecSha256": "202dcb71716dc0319c19f826aa14acefd15b40dbdb69672a879ad88dab0887e6",
+  "runnerConfig": "https://github.com/swagger-api/swagger-ui/blob/3ff8bf610f65834bae5df80c2d15c555b229314d/playwright.config.ts#L36-L93",
+  "nativeFixture": "https://github.com/swagger-api/swagger-ui/blob/3ff8bf610f65834bae5df80c2d15c555b229314d/test/e2e-playwright/support/fixtures.ts#L487-L545",
+  "scanner": {
+    "applicationIndex": {
+      "trackedFiles": 1322,
+      "parsedSources": 828,
+      "diagnosticFiles": 2,
+      "candidates": 3033,
+      "diagnostics": "Two documentation sample files were absent from the source archive. All files in the Playwright feature and its test support were present."
+    },
+    "sourceDeclarations": 17,
+    "candidatePairsForScope": 0,
+    "finding": "A reviewer used the source inventory and compared the two local test factories. These 28 cases repeat the same fresh page and keep all distinct assertions.",
+    "release": "v0.5.0",
+    "releaseCommit": "4d89a763a871f001f7df6bb45d2283f5f09badea",
+    "checkoutScriptsMatchRelease": true,
+    "scriptLastChangedAt": "3314d6bf26068e1c0e883a85bb0af180e705f093"
+  }
+}

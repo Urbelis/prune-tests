@@ -1,0 +1,77 @@
+--- a/test/e2e-playwright/features/deep-linking.spec.ts
++++ b/test/e2e-playwright/features/deep-linking.spec.ts
+@@ -218,15 +218,11 @@
+   correctFragment,
+   correctHref,
+ }: DeeplinkTestOptions) {
+-  test("should generate a correct element ID", async ({ page }) => {
+-    await page.goto(baseUrl)
+-    await expect(page.locator(elementToGet)).toHaveId(correctElementId)
+-  })
+-
+-  test("should add the correct element fragment to the URL when expanded", async ({
++  test("should identify an operation and update the fragment when expanded", async ({
+     page,
+   }) => {
+     await page.goto(baseUrl)
++    await expect.soft(page.locator(elementToGet)).toHaveId(correctElementId)
+     await page.locator(elementToGet).click()
+     await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)
+   })
+@@ -252,15 +248,11 @@
+     await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)
+   })
+ 
+-  test("should expand a tag with docExpansion disabled", async ({ page }) => {
+-    await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)
+-    await expect(page.locator(`.opblock-tag-section.is-open`)).toHaveCount(1)
+-  })
+-
+-  test("should expand an operation with docExpansion disabled", async ({
++  test("should expand one tag and one operation with docExpansion disabled", async ({
+     page,
+   }) => {
+     await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)
++    await expect.soft(page.locator(`.opblock-tag-section.is-open`)).toHaveCount(1)
+     await expect(page.locator(`.opblock.is-open`)).toHaveCount(1)
+   })
+ }
+@@ -272,15 +264,15 @@
+   correctFragment,
+   correctHref,
+ }: DeeplinkTestOptions) {
+-  test("should generate a correct element ID", async ({ page }) => {
+-    await page.goto(baseUrl)
+-    await expect(page.locator(elementToGet)).toHaveId(correctElementId)
+-  })
+-
+-  test("should add the correct element fragment to the URL when expanded", async ({
++  test("should identify a tag, link to it, and update the fragment when expanded", async ({
+     page,
+   }) => {
+     await page.goto(baseUrl)
++    await expect.soft(page.locator(elementToGet).locator("a")).toHaveAttribute(
++      "href",
++      correctHref
++    )
++    await expect(page.locator(elementToGet)).toHaveId(correctElementId)
+     await page.locator(elementToGet).click()
+     // tags need two clicks because they're expanded by default. `elementToGet`
+     // stops matching once the tag collapses (data-is-open="false"), so the
+@@ -290,16 +282,6 @@
+     await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)
+   })
+ 
+-  test("should provide an anchor link that has the correct fragment as href", async ({
+-    page,
+-  }) => {
+-    await page.goto(baseUrl)
+-    await expect(page.locator(elementToGet).locator("a")).toHaveAttribute(
+-      "href",
+-      correctHref
+-    )
+-  })
+-
+   test("should expand the tag when reloaded", async ({ page }) => {
+     await page.goto(`${baseUrl}${correctFragment}`)
+     await expect(

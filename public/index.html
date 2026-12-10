@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f8f8f1">
   <meta name="description" content="Find duplicate JavaScript and TypeScript tests. Use Prune Tests with your coding agent to see which remaining test still catches the bug.">
   <meta property="og:title" content="Prune Tests | Make your test suites faster and more reliable">
-  <meta property="og:description" content="See which Ghost browser test we cut and how the remaining test still caught a broken loading state.">
+  <meta property="og:description" content="Swagger UI’s deep-linking tests took 26.4% less time and still caught all seven bugs we tried.">
   <meta property="og:type" content="website">
   <title>Prune Tests | Make your test suites faster and more reliable</title>
   <link rel="icon" href="/site/mark.png" type="image/png">
@@ -32,10 +32,10 @@
     <section class="hero shell" aria-labelledby="headline">
       <div class="hero-copy">
         <h1 id="headline">Make your test suites faster and more reliable</h1>
-        <p>Run fewer tests. Catch the same bugs.</p>
+        <p>Swagger UI’s deep-linking tests took <strong>26.4% less time</strong> and still caught all seven bugs we tried.</p>
         <div class="hero-actions">
           <a class="button" href="#install">Start pruning</a>
-          <a class="text-link" href="#showcase"><span id="pruned-count">11</span> tests pruned in our case studies</a>
+          <a class="text-link" href="#showcase"><span id="pruned-count">63</span> tests pruned in our case studies</a>
         </div>
       </div>
       <figure class="pt-pyramid" aria-labelledby="pyramid-title">
@@ -68,6 +68,47 @@
       </figure>
     </section>
     <section id="showcase" aria-label="Verified test cuts">
+      <article id="swagger-ui" data-pruned="28" class="case" aria-labelledby="swagger-title">
+        <div class="shell case-layout">
+          <div class="case-copy">
+            <p class="case-name">Swagger UI · Browser tests</p>
+            <h2 id="swagger-title">26.4% less time testing deep links.</h2>
+            <p>One test opened a page to check an operation’s ID. Another opened the same page, clicked the operation, and checked the URL. We kept both checks in one visit.</p>
+            <p>Combining those repeat visits cut 28 browser tests. The remaining 68 caught all seven bugs we introduced, including a tag link with the wrong destination.</p>
+            <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/swagger-ui">See the Swagger UI patch and test results</a>
+          </div>
+          <figure class="timing">
+            <figcaption>Median runtime for the deep-linking tests</figcaption>
+            <dl class="bars">
+              <div class="bar-row">
+                <dt>Before <span>· 96 tests</span></dt><dd>57.42 <small>s</small></dd>
+                <dd class="track" aria-hidden="true"><span class="bar before-bar"></span></dd>
+              </div>
+              <div class="bar-row">
+                <dt>After <span>· 68 tests</span></dt><dd>42.28 <small>s</small></dd>
+                <dd class="track" aria-hidden="true"><span class="bar after-bar"></span></dd>
+              </div>
+            </dl>
+            <p class="saving"><strong>15.14 s</strong> off the median runtime</p>
+            <p class="chart-note">The complete test file ran faster in all four paired local runs with one Chromium worker.</p>
+          </figure>
+        </div>
+      </article>
+      <article id="sass-loader" data-pruned="24" class="shell case-grid batch-case" aria-labelledby="sass-title">
+        <div>
+          <h2 id="sass-title">Sass Loader</h2>
+          <p class="case-count">120 tests to 96</p>
+          <p>Prune Tests flagged four test definitions with identical bodies. Each ran in eight compiler configurations, so removing three definitions cut 24 tests.</p>
+          <p>When we made the loader compress CSS in development, the test we kept caught the change in all eight configurations.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/sass-loader">See the Sass Loader cuts and test results</a>
+        </div>
+        <figure>
+          <figcaption>What all four tests passed to Sass</figcaption>
+          <pre class="scanner-setting"><code>sassOptions: {}</code></pre>
+          <p>Three tests named a URL, indentation width, or line endings. Each passed the same empty options object as the fourth test.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/blob/main/showcases/sass-loader/scanner.json">See the six scanner matches (JSON)</a>
+        </figure>
+      </article>
       <article id="ghost" data-pruned="1" class="case" aria-labelledby="ghost-title">
         <div class="shell case-layout">
           <div class="case-copy">

@@ -1,0 +1,412 @@
+{
+  "operation-id": {
+    "file": "src/core/components/operation.jsx",
+    "change": {
+      "original": "id={escapeDeepLinkPath(isShownKey.join(\"-\"))}",
+      "injected": "id={escapeDeepLinkPath(isShownKey.join(\"-\")) + \"-changed\"}"
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Operation",
+    "variant": "regular Operation",
+    "original": {
+      "filter": "in Swagger 2 regular Operation (should\\ generate\\ a\\ correct\\ element\\ ID|should\\ add\\ the\\ correct\\ element\\ fragment\\ to\\ the\\ URL\\ when\\ expanded)$",
+      "expectedFailedTitles": [
+        "should generate a correct element ID"
+      ],
+      "outcomes": [
+        {
+          "title": "should generate a correct element ID",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveId(expected) failed",
+              "Locator:  locator('.opblock-get')",
+              "Expected: \"operations-myTag-myOperation\"",
+              "Received: \"operations-myTag-myOperation-changed\""
+            ]
+          ]
+        },
+        {
+          "title": "should add the correct element fragment to the URL when expanded",
+          "status": "passed"
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Operation (should\\ identify\\ an\\ operation\\ and\\ update\\ the\\ fragment\\ when\\ expanded|should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href)$",
+      "expectedFailedTitles": [
+        "should identify an operation and update the fragment when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should identify an operation and update the fragment when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveId(expected) failed",
+              "Locator:  locator('.opblock-get')",
+              "Expected: \"operations-myTag-myOperation\"",
+              "Received: \"operations-myTag-myOperation-changed\""
+            ]
+          ]
+        },
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "tag-href": {
+    "file": "src/core/components/operation-tag.jsx",
+    "change": {
+      "original": "path={createDeepLinkPath(tag)}",
+      "injected": "path={createDeepLinkPath(tag) + \"-changed\"}"
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Tag",
+    "variant": "regular Tag",
+    "original": {
+      "filter": "in Swagger 2 regular Tag (should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href|should\\ generate\\ a\\ correct\\ element\\ ID)$",
+      "expectedFailedTitles": [
+        "should provide an anchor link that has the correct fragment as href"
+      ],
+      "outcomes": [
+        {
+          "title": "should generate a correct element ID",
+          "status": "passed"
+        },
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveAttribute(expected) failed",
+              "Locator:  locator('.opblock-tag[data-tag=\"myTag\"][data-is-open=\"true\"]').locator('a')",
+              "Expected: \"#/myTag\"",
+              "Received: \"#/myTag-changed\""
+            ]
+          ]
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Tag (should\\ identify\\ a\\ tag,\\ link\\ to\\ it,\\ and\\ update\\ the\\ fragment\\ when\\ expanded|should\\ expand\\ the\\ tag\\ when\\ reloaded)$",
+      "expectedFailedTitles": [
+        "should identify a tag, link to it, and update the fragment when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should identify a tag, link to it, and update the fragment when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveAttribute(expected) failed",
+              "Locator:  locator('.opblock-tag[data-tag=\"myTag\"][data-is-open=\"true\"]').locator('a')",
+              "Expected: \"#/myTag\"",
+              "Received: \"#/myTag-changed\""
+            ]
+          ]
+        },
+        {
+          "title": "should expand the tag when reloaded",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "tag-id": {
+    "file": "src/core/components/operation-tag.jsx",
+    "change": {
+      "original": "id={isShownKey.map(v => escapeDeepLinkPath(v)).join(\"-\")}",
+      "injected": "id={isShownKey.map(v => escapeDeepLinkPath(v)).join(\"-\") + \"-changed\"}"
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Tag",
+    "variant": "regular Tag",
+    "original": {
+      "filter": "in Swagger 2 regular Tag (should\\ generate\\ a\\ correct\\ element\\ ID|should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href)$",
+      "expectedFailedTitles": [
+        "should generate a correct element ID"
+      ],
+      "outcomes": [
+        {
+          "title": "should generate a correct element ID",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveId(expected) failed",
+              "Locator:  locator('.opblock-tag[data-tag=\"myTag\"][data-is-open=\"true\"]')",
+              "Expected: \"operations-tag-myTag\"",
+              "Received: \"operations-tag-myTag-changed\""
+            ]
+          ]
+        },
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "passed"
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Tag (should\\ identify\\ a\\ tag,\\ link\\ to\\ it,\\ and\\ update\\ the\\ fragment\\ when\\ expanded|should\\ expand\\ the\\ tag\\ when\\ reloaded)$",
+      "expectedFailedTitles": [
+        "should identify a tag, link to it, and update the fragment when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should identify a tag, link to it, and update the fragment when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveId(expected) failed",
+              "Locator:  locator('.opblock-tag[data-tag=\"myTag\"][data-is-open=\"true\"]')",
+              "Expected: \"operations-tag-myTag\"",
+              "Received: \"operations-tag-myTag-changed\""
+            ]
+          ]
+        },
+        {
+          "title": "should expand the tag when reloaded",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "tag-section-open": {
+    "file": "src/core/components/operation-tag.jsx",
+    "change": {
+      "original": "showTag ? \"opblock-tag-section is-open\" : \"opblock-tag-section\"",
+      "injected": "showTag ? \"opblock-tag-section\" : \"opblock-tag-section\""
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Operation",
+    "variant": "regular Operation",
+    "original": {
+      "filter": "in Swagger 2 regular Operation (should\\ expand\\ a\\ tag\\ with\\ docExpansion\\ disabled|should\\ expand\\ an\\ operation\\ with\\ docExpansion\\ disabled|should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href)$",
+      "expectedFailedTitles": [
+        "should expand a tag with docExpansion disabled"
+      ],
+      "outcomes": [
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "passed"
+        },
+        {
+          "title": "should expand a tag with docExpansion disabled",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveCount(expected) failed",
+              "Locator:  locator('.opblock-tag-section.is-open')",
+              "Expected: 1",
+              "Received: 0"
+            ]
+          ]
+        },
+        {
+          "title": "should expand an operation with docExpansion disabled",
+          "status": "passed"
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Operation (should\\ expand\\ one\\ tag\\ and\\ one\\ operation\\ with\\ docExpansion\\ disabled|should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href)$",
+      "expectedFailedTitles": [
+        "should expand one tag and one operation with docExpansion disabled"
+      ],
+      "outcomes": [
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "passed"
+        },
+        {
+          "title": "should expand one tag and one operation with docExpansion disabled",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveCount(expected) failed",
+              "Locator:  locator('.opblock-tag-section.is-open')",
+              "Expected: 1",
+              "Received: 0"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "operation-open": {
+    "file": "src/core/components/operation.jsx",
+    "change": {
+      "original": "`opblock opblock-${methodClassName} is-open`",
+      "injected": "`opblock opblock-${methodClassName}`"
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Operation",
+    "variant": "regular Operation",
+    "original": {
+      "filter": "in Swagger 2 regular Operation (should\\ expand\\ a\\ tag\\ with\\ docExpansion\\ disabled|should\\ expand\\ an\\ operation\\ with\\ docExpansion\\ disabled|should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href)$",
+      "expectedFailedTitles": [
+        "should expand an operation with docExpansion disabled"
+      ],
+      "outcomes": [
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "passed"
+        },
+        {
+          "title": "should expand a tag with docExpansion disabled",
+          "status": "passed"
+        },
+        {
+          "title": "should expand an operation with docExpansion disabled",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveCount(expected) failed",
+              "Locator:  locator('.opblock.is-open')",
+              "Expected: 1",
+              "Received: 0"
+            ]
+          ]
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Operation (should\\ expand\\ one\\ tag\\ and\\ one\\ operation\\ with\\ docExpansion\\ disabled|should\\ provide\\ an\\ anchor\\ link\\ that\\ has\\ the\\ correct\\ fragment\\ as\\ href)$",
+      "expectedFailedTitles": [
+        "should expand one tag and one operation with docExpansion disabled"
+      ],
+      "outcomes": [
+        {
+          "title": "should provide an anchor link that has the correct fragment as href",
+          "status": "passed"
+        },
+        {
+          "title": "should expand one tag and one operation with docExpansion disabled",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(locator).toHaveCount(expected) failed",
+              "Locator:  locator('.opblock.is-open')",
+              "Expected: 1",
+              "Received: 0"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "operation-click-fragment": {
+    "file": "src/core/plugins/deep-linking/layout.ts",
+    "change": {
+      "original": "`/${encodeURIComponent(type)}/${encodeURIComponent(assetName)}`",
+      "injected": "`/changed/${encodeURIComponent(type)}/${encodeURIComponent(assetName)}`"
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Operation",
+    "variant": "regular Operation",
+    "original": {
+      "filter": "in Swagger 2 regular Operation (should\\ generate\\ a\\ correct\\ element\\ ID|should\\ add\\ the\\ correct\\ element\\ fragment\\ to\\ the\\ URL\\ when\\ expanded)$",
+      "expectedFailedTitles": [
+        "should add the correct element fragment to the URL when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should generate a correct element ID",
+          "status": "passed"
+        },
+        {
+          "title": "should add the correct element fragment to the URL when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(page).toHaveURL(expected) failed",
+              "Expected: predicate to succeed",
+              "Received: \"fragment #/changed/myTag/myOperation\""
+            ]
+          ]
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Operation (should\\ identify\\ an\\ operation\\ and\\ update\\ the\\ fragment\\ when\\ expanded|should\\ expand\\ one\\ tag\\ and\\ one\\ operation\\ with\\ docExpansion\\ disabled)$",
+      "expectedFailedTitles": [
+        "should identify an operation and update the fragment when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should identify an operation and update the fragment when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(page).toHaveURL(expected) failed",
+              "Expected: predicate to succeed",
+              "Received: \"fragment #/changed/myTag/myOperation\""
+            ]
+          ]
+        },
+        {
+          "title": "should expand one tag and one operation with docExpansion disabled",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "tag-click-fragment": {
+    "file": "src/core/plugins/deep-linking/layout.ts",
+    "change": {
+      "original": "setHash(createDeepLinkPath(`/${encodeURIComponent(type)}`))",
+      "injected": "setHash(createDeepLinkPath(`/changed/${encodeURIComponent(type)}`))"
+    },
+    "project": "chromium",
+    "fixture": "in Swagger 2 / regular Tag",
+    "variant": "regular Tag",
+    "original": {
+      "filter": "in Swagger 2 regular Tag (should\\ generate\\ a\\ correct\\ element\\ ID|should\\ add\\ the\\ correct\\ element\\ fragment\\ to\\ the\\ URL\\ when\\ expanded)$",
+      "expectedFailedTitles": [
+        "should add the correct element fragment to the URL when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should generate a correct element ID",
+          "status": "passed"
+        },
+        {
+          "title": "should add the correct element fragment to the URL when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(page).toHaveURL(expected) failed",
+              "Expected: predicate to succeed",
+              "Received: \"fragment #/changed/myTag\""
+            ]
+          ]
+        }
+      ]
+    },
+    "reduced": {
+      "filter": "in Swagger 2 regular Tag (should\\ identify\\ a\\ tag,\\ link\\ to\\ it,\\ and\\ update\\ the\\ fragment\\ when\\ expanded|should\\ expand\\ the\\ tag\\ when\\ reloaded)$",
+      "expectedFailedTitles": [
+        "should identify a tag, link to it, and update the fragment when expanded"
+      ],
+      "outcomes": [
+        {
+          "title": "should identify a tag, link to it, and update the fragment when expanded",
+          "status": "failed",
+          "assertionFailures": [
+            [
+              "Error: expect(page).toHaveURL(expected) failed",
+              "Expected: predicate to succeed",
+              "Received: \"fragment #/changed/myTag\""
+            ]
+          ]
+        },
+        {
+          "title": "should expand the tag when reloaded",
+          "status": "passed"
+        }
+      ]
+    }
+  }
+}

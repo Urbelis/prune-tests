@@ -1,0 +1,228 @@
+{
+  "tool": "Prune Tests 0.5.0",
+  "upstreamSha": "bc841d784af64ccb1045847854a8073f174654cf",
+  "scope": "test directory plus repository root files, sparse checkout",
+  "parsedInventoryFiles": 11,
+  "staticTestDeclarations": 162,
+  "allCandidateFindings": 1143,
+  "scopeOfInterest": "complete test/sassOptions-option.test.js",
+  "declarationsInFile": 15,
+  "identicalBodiesInFile": [
+    {
+      "kind": "identical-body",
+      "path": "test/sassOptions-option.test.js",
+      "runner": "unknown",
+      "cases": [
+        {
+          "title": "`should work when the option is empty \"Object\" ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 52,
+          "end": 70,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        },
+        {
+          "title": "`should ignore the \"url\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 118,
+          "end": 136,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        }
+      ],
+      "matchedStatements": 11,
+      "matchedAssertions": 1,
+      "statements": [
+        11,
+        11
+      ],
+      "assertions": [
+        1,
+        1
+      ],
+      "strength": 96
+    },
+    {
+      "kind": "identical-body",
+      "path": "test/sassOptions-option.test.js",
+      "runner": "unknown",
+      "cases": [
+        {
+          "title": "`should work when the option is empty \"Object\" ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 52,
+          "end": 70,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        },
+        {
+          "title": "`should work with the \"indentWidth\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 239,
+          "end": 258,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        }
+      ],
+      "matchedStatements": 11,
+      "matchedAssertions": 1,
+      "statements": [
+        11,
+        11
+      ],
+      "assertions": [
+        1,
+        1
+      ],
+      "strength": 96
+    },
+    {
+      "kind": "identical-body",
+      "path": "test/sassOptions-option.test.js",
+      "runner": "unknown",
+      "cases": [
+        {
+          "title": "`should work when the option is empty \"Object\" ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 52,
+          "end": 70,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        },
+        {
+          "title": "`should work with the \"linefeed\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 282,
+          "end": 301,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        }
+      ],
+      "matchedStatements": 11,
+      "matchedAssertions": 1,
+      "statements": [
+        11,
+        11
+      ],
+      "assertions": [
+        1,
+        1
+      ],
+      "strength": 96
+    },
+    {
+      "kind": "identical-body",
+      "path": "test/sassOptions-option.test.js",
+      "runner": "unknown",
+      "cases": [
+        {
+          "title": "`should ignore the \"url\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 118,
+          "end": 136,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        },
+        {
+          "title": "`should work with the \"indentWidth\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 239,
+          "end": 258,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        }
+      ],
+      "matchedStatements": 11,
+      "matchedAssertions": 1,
+      "statements": [
+        11,
+        11
+      ],
+      "assertions": [
+        1,
+        1
+      ],
+      "strength": 96
+    },
+    {
+      "kind": "identical-body",
+      "path": "test/sassOptions-option.test.js",
+      "runner": "unknown",
+      "cases": [
+        {
+          "title": "`should ignore the \"url\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 118,
+          "end": 136,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        },
+        {
+          "title": "`should work with the \"linefeed\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 282,
+          "end": 301,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        }
+      ],
+      "matchedStatements": 11,
+      "matchedAssertions": 1,
+      "statements": [
+        11,
+        11
+      ],
+      "assertions": [
+        1,
+        1
+      ],
+      "strength": 96
+    },
+    {
+      "kind": "identical-body",
+      "path": "test/sassOptions-option.test.js",
+      "runner": "unknown",
+      "cases": [
+        {
+          "title": "`should work with the \"indentWidth\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 239,
+          "end": 258,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        },
+        {
+          "title": "`should work with the \"linefeed\" option ('${implementationName}', '${api}' API, '${syntax}' syntax)`",
+          "line": 282,
+          "end": 301,
+          "suite": [
+            "sassOptions option"
+          ],
+          "parameterized": true
+        }
+      ],
+      "matchedStatements": 11,
+      "matchedAssertions": 1,
+      "statements": [
+        11,
+        11
+      ],
+      "assertions": [
+        1,
+        1
+      ],
+      "strength": 96
+    }
+  ]
+}

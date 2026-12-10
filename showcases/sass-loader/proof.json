@@ -1,0 +1,357 @@
+{
+  "upstream": "webpack/sass-loader",
+  "upstreamSha": "bc841d784af64ccb1045847854a8073f174654cf",
+  "packageVersion": "17.1.1",
+  "node": "24.23.0",
+  "webpack": "5.113.0",
+  "sass": "1.99.0",
+  "sass-embedded": "1.99.0",
+  "scope": "test/sassOptions-option.test.js",
+  "restoredBeforeTiming": true,
+  "tests": {
+    "baseline": {
+      "nativeReport": "baseline.tap",
+      "counts": {
+        "tests": 120,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "original-fault": {
+      "nativeReport": "original-fault.tap",
+      "counts": {
+        "tests": 32,
+        "pass": 0,
+        "fail": 32,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "diagnostics": {
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('dart-sass', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('dart-sass', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('dart-sass', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('dart-sass', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('dart-sass', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('sass-embedded', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('sass-embedded', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('sass-embedded', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('sass-embedded', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should ignore the \"url\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 130,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"indentWidth\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 252,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work with the \"linefeed\" option ('sass-embedded', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 295,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        }
+      }
+    },
+    "pruned-fault": {
+      "nativeReport": "pruned-fault.tap",
+      "counts": {
+        "tests": 8,
+        "pass": 0,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "diagnostics": {
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('dart-sass', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern-compiler' API, 'scss' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        },
+        "should work when the option is empty \"Object\" ('sass-embedded', 'modern-compiler' API, 'sass' syntax)": {
+          "file": "test/sassOptions-option.test.js",
+          "line": 64,
+          "operator": "strictEqual",
+          "code": "ERR_ASSERTION",
+          "mismatch": "Compressed webpack CSS versus expanded Sass reference CSS."
+        }
+      }
+    },
+    "restored": {
+      "nativeReport": "restored.tap",
+      "counts": {
+        "tests": 96,
+        "pass": 96,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "bug": "The loader starts compressing development CSS when no output style was set. The direct Sass reference still produces expanded CSS.",
+  "cutDeclarations": [
+    {
+      "removedLine": 118,
+      "survivingLine": 52
+    },
+    {
+      "removedLine": 239,
+      "survivingLine": 52
+    },
+    {
+      "removedLine": 282,
+      "survivingLine": 52
+    }
+  ],
+  "excludedCoverage": "Neither variant tests a genuinely supplied URL in those cases."
+}
