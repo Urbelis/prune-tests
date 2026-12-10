@@ -1,0 +1,13 @@
+diff --git a/packages/webpack-cli/src/webpack-cli.ts b/packages/webpack-cli/src/webpack-cli.ts
+index c241b6a..6c68b0c 100644
+--- a/packages/webpack-cli/src/webpack-cli.ts
++++ b/packages/webpack-cli/src/webpack-cli.ts
+@@ -1777,7 +1777,7 @@ class WebpackCLI {
+ 
+     // `--output json|markdown` must stay machine-readable, so only the default
+     // plain-text output gets the visual treatment.
+-    return typeof options.output === "undefined" ? this.#renderEnvinfo(info) : info;
++    return typeof options.output === "undefined" ? "" : info;
+   }
+ 
+   // ─── Shared UI "chrome" ──────────────────────────────────────────────────

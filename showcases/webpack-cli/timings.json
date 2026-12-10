@@ -1,0 +1,247 @@
+{
+  "upstreamCommit": "7de630d80967e4a835b17fe5b899741c05451181",
+  "patchSha256": "d478b4acece7e5e4ecc6a2edffb1097e1b32cdc94c271d16fe3ce4bed21c45ff",
+  "command": [
+    "npm",
+    "run",
+    "test:base",
+    "--",
+    "--runInBand",
+    "test/help",
+    "test/info",
+    "test/version",
+    "--json"
+  ],
+  "host": "Darwin 25.2.0 arm64",
+  "toolVersions": {
+    "node": "v25.9.0",
+    "npm": "11.12.1",
+    "yarn": "1.22.22",
+    "pnpm": "10.33.0"
+  },
+  "pairs": 8,
+  "originalMedianSeconds": 25.7748007705,
+  "prunedMedianSeconds": 24.292552917000002,
+  "medianSecondsSaved": 1.4822478534999988,
+  "percentChangeInMedians": 5.750763572133888,
+  "pairedSecondsSaved": [
+    3.076470916999998,
+    0.7569284990000007,
+    2.2415185830000013,
+    -0.5001767079999979,
+    1.4547744999999992,
+    1.444748625999999,
+    2.4698003339999985,
+    1.2663931660000003
+  ],
+  "fasterPairs": 7,
+  "runs": [
+    {
+      "stage": "warmup",
+      "pair": 0,
+      "position": 1,
+      "version": "original",
+      "seconds": 27.634379667,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "warmup",
+      "pair": 0,
+      "position": 2,
+      "version": "pruned",
+      "seconds": 24.342782375,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 1,
+      "position": 1,
+      "version": "original",
+      "seconds": 27.178261167,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 1,
+      "position": 2,
+      "version": "pruned",
+      "seconds": 24.10179025,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 2,
+      "position": 1,
+      "version": "pruned",
+      "seconds": 24.483315584,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 2,
+      "position": 2,
+      "version": "original",
+      "seconds": 25.240244083,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 3,
+      "position": 1,
+      "version": "original",
+      "seconds": 25.603445083,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 3,
+      "position": 2,
+      "version": "pruned",
+      "seconds": 23.3619265,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 4,
+      "position": 1,
+      "version": "pruned",
+      "seconds": 25.736566083,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 4,
+      "position": 2,
+      "version": "original",
+      "seconds": 25.236389375,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 5,
+      "position": 1,
+      "version": "original",
+      "seconds": 25.074133292,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 5,
+      "position": 2,
+      "version": "pruned",
+      "seconds": 23.619358792,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 6,
+      "position": 1,
+      "version": "pruned",
+      "seconds": 24.786686083,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 6,
+      "position": 2,
+      "version": "original",
+      "seconds": 26.231434709,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 7,
+      "position": 1,
+      "version": "original",
+      "seconds": 26.325627834,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    },
+    {
+      "stage": "measured",
+      "pair": 7,
+      "position": 2,
+      "version": "pruned",
+      "seconds": 23.8558275,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 8,
+      "position": 1,
+      "version": "pruned",
+      "seconds": 24.679763292,
+      "passed": 100,
+      "files": 6,
+      "snapshotsPassed": 159
+    },
+    {
+      "stage": "measured",
+      "pair": 8,
+      "position": 2,
+      "version": "original",
+      "seconds": 25.946156458,
+      "passed": 105,
+      "files": 6,
+      "snapshotsPassed": 163
+    }
+  ],
+  "removedNames": [
+    [
+      "test/help/help.test.js",
+      "help should show help information using command syntax",
+      "passed"
+    ],
+    [
+      "test/help/help.test.js",
+      "help should show help information using the \"--help\" option",
+      "passed"
+    ],
+    [
+      "test/info/basic.test.js",
+      "basic usage should work",
+      "passed"
+    ],
+    [
+      "test/version/basic.test.js",
+      "basic usage should work",
+      "passed"
+    ],
+    [
+      "test/version/basic.test.js",
+      "basic usage should work and gets more info in project root",
+      "passed"
+    ]
+  ]
+}

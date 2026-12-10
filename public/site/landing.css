@@ -69,6 +69,13 @@ h2 { font-size: clamp(2.55rem, 4.2vw, 4.05rem); line-height: 1.04; letter-spacin
 .case-grid .case-count { margin-block: .65rem .9rem; font: 500 .9rem/1.5 var(--mono); }
 .case-grid article > p:not(.case-count) { max-width: 34rem; color: var(--body); }
 .case-grid .text-link { display: inline-block; margin-top: 1rem; }
+.batch-case { align-items: center; border-bottom: 1px solid var(--line); }
+.batch-case p:not(.case-count) { max-width: 34rem; color: var(--body); }
+.batch-case p + p:not(.case-count) { margin-top: .65rem; }
+.batch-case figcaption { font-size: 1.14rem; font-weight: 600; }
+.batch-times { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin-block: 1rem; }
+.batch-times dt { color: var(--body); }
+.batch-times dd { font: 400 clamp(2.4rem, 3.8vw, 3.5rem)/1.15 var(--display); }
 .getting-started { border-top: 1px solid var(--line); }
 .timing { border-top: 1px solid #6c8c7f; padding: 1.25rem 0 0; }
 .timing figcaption { font-size: 1.14rem; font-weight: 600; margin-bottom: 1.35rem; }

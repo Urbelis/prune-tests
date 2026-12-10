@@ -1,0 +1,54 @@
+{
+  "cuts": [
+    {
+      "case": {
+        "suite": "test/help/help.test.js",
+        "name": "help should show help information using command syntax"
+      },
+      "survivor": {
+        "suite": "test/help/help.test.js",
+        "name": "help should show the same information using the \"--help\" option and command syntax"
+      }
+    },
+    {
+      "case": {
+        "suite": "test/help/help.test.js",
+        "name": "help should show help information using the \"--help\" option"
+      },
+      "survivor": {
+        "suite": "test/help/help.test.js",
+        "name": "help should show the same information using the \"--help\" option and command syntax"
+      }
+    },
+    {
+      "case": {
+        "suite": "test/info/basic.test.js",
+        "name": "basic usage should work"
+      },
+      "survivor": {
+        "suite": "test/info/output.test.js",
+        "name": "'-o, --output <value>' usage gets info text by default"
+      }
+    },
+    {
+      "case": {
+        "suite": "test/version/basic.test.js",
+        "name": "basic usage should work"
+      },
+      "survivor": {
+        "suite": "test/version/output.test.js",
+        "name": "'-o, --output <value>' usage gets info text by default"
+      }
+    },
+    {
+      "case": {
+        "suite": "test/version/basic.test.js",
+        "name": "basic usage should work and gets more info in project root"
+      },
+      "survivor": {
+        "suite": "test/version/output.test.js",
+        "name": "'-o, --output <value>' usage gets info text by default"
+      }
+    }
+  ]
+}

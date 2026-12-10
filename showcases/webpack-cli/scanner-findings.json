@@ -1,0 +1,78 @@
+{
+  "releasescan": "Prune Tests v0.5.0",
+  "upstreamSha": "7de630d80967e4a835b17fe5b899741c05451181",
+  "scope": {
+    "test/help/help.test.js": {
+      "candidates": {
+        "identical-assertions": 230
+      },
+      "staticDeclarations": 46
+    },
+    "test/version/basic.test.js": {
+      "candidates": {
+        "identical-assertions": 6
+      },
+      "staticDeclarations": 6
+    },
+    "test/version/output.test.js": {
+      "candidates": {
+        "identical-assertions": 1
+      },
+      "staticDeclarations": 5
+    },
+    "test/info/basic.test.js": {
+      "candidates": {},
+      "staticDeclarations": 3
+    },
+    "test/info/output.test.js": {
+      "candidates": {
+        "identical-assertions": 1
+      },
+      "staticDeclarations": 5
+    },
+    "test/info/additional-package.test.js": {
+      "candidates": {
+        "identical-assertions": 2,
+        "assertion-prefix": 4
+      },
+      "staticDeclarations": 5
+    }
+  },
+  "helpDirectLead": {
+    "kind": "identical-assertions",
+    "path": "test/help/help.test.js",
+    "runner": "jest",
+    "cases": [
+      {
+        "title": "should show help information using the \"--help\" option",
+        "line": 10,
+        "end": 16,
+        "suite": [
+          "help"
+        ],
+        "parameterized": false
+      },
+      {
+        "title": "should show help information using command syntax",
+        "line": 43,
+        "end": 49,
+        "suite": [
+          "help"
+        ],
+        "parameterized": false
+      }
+    ],
+    "matchedStatements": 0,
+    "matchedAssertions": 3,
+    "statements": [
+      4,
+      4
+    ],
+    "assertions": [
+      3,
+      3
+    ],
+    "strength": 124
+  },
+  "detectionLimits": "The released scanner reported the same assertions in the two standalone help tests. The reviewer found their stronger comparison survivor and checked the info and version cross-file overlaps by reading process arguments, working directories, assertions, and snapshots. No claim that all five deletions were returned directly."
+}

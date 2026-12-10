@@ -1,0 +1,15 @@
+diff --git a/packages/webpack-cli/src/webpack-cli.ts b/packages/webpack-cli/src/webpack-cli.ts
+index c241b6a..e8f0db3 100644
+--- a/packages/webpack-cli/src/webpack-cli.ts
++++ b/packages/webpack-cli/src/webpack-cli.ts
+@@ -1594,7 +1594,9 @@ class WebpackCLI {
+           }
+ 
+           // Usage
+-          output = [...output, `${bold("Usage:")} ${helper.commandUsage(command)}`, ""];
++          if (!isGlobalHelp || !isHelpCommandSyntax) {
++            output = [...output, `${bold("Usage:")} ${helper.commandUsage(command)}`, ""];
++          }
+ 
+           // Arguments
+           output = addSection(

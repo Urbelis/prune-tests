@@ -35,7 +35,7 @@
         <p>Run fewer tests. Catch the same bugs.</p>
         <div class="hero-actions">
           <a class="button" href="#install">Start pruning</a>
-          <a class="text-link" href="#showcase"><span id="pruned-count">6</span> tests pruned in our case studies</a>
+          <a class="text-link" href="#showcase"><span id="pruned-count">11</span> tests pruned in our case studies</a>
         </div>
       </div>
       <figure class="pt-pyramid" aria-labelledby="pyramid-title">
@@ -86,6 +86,24 @@
             <p class="chart-note">Local Chromium run with Ghost Comments UI 1.6.0.</p>
           </div>
         </div>
+      </article>
+      <article id="webpack-cli" data-pruned="5" class="shell case-grid batch-case" aria-labelledby="webpack-title">
+        <div>
+          <h2 id="webpack-title">webpack CLI</h2>
+          <p class="case-count">105 tests to 100</p>
+          <p>We cut five tests that repeated checks for the <code>help</code>, <code>version</code>, and <code>info</code> commands. The remaining tests caught all five bugs we introduced.</p>
+          <p>When we removed the list of package versions, one test still passed because the heading said “webpack.” The test we kept caught the missing <code>webpack:</code> entry.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/webpack-cli">See the five cuts and test results</a>
+        </div>
+        <figure>
+          <figcaption>Median runtime for six test files</figcaption>
+          <dl class="batch-times">
+            <div><dt>Before</dt><dd>25.77 s</dd></div>
+            <div><dt>After</dt><dd>24.29 s</dd></div>
+          </dl>
+          <p>Median runtime fell 5.8%. The suite ran faster in seven of eight paired local runs after the cuts.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/webpack-cli#how-much-faster-did-the-suites-run">Compare the eight timing pairs</a>
+        </figure>
       </article>
       <div class="shell case-grid">
         <article id="react-hook-form" data-pruned="1" aria-labelledby="rhf-title">

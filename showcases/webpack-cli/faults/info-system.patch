@@ -1,0 +1,13 @@
+diff --git a/packages/webpack-cli/src/webpack-cli.ts b/packages/webpack-cli/src/webpack-cli.ts
+index c241b6a..3d1d9d5 100644
+--- a/packages/webpack-cli/src/webpack-cli.ts
++++ b/packages/webpack-cli/src/webpack-cli.ts
+@@ -1968,7 +1968,7 @@ class WebpackCLI {
+         ],
+         // @ts-expect-error No in types
+         Monorepos: ["Yarn Workspaces", "Lerna"],
+-        System: ["OS", "CPU", "Memory"],
++        // System details are omitted from the report.
+         npmGlobalPackages: ["webpack", "webpack-cli", "webpack-dev-server"],
+       };
+ 

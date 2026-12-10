@@ -1,0 +1,42 @@
+{
+  "test/help/__snapshots__/help.test.js.snap.devServer5.webpack5 help should show help information using the \"--help\" option stdout": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stdout from option 1",
+    "bytes": 4886,
+    "sha256": "111818f49d8aa881aee869d59a10ad9fa0b242223201a93dfaf8f46fa0e5cfaf"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer5.webpack5 help should show help information using the \"--help\" option stderr": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stderr from option 1",
+    "bytes": 4,
+    "sha256": "5b70101a5bc2d0adab1e13dc0b5b6e5e57336ec6d695ec7fb9a07c782c6a4f61"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer5.webpack5 help should show help information using command syntax stdout": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stdout from command syntax 1",
+    "bytes": 4886,
+    "sha256": "111818f49d8aa881aee869d59a10ad9fa0b242223201a93dfaf8f46fa0e5cfaf"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer5.webpack5 help should show help information using command syntax stderr": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stderr from command syntax 1",
+    "bytes": 4,
+    "sha256": "5b70101a5bc2d0adab1e13dc0b5b6e5e57336ec6d695ec7fb9a07c782c6a4f61"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer6.webpack5 help should show help information using the \"--help\" option stdout": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stdout from option 1",
+    "bytes": 4886,
+    "sha256": "111818f49d8aa881aee869d59a10ad9fa0b242223201a93dfaf8f46fa0e5cfaf"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer6.webpack5 help should show help information using the \"--help\" option stderr": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stderr from option 1",
+    "bytes": 4,
+    "sha256": "5b70101a5bc2d0adab1e13dc0b5b6e5e57336ec6d695ec7fb9a07c782c6a4f61"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer6.webpack5 help should show help information using command syntax stdout": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stdout from command syntax 1",
+    "bytes": 4886,
+    "sha256": "111818f49d8aa881aee869d59a10ad9fa0b242223201a93dfaf8f46fa0e5cfaf"
+  },
+  "test/help/__snapshots__/help.test.js.snap.devServer6.webpack5 help should show help information using command syntax stderr": {
+    "survivingSnapshot": "help should show the same information using the \"--help\" option and command syntax: stderr from command syntax 1",
+    "bytes": 4,
+    "sha256": "5b70101a5bc2d0adab1e13dc0b5b6e5e57336ec6d695ec7fb9a07c782c6a4f61"
+  }
+}

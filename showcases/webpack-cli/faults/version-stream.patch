@@ -1,0 +1,15 @@
+diff --git a/packages/webpack-cli/src/webpack-cli.ts b/packages/webpack-cli/src/webpack-cli.ts
+index c241b6a..f4c86fe 100644
+--- a/packages/webpack-cli/src/webpack-cli.ts
++++ b/packages/webpack-cli/src/webpack-cli.ts
+@@ -2666,7 +2666,9 @@ class WebpackCLI {
+ 
+         await this.#frame(
+           { name: "version", description: "Installed package versions." },
+-          async () => this.logger.raw(await this.#renderVersion(options)),
++          async () => {
++            process.stderr.write((await this.#renderVersion(options)) + "\n");
++          },
+         );
+       },
+     },
