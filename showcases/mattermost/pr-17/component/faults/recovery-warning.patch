@@ -1,0 +1,16 @@
+--- a/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx
++++ b/webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx
+@@ -49,12 +49,7 @@
+         const email = this.emailInput.current!.value.trim().toLowerCase();
+         if (!email || !isEmail(email)) {
+             this.setState({
+-                error: (
+-                    <FormattedMessage
+-                        id='password_send.error'
+-                        defaultMessage='Please enter a valid email address.'
+-                    />
+-                ),
++                error: null,
+             });
+             return;
+         }

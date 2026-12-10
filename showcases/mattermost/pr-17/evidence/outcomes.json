@@ -1,0 +1,213 @@
+[
+  {
+    "phase": "warmup",
+    "original": {
+      "passed": 7,
+      "total": 7
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  {
+    "phase": "healthy-1",
+    "original": {
+      "passed": 7,
+      "total": 7
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  {
+    "phase": "healthy-2",
+    "original": {
+      "passed": 7,
+      "total": 7
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  {
+    "phase": "healthy-3",
+    "original": {
+      "passed": 7,
+      "total": 7
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  {
+    "phase": "healthy-4",
+    "original": {
+      "passed": 7,
+      "total": 7
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  {
+    "phase": "heading",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "the login link opens an editable password reset form",
+      "error": "ASSERTION_FAILED",
+      "line": 44
+    },
+    "retained": {
+      "passed": 1,
+      "total": 2,
+      "test": "the login link opens password recovery and Back returns to login",
+      "error": "ASSERTION_FAILED",
+      "line": 24
+    }
+  },
+  {
+    "phase": "email",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "the login link opens an editable password reset form",
+      "error": "ASSERTION_FAILED",
+      "line": 45
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    },
+    "component": {
+      "passed": 4,
+      "total": 5,
+      "test": "the recovery form displays an editable Email field"
+    }
+  },
+  {
+    "phase": "validation",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "an empty reset request shows an email validation error",
+      "error": "ASSERTION_FAILED",
+      "line": 51
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    },
+    "component": {
+      "passed": 4,
+      "total": 5,
+      "test": "submitting an empty email shows the warning before requesting a reset"
+    }
+  },
+  {
+    "phase": "login-identity",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "an empty login form asks for an email or username",
+      "error": "ASSERTION_FAILED",
+      "line": 21
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    },
+    "component": {
+      "passed": 4,
+      "total": 5,
+      "test": "an empty login form asks for an email or username"
+    }
+  },
+  {
+    "phase": "login-password",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "a member who omits the password sees the password prompt",
+      "error": "ASSERTION_FAILED",
+      "line": 28
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    },
+    "component": {
+      "passed": 4,
+      "total": 5,
+      "test": "a member who omits the password sees the password prompt"
+    }
+  },
+  {
+    "phase": "reveal-type-email",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "the Show password control reveals the password field",
+      "error": "ASSERTION_FAILED",
+      "line": 34
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    },
+    "component": {
+      "passed": 4,
+      "total": 5,
+      "test": "Show password reveals the field and names the control Hide password"
+    }
+  },
+  {
+    "phase": "reveal-label",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "the Show password control reveals the password field",
+      "error": "ASSERTION_FAILED",
+      "line": 35
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    },
+    "component": {
+      "passed": 4,
+      "total": 5,
+      "test": "Show password reveals the field and names the control Hide password"
+    }
+  },
+  {
+    "phase": "reveal-type",
+    "original": {
+      "passed": 6,
+      "total": 7,
+      "test": "the Show password control reveals the password field",
+      "error": "POLICY_DENIED",
+      "line": 34
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  {
+    "phase": "restored",
+    "original": {
+      "passed": 7,
+      "total": 7
+    },
+    "retained": {
+      "passed": 2,
+      "total": 2
+    }
+  }
+]

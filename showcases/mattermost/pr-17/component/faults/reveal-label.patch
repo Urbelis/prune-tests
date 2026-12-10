@@ -1,0 +1,13 @@
+--- a/webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx
++++ b/webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx
+@@ -68,8 +68,8 @@
+                     id='password_toggle'
+                     type='button'
+                     aria-label={formatMessage({
+-                        id: showPassword ? 'widget.passwordInput.hidePassword' : 'widget.passwordInput.showPassword',
+-                        defaultMessage: showPassword ? 'Hide password' : 'Show password',
++                        id: 'widget.passwordInput.showPassword',
++                        defaultMessage: 'Show password',
+                     })}
+                     className='password-input-toggle'
+                     onClick={toggleShowPassword}

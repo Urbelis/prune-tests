@@ -1,0 +1,16 @@
+{
+  "webapp/channels/src/components/alert_banner/index.tsx": "9d505064d2fbac53e49ed3868b578857eff41759e4bc62bca979897e4a51cb68",
+  "webapp/channels/src/components/common/back_button.tsx": "b76bfa600d298ce576f3627ba2c5a65a97c62542b4feb3f0ef34800c4874c672",
+  "webapp/channels/src/components/header_footer_route/content_layouts/alternate_link.tsx": "a378b89624e7335882c210bb574b2f27816145bc91a87bb31b43c2c20bf47867",
+  "webapp/channels/src/components/login/login.tsx": "c2a6b89ecd2665b9b5ae94d876e01882623bb169ca3e241d130aa4b7f37d3fa3",
+  "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx": "f77a8a68b3f4397bb17283c02426c14b0eafb2b7ea6b2d6346ecefa6dec585b5",
+  "webapp/channels/src/components/save_button.tsx": "b8b05cf34b4c818e20ed93edff8b4ca18abf4453143bc2e649e57c266634597a",
+  "webapp/channels/src/components/widgets/inputs/input/input.tsx": "31ad1801016bf6207931966122f54ccfd24b17ca2406c1a88ab80ef1c668b386",
+  "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx": "9422f1a4dbdff125a61ed3653cefc1b741f8623fd9a24d530ba78c842a03e51c",
+  "webapp/channels/src/components/widgets/loading/loading_spinner.tsx": "dbb44a9fe63e337b9d7c37e6816bf8cd68bdd95fb263d5e7c96137b9b663228a",
+  "webapp/channels/src/components/widgets/loading/loading_wrapper.tsx": "cc08a94ebdd5a4a1cd49c2ac65f6adcbcbfeecfbe392f530b9b7d3464976b235",
+  "webapp/channels/src/i18n/en.json": "2ec6f90a23b9d84f25dc06181674edaab73cb5f096cec806fc3645ad6688a4cd",
+  "webapp/channels/src/packages/mattermost-redux/src/utils/helpers.ts": "f80a6e06b1d4354cf31ce1a850f5a49f148e161d872c741385aa50393fd7a75c",
+  "webapp/channels/src/utils/constants.tsx": "7e4b5129681637af5952b82acb1ac4cff8fa9e980e7ff94756cf65be7232c7fa",
+  "webapp/channels/src/utils/i18n.tsx": "9d43e6792dbd32bbf19e7e1b33d17689d4c2da343403f5e22fccee6bfbd48edc"
+}

@@ -1,0 +1,14 @@
+--- a/webapp/channels/src/components/login/login.tsx
++++ b/webapp/channels/src/components/login/login.tsx
+@@ -600,10 +600,7 @@
+
+             setAlertBanner({
+                 mode: 'danger',
+-                title: formatMessage(
+-                    {id: msgId},
+-                    {ldapUsername: LdapLoginFieldName || formatMessage({id: 'login.ldapUsernameLower', defaultMessage: 'AD/LDAP username'})},
+-                ),
++                title: 'Input required',
+             });
+             setHasError(true);
+             setIsWaiting(false);

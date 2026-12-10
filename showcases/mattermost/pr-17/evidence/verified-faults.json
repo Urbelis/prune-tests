@@ -1,0 +1,38 @@
+[
+  {
+    "fault": "login-identity",
+    "location": "tests/login-validation.test.tsx:33",
+    "exitCode": 0,
+    "output": "The restored case passed. The fault case failed at the specified query and location."
+  },
+  {
+    "fault": "login-password",
+    "location": "tests/login-validation.test.tsx:41",
+    "exitCode": 0,
+    "output": "The restored case passed. The fault case failed at the specified query and location."
+  },
+  {
+    "fault": "reveal-type",
+    "location": "tests/password-reveal.test.tsx:20",
+    "exitCode": 0,
+    "output": "The restored case passed. The fault case failed at the specified matcher and location."
+  },
+  {
+    "fault": "reveal-label",
+    "location": "tests/password-reveal.test.tsx:21",
+    "exitCode": 0,
+    "output": "The restored case passed. The fault case failed at the specified query and location."
+  },
+  {
+    "fault": "recovery-email",
+    "location": "tests/recovery.test.tsx:29",
+    "exitCode": 0,
+    "output": "The restored case passed. The fault case failed at the specified matcher and location."
+  },
+  {
+    "fault": "recovery-warning",
+    "location": "tests/recovery.test.tsx:40",
+    "exitCode": 0,
+    "output": "The restored case passed. The fault case failed at the specified query and location."
+  }
+]

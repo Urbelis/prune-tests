@@ -1,0 +1,26 @@
+Draft test body from this session's actions, in order (22 lines):
+
+await app.open("/login");
+await screen.getByRole("link", "View in Browser").tap();
+await screen.getByRole("button", "Log in").tap();
+await expect(screen.getByText('Please enter your email or username')).toBeVisible();
+await screen.getByRole("textbox", "Email or Username").fill(credentials.user("member").username);
+await screen.getByRole("button", "Log in").tap();
+await expect(screen.getByText('Please enter your password')).toBeVisible();
+await screen.getByRole("button", "Show password").tap();
+await expect(screen.getByRole('textbox', 'Password')).toHaveAttribute('type', 'text');
+await expect(screen.getByRole('button', 'Hide password')).toBeVisible();
+await screen.getByRole("link", "Forgot your password?").tap();
+await expect(screen.getByRole('heading', 'Password Reset')).toBeVisible();
+await expect(screen.getByRole('textbox', 'Email')).toBeEditable();
+await screen.getByRole("button", "Reset my password").tap();
+await expect(screen.getByText('Please enter a valid email address.')).toBeVisible();
+await screen.getByRole("link", "Back").tap();
+await expect(screen.getByRole('heading', 'Log in to your account')).toBeVisible();
+await screen.getByRole("textbox", "Email or Username").fill(credentials.user("member").username);
+await screen.getByRole("textbox", "Password").fill(credentials.user("member").password);
+await screen.getByRole("button", "Log in").tap();
+await expect(screen.getByRole('button', 'town square channel menu')).toBeVisible();
+await expect(screen.getByRole('textbox', 'Write to Town Square')).toBeEditable();
+
+Split these lines into tests, one behavior each: its arrange lines, the act under test, then its checks together at the end. Each test body is async ({ app, screen }) => { ... }. Every test needs a check of its outcome; add one where none is here. A check of a screen the flow later leaves belongs to its own test. Name a locator a test uses twice. See topic writing-tests, Structure. Import credentials from 'e2e'.

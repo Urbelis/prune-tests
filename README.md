@@ -23,7 +23,7 @@ Prune Tests helps your agent review JavaScript and TypeScript tests. In this fic
 
 The second test covers both `0` and `-1`. In a temporary copy, the agent changes the booking rule to allow zero nights. The standalone test and the `0` row both fail. After the deletion, the `0` row still catches the bug.
 
-[See the same approach on Appsmith’s Cypress tests.](#appsmith-showcase)
+[See the duplicate tests in Appsmith](#appsmith-showcase) · [See which Mattermost checks moved to component tests](#mattermost-showcase)
 
 ## What does a warning look like?
 
@@ -93,6 +93,16 @@ We changed the assertion to look inside the alert and removed one test. The rema
 | 38.121 s | 25.434 s | 12.687 s (33.3%) |
 
 These are times for the selected tests on healthy Appsmith. Both versions used the same alert assertion, with one local run per version. [See the tested patch, timings, and Cypress reports.](showcases/appsmith/README.md)
+
+## Mattermost showcase
+
+A coding agent used e2e to generate seven Mattermost browser tests with ten assertions. In the original experiment, Prune Tests 0.4.1 and the scanner from PR #17 indexed all seven tests and reported zero pruning candidates or warnings, even with the relevant Mattermost source. [Scanner results](showcases/mattermost/pr-17/evidence/scans.json)
+
+The agent followed the review instructions from PR #17 and traced the assertions to the code that controls the UI. It moved six checks into five component tests. They cover both missing-field messages at login, the revealed password’s field type and button label, the editable recovery email field, and the warning after an empty reset request. Two browser tests still cover signing in to Town Square and navigating to password recovery and back.
+
+The original browser tests and the replacement component tests caught the same six faults. Across four paired local runs, median time for the full suite fell from 7.27 to 4.30 seconds. [Read the Mattermost case study](showcases/mattermost/pr-17/README.md) · [Watch the 39-second walkthrough](showcases/mattermost/pr-17/walkthrough.webm)
+
+Prune Tests 0.5.0 flags all six assertions for component review when the scan includes the relevant Mattermost source files. [See the later scanner results](benchmarks/pruning/results/original-fixtures/README.md)
 
 ## Audit a repository
 

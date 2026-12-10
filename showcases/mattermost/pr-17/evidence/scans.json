@@ -1,0 +1,710 @@
+{
+  "base": "31890087d6cd6d5097018cdeb91ceacf563347ee",
+  "pr17": "eff193814a57b23eba2060423d0b5799e918b8cf",
+  "mattermost": "317025c411ec8c34381fdd4f137a17c63895a4f2",
+  "specSha256": "3b2dd77c293d28ffc84b95365ff612ba4b808bfa454b0f3a0779afac4cc12fa4",
+  "addedProductFiles": {
+    "webapp/channels/src/components/login/login.tsx": "c2a6b89ecd2665b9b5ae94d876e01882623bb169ca3e241d130aa4b7f37d3fa3",
+    "webapp/channels/src/components/widgets/inputs/password_input/password_input.tsx": "9422f1a4dbdff125a61ed3653cefc1b741f8623fd9a24d530ba78c842a03e51c",
+    "webapp/channels/src/components/widgets/inputs/input/input.tsx": "31ad1801016bf6207931966122f54ccfd24b17ca2406c1a88ab80ef1c668b386",
+    "webapp/channels/src/components/password_reset_send_link/password_reset_send_link.tsx": "f77a8a68b3f4397bb17283c02426c14b0eafb2b7ea6b2d6346ecefa6dec585b5",
+    "webapp/channels/src/components/common/back_button.tsx": "b76bfa600d298ce576f3627ba2c5a65a97c62542b4feb3f0ef34800c4874c672",
+    "webapp/channels/src/components/root/root.tsx": "e8766fd74737d644fb0f1f423b5a3e4a81a8fe349c48648dadc3727ccf78ba1e",
+    "webapp/channels/src/components/root/root_redirect/root_redirect.tsx": "42b4bdb4a9c796f372a362b778228c64bf8ae2a6c7a75ccfab47f498a1580a98",
+    "webapp/channels/src/components/advanced_text_editor/advanced_text_editor.tsx": "9d31b439e9933a7a0a26cc214fea636a439483df8f86715040c5c007c0b81142",
+    "webapp/channels/src/components/channel_header_menu/channel_header_menu.tsx": "4fb65dc0612f4c0fc7ccc9aa25dfe7d8f60686f57c5268934986836c8756cd1e",
+    "webapp/channels/src/actions/views/login.ts": "ad2bbd68cf3c6b52b8431fe13a00bfce9089aee8f5840d88c62dabc40dbdc416",
+    "webapp/channels/src/actions/global_actions.tsx": "ecf0587c3c012654108b4220f3190a320f61160d09e7874294d7a1d74a4cc135",
+    "webapp/channels/src/i18n/en.json": "2ec6f90a23b9d84f25dc06181674edaab73cb5f096cec806fc3645ad6688a4cd"
+  },
+  "scans": {
+    "generated": {
+      "base": {
+        "summary": {
+          "version": 1,
+          "revision": "a42db4a1ac7f0ff858f4ea15da0b3181f07ab4e4",
+          "trackedChanges": false,
+          "parsedSources": 2,
+          "inventoryFiles": 1,
+          "candidates": 0,
+          "diagnosticFiles": 0,
+          "byKind": {}
+        },
+        "candidates": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        },
+        "inventory": {
+          "view": "inventory",
+          "total": 1,
+          "counts": {
+            "unknown": 1
+          },
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": [
+            {
+              "path": "tests/account-access.spec.ts",
+              "runner": "unknown",
+              "named": true,
+              "caseCount": 7,
+              "tableCases": 0,
+              "variedCalls": 2,
+              "declarations": [
+                {
+                  "title": "a member reaches Town Square after signing in",
+                  "line": 9,
+                  "end": 16,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 5,
+                  "assertions": 2,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 3
+                    }
+                  ]
+                },
+                {
+                  "title": "an empty login form asks for an email or username",
+                  "line": 18,
+                  "end": 22,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "a member who omits the password sees the password prompt",
+                  "line": 24,
+                  "end": 29,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 1,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 2
+                    }
+                  ]
+                },
+                {
+                  "title": "the Show password control reveals the password field",
+                  "line": 31,
+                  "end": 36,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "the login link opens an editable password reset form",
+                  "line": 43,
+                  "end": 46,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "an empty reset request shows an email validation error",
+                  "line": 48,
+                  "end": 52,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "Back returns to the login form",
+                  "line": 54,
+                  "end": 58,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                }
+              ]
+            }
+          ]
+        },
+        "warnings": {
+          "view": "warnings",
+          "warningCounts": {},
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        }
+      },
+      "pr17": {
+        "summary": {
+          "version": 1,
+          "revision": "a42db4a1ac7f0ff858f4ea15da0b3181f07ab4e4",
+          "trackedChanges": false,
+          "parsedSources": 2,
+          "inventoryFiles": 1,
+          "candidates": 0,
+          "diagnosticFiles": 0,
+          "byKind": {}
+        },
+        "candidates": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        },
+        "inventory": {
+          "view": "inventory",
+          "total": 1,
+          "counts": {
+            "unknown": 1
+          },
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": [
+            {
+              "path": "tests/account-access.spec.ts",
+              "runner": "unknown",
+              "named": true,
+              "caseCount": 7,
+              "tableCases": 0,
+              "variedCalls": 2,
+              "declarations": [
+                {
+                  "title": "a member reaches Town Square after signing in",
+                  "line": 9,
+                  "end": 16,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 5,
+                  "assertions": 2,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 3
+                    }
+                  ]
+                },
+                {
+                  "title": "an empty login form asks for an email or username",
+                  "line": 18,
+                  "end": 22,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "a member who omits the password sees the password prompt",
+                  "line": 24,
+                  "end": 29,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 1,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 2
+                    }
+                  ]
+                },
+                {
+                  "title": "the Show password control reveals the password field",
+                  "line": 31,
+                  "end": 36,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "the login link opens an editable password reset form",
+                  "line": 43,
+                  "end": 46,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "an empty reset request shows an email validation error",
+                  "line": 48,
+                  "end": 52,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "Back returns to the login form",
+                  "line": 54,
+                  "end": 58,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                }
+              ]
+            }
+          ]
+        },
+        "warnings": {
+          "view": "warnings",
+          "warningCounts": {},
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        }
+      }
+    },
+    "with-product-source": {
+      "base": {
+        "summary": {
+          "version": 1,
+          "revision": "ab5618734cfe87346c17820076efc1c685ec5c6f",
+          "trackedChanges": false,
+          "parsedSources": 13,
+          "inventoryFiles": 1,
+          "candidates": 0,
+          "diagnosticFiles": 0,
+          "byKind": {}
+        },
+        "candidates": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        },
+        "inventory": {
+          "view": "inventory",
+          "total": 1,
+          "counts": {
+            "unknown": 1
+          },
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": [
+            {
+              "path": "tests/account-access.spec.ts",
+              "runner": "unknown",
+              "named": true,
+              "caseCount": 7,
+              "tableCases": 0,
+              "variedCalls": 2,
+              "declarations": [
+                {
+                  "title": "a member reaches Town Square after signing in",
+                  "line": 9,
+                  "end": 16,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 5,
+                  "assertions": 2,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 3
+                    }
+                  ]
+                },
+                {
+                  "title": "an empty login form asks for an email or username",
+                  "line": 18,
+                  "end": 22,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "a member who omits the password sees the password prompt",
+                  "line": 24,
+                  "end": 29,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 1,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 2
+                    }
+                  ]
+                },
+                {
+                  "title": "the Show password control reveals the password field",
+                  "line": 31,
+                  "end": 36,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "the login link opens an editable password reset form",
+                  "line": 43,
+                  "end": 46,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "an empty reset request shows an email validation error",
+                  "line": 48,
+                  "end": 52,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "Back returns to the login form",
+                  "line": 54,
+                  "end": 58,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                }
+              ]
+            }
+          ]
+        },
+        "warnings": {
+          "view": "warnings",
+          "warningCounts": {},
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        }
+      },
+      "pr17": {
+        "summary": {
+          "version": 1,
+          "revision": "ab5618734cfe87346c17820076efc1c685ec5c6f",
+          "trackedChanges": false,
+          "parsedSources": 13,
+          "inventoryFiles": 1,
+          "candidates": 0,
+          "diagnosticFiles": 0,
+          "byKind": {}
+        },
+        "candidates": {
+          "view": "candidates",
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        },
+        "inventory": {
+          "view": "inventory",
+          "total": 1,
+          "counts": {
+            "unknown": 1
+          },
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": [
+            {
+              "path": "tests/account-access.spec.ts",
+              "runner": "unknown",
+              "named": true,
+              "caseCount": 7,
+              "tableCases": 0,
+              "variedCalls": 2,
+              "declarations": [
+                {
+                  "title": "a member reaches Town Square after signing in",
+                  "line": 9,
+                  "end": 16,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 5,
+                  "assertions": 2,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 3
+                    }
+                  ]
+                },
+                {
+                  "title": "an empty login form asks for an email or username",
+                  "line": 18,
+                  "end": 22,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "a member who omits the password sees the password prompt",
+                  "line": 24,
+                  "end": 29,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 1,
+                  "variedCalls": [
+                    {
+                      "call": "screen.getByRole",
+                      "variants": 2
+                    }
+                  ]
+                },
+                {
+                  "title": "the Show password control reveals the password field",
+                  "line": 31,
+                  "end": 36,
+                  "suite": [
+                    "Mattermost account access"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 3,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "the login link opens an editable password reset form",
+                  "line": 43,
+                  "end": 46,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 2,
+                  "variedCalls": []
+                },
+                {
+                  "title": "an empty reset request shows an email validation error",
+                  "line": 48,
+                  "end": 52,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                },
+                {
+                  "title": "Back returns to the login form",
+                  "line": 54,
+                  "end": 58,
+                  "suite": [
+                    "Mattermost account access",
+                    "Password recovery"
+                  ],
+                  "parameterized": false,
+                  "inactive": false,
+                  "eager": true,
+                  "resolved": true,
+                  "statements": 2,
+                  "assertions": 1,
+                  "variedCalls": []
+                }
+              ]
+            }
+          ]
+        },
+        "warnings": {
+          "view": "warnings",
+          "warningCounts": {},
+          "total": 0,
+          "counts": {},
+          "offset": 0,
+          "limit": 1000,
+          "more": false,
+          "rows": []
+        }
+      }
+    }
+  }
+}
