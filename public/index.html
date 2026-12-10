@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f1">
+  <meta name="description" content="Find duplicate JavaScript and TypeScript tests. Use Prune Tests with your coding agent to see which remaining test still catches the bug.">
+  <meta property="og:title" content="Prune Tests | Make your test suites faster and more reliable">
+  <meta property="og:description" content="Find repeated checks and see which test still catches the bug. Explore a real example from Appsmith.">
+  <meta property="og:type" content="website">
+  <title>Prune Tests | Make your test suites faster and more reliable</title>
+  <link rel="icon" href="/site/mark.png" type="image/png">
+  <link rel="preload" href="/site/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/landing.css">
+  <link rel="stylesheet" href="/site/pyramid.css">
+  <script src="/site/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/" aria-label="Prune Tests home"><img src="/site/mark.png" width="36" height="32" alt="">Prune Tests</a>
+      <nav aria-label="Main navigation">
+        <a href="#review">How it works</a>
+        <a class="nav-case" href="#appsmith">Case study</a>
+        <a href="/releases/">Releases</a>
+        <a class="repo-link" href="https://github.com/Urbelis/prune-tests"><span class="code-symbol" aria-hidden="true">&lt;/&gt;</span> GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="headline">
+      <div class="hero-copy">
+        <h1 id="headline">Make your test suites faster and more reliable</h1>
+        <p>Run fewer tests. Catch the same bugs.</p>
+        <div class="hero-actions">
+          <a class="button" href="#install">Start pruning</a>
+          <a class="text-link" href="#appsmith">See a real test cut</a>
+        </div>
+      </div>
+      <figure class="pt-pyramid" aria-labelledby="pyramid-title">
+        <figcaption class="pt-pyramid-head">
+          <span class="pt-pyramid-title" id="pyramid-title">Example test suite</span>
+          <fieldset class="pt-pyramid-switch">
+            <legend class="pt-pyramid-hidden">Compare test counts</legend>
+            <label><input class="pt-pyramid-hidden" type="radio" name="pyramid-state" value="before"><span>Before</span></label>
+            <label><input class="pt-pyramid-hidden" type="radio" name="pyramid-state" value="after" checked><span>After</span></label>
+          </fieldset>
+        </figcaption>
+        <div class="pt-pyramid-stage">
+          <img class="pt-pyramid-after" src="/site/pyramid-after.webp" width="1000" height="600" alt="">
+          <img class="pt-pyramid-before" src="/site/pyramid-before.webp" width="1000" height="600" alt="">
+          <dl class="pt-pyramid-readings">
+            <div class="pt-pyramid-reading pt-pyramid-e2e">
+              <dt>End-to-end</dt>
+              <dd><span class="pt-pyramid-before">24</span><span class="pt-pyramid-after">4</span></dd>
+            </div>
+            <div class="pt-pyramid-reading pt-pyramid-integration">
+              <dt>Integration</dt><dd>12</dd>
+            </div>
+            <div class="pt-pyramid-reading pt-pyramid-unit">
+              <dt>Unit</dt>
+              <dd><span class="pt-pyramid-before">12</span><span class="pt-pyramid-after">16</span></dd>
+            </div>
+          </dl>
+        </div>
+        <p class="pt-pyramid-note"><span class="pt-pyramid-before"><strong>48 tests</strong> before pruning. Each tile is one test.</span><span class="pt-pyramid-after">32 tests after pruning. <a class="text-link" href="#appsmith-timing"><strong>40% off one Appsmith test run</strong>*</a></span></p>
+      </figure>
+    </section>
+    <section class="case" id="appsmith" aria-labelledby="case-title">
+      <div class="shell case-layout">
+        <div class="case-copy">
+          <p class="case-name"><span class="case-mark" aria-hidden="true"></span>Appsmith case study</p>
+          <h2 id="case-title">One test caught both bugs.</h2>
+          <p>Two Cypress tests checked the same alert. Both passed when it was blank because they found the expected text in the code editor.</p>
+          <p>We narrowed the check to the alert and removed one test. The remaining test caught both the blank alert and a stuck Run button in separate runs.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/appsmith">Read the patch and test reports</a>
+        </div>
+        <figure class="timing">
+          <figcaption>Time to run the selected tests</figcaption>
+          <dl class="bars">
+            <div class="bar-row">
+              <dt>Before <span>· two tests</span></dt><dd>38.121 <small>s</small></dd>
+              <dd class="track" aria-hidden="true"><span class="bar before-bar"></span></dd>
+            </div>
+            <div class="bar-row">
+              <dt>After <span>· one test</span></dt><dd>25.434 <small>s</small></dd>
+              <dd class="track" aria-hidden="true"><span class="bar after-bar"></span></dd>
+            </div>
+          </dl>
+          <p class="saving"><strong>12.687 s</strong> saved in this comparison</p>
+          <p class="chart-note">One local run per version on healthy Appsmith. Both used the same alert check.</p>
+          <p class="chart-note" id="appsmith-timing">* With the Run button stuck, two tests took 61.694 s. One took 37.218 s and still caught the bug. That saved 39.7% in one local run per version. <a href="https://github.com/Urbelis/prune-tests/tree/main/showcases/appsmith#how-much-time-did-the-cut-save">See the timings.</a></p>
+        </figure>
+      </div>
+    </section>
+    <div class="shell getting-started">
+      <section id="review" aria-labelledby="review-title">
+        <h2 id="review-title">How a review works</h2>
+        <ol class="steps">
+          <li><div><h3>Find a candidate</h3><p>Start with a read-only scan. Look for repeated checks or a browser test that can move to a component or unit test.</p></div></li>
+          <li><div><h3>Put the bug back</h3><p>In a temporary copy, try the same fault against both tests. Check that the test you plan to keep fails for the right reason.</p></div></li>
+          <li><div><h3>Choose the edit</h3><p>Restore the code and rerun the tests. Review the diff and decide which changes to apply.</p></div></li>
+        </ol>
+      </section>
+      <section class="install" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Get Prune Tests</h2>
+        <p>Paste this prompt into Codex, Claude Code, or another coding agent that supports skills.</p>
+        <div class="prompt-box">
+          <pre><code id="install-prompt">Install the Prune Tests skill from https://github.com/Urbelis/prune-tests
+Follow INSTALL.md and check that the scanner runs.</code></pre>
+          <div class="copy-controls">
+            <button type="button" id="copy-prompt" hidden>Copy prompt</button>
+            <span id="copy-status" role="status"></span>
+          </div>
+        </div>
+        <a class="text-link" href="https://github.com/Urbelis/prune-tests/blob/main/INSTALL.md">Read the installation guide</a>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="shell footer-inner">
+      <a class="brand" href="/" aria-label="Prune Tests home"><img src="/site/mark.png" width="29" height="26" alt="" loading="lazy">Prune Tests</a>
+      <nav aria-label="Footer navigation">
+        <a href="/releases/">Release notes</a>
+        <a href="https://github.com/Urbelis/prune-tests">GitHub</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

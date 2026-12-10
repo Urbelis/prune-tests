@@ -8,9 +8,6 @@
     "api/mcp.js": { "maxDuration": 30 },
     "api/fault.py": { "maxDuration": 15, "includeFiles": "scripts/*.py", "excludeFiles": "{node_modules/**,.agents/**,tests/**,assets/**}" }
   },
-  "redirects": [
-    { "source": "/", "destination": "https://github.com/Urbelis/prune-tests", "permanent": false }
-  ],
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/privacy", "destination": "/PRIVACY.md" },
