@@ -1,0 +1,13 @@
+diff --git a/lib/route.js b/lib/route.js
+index 60dc03f..51ca0fa 100644
+--- a/lib/route.js
++++ b/lib/route.js
+@@ -77,7 +77,7 @@ const routerKeys = [
+ ]
+ 
+ function buildRouting (options) {
+-  const router = FindMyWay(options)
++  const router = FindMyWay({ ...options, ignoreTrailingSlash: false })
+ 
+   let avvio
+   let fourOhFour

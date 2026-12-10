@@ -1,0 +1,2241 @@
+{
+  "base": {
+    "runner": "Vitest 5.1.2, unit:lib, jsdom, one worker",
+    "kind": "complete affected files",
+    "passed": 110,
+    "failed": 0,
+    "skippedByFilter": 0,
+    "files": [
+      {
+        "path": "test/cartesian/Bar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render without animation",
+            "suite": [
+              "Bar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not call animation start or end callbacks",
+            "suite": [
+              "Bar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should first render with no bars at all",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationStart callback when the animation begins",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationEnd callback when the animation ends",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate bars",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should update the same rectangle elements instead of remounting them on every frame",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "Bar animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate bar heights",
+            "suite": [
+              "Bar animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the bar heights from the intermediate state",
+            "suite": [
+              "Bar animation",
+              "when changing dataKey prop",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "Bar animation",
+              "when the Bar has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 10 bars",
+            "suite": [
+              "Bar animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 10 bars from the intermediate state",
+            "suite": [
+              "Bar animation",
+              "tests that change data array",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the bar hides during the animation",
+            "suite": [
+              "Bar animation",
+              "when the bar element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "Bar animation",
+              "when the bar element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Funnel.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all trapezoids without animation",
+            "suite": [
+              "Funnel animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render paths with animation",
+            "suite": [
+              "Funnel animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should update the same trapezoid elements instead of remounting them on every frame",
+            "suite": [
+              "Funnel animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "Funnel animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the trapezoid paths",
+            "suite": [
+              "Funnel animation",
+              "when changing dataKey prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "Funnel animation",
+              "when the Funnel has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 trapezoids",
+            "suite": [
+              "Funnel animation",
+              "tests that change data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the funnel hides during the animation",
+            "suite": [
+              "Funnel animation",
+              "when the funnel element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the funnel appears again",
+            "suite": [
+              "Funnel animation",
+              "when the funnel element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Line.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should never hide the line",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render the line without stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render all the dots without animation",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render all labels without animation",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should start the line with fully generated path but 0 stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide the line on its first render, before its path can be measured",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate line left-to-right by continually extending the stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should remove the stroke-dasharray when the animation is completed",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render all the dots without animation",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide all labels until the animation is completed",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not move the path itself during the animation",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the sparse line path present while stroke-dasharray grows during the entrance animation",
+            "suite": [
+              "Line animation",
+              "in ComposedChart with sparse best-fit line data"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render the line with stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should start the line with fully generated path but 0 stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={true}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate line left-to-right by continually extending the stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={true}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should preserve single-value dash gaps during animation",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={true}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not move the path during the animation",
+            "suite": [
+              "Line animation",
+              "with <Legend /> sibling"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep revealing the line after a late resize instead of staying fully hidden until animation end",
+            "suite": [
+              "Line animation",
+              "in responsive charts that receive size after mount"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep revealing sparse best-fit lines in responsive ComposedChart after a late resize",
+            "suite": [
+              "Line animation",
+              "in responsive charts that receive size after mount"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not reset the visible stroke length when Legend is added mid-animation",
+            "suite": [
+              "Line animation",
+              "when layout changes during the entrance animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not reset the visible stroke length when YAxis width=\"auto\" is added mid-animation",
+            "suite": [
+              "Line animation",
+              "when layout changes during the entrance animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not move the path during the animation",
+            "suite": [
+              "Line animation",
+              "with <YAxis width=\"auto\" /> sibling"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should continue growing the line where it left off",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the dots",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not mask the line again when the data changes",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "when the initial animation ends with its final frame and onAnimationEnd in one render"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible during the animation",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the dots",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line length from 0 to full length",
+            "suite": [
+              "Line animation",
+              "when the Line has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should continue growing the line where it left off",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible during the animation",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the dots",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible during the animation",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should add more dots and animate them",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible when totalLength increases after data changes",
+            "suite": [
+              "Line animation",
+              "when totalLength increases after initial animation completes (issue #7207)"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible when totalLength grows during animation",
+            "suite": [
+              "Line animation",
+              "when totalLength grows during the transition animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the line hides during the animation",
+            "suite": [
+              "Line animation",
+              "when the line element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the line element appears again",
+            "suite": [
+              "Line animation",
+              "when the line element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should continue animation from current position when strokeWidth changes",
+            "suite": [
+              "Line animation",
+              "when strokeWidth changes during the animation (issue #6044)"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not reset animation progress when strokeWidth changes multiple times",
+            "suite": [
+              "Line animation",
+              "when strokeWidth changes during the animation (issue #6044)"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "keeps the disabled shape mounted and bypasses point matching across data updates",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "preserves custom shape and dot state across animation toggles",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "preserves custom dot state when interpolation copies its payload on every frame",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "does not transfer selected state when a custom interpolator reverses a shrinking window",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "does not transfer custom dot state to the next observation when the window moves",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "treats the first visible shape as an entrance after an empty static frame",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "keeps Line children mounted and restores labels when animation is interrupted",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "starts animation from the last path drawn while disabled",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "passes the last static interpolation result to the next animation",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "skips path length measurements while animation is disabled",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render custom shape instead of default Curve",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape during animation",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should skip strokeDasharray entrance animation when custom shape is provided",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should have isAnimating=true on the very first render to prevent flash of wrong content",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/polar/Pie/Pie.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render sectors without animation",
+            "suite": [
+              "Pie animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not call animation start or end callbacks",
+            "suite": [
+              "Pie animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should first render nothing",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationStart callback when the animation begins",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationEnd callback when the animation ends",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render sectors with animation",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render sectors with animated angles",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "Pie animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the pie sector angles",
+            "suite": [
+              "Pie animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the pie sector angles from the intermediate state",
+            "suite": [
+              "Pie animation",
+              "when changing dataKey prop",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "Pie animation",
+              "when the Pie has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 sectors",
+            "suite": [
+              "Pie animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 sectors from the intermediate state",
+            "suite": [
+              "Pie animation",
+              "tests that change data array",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the pie hides during the animation",
+            "suite": [
+              "Pie animation",
+              "when the pie element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the pie appears again",
+            "suite": [
+              "Pie animation",
+              "when the pie element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/polar/RadialBar/RadialBar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all bars without animation",
+            "suite": [
+              "RadialBar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render paths with animation",
+            "suite": [
+              "RadialBar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should update the same sector elements instead of remounting them on every frame",
+            "suite": [
+              "RadialBar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "RadialBar animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the bar paths",
+            "suite": [
+              "RadialBar animation",
+              "when changing dataKey prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "RadialBar animation",
+              "when the RadialBar has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 bars",
+            "suite": [
+              "RadialBar animation",
+              "tests that change data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the bar hides during the animation",
+            "suite": [
+              "RadialBar animation",
+              "when the radial bar element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "RadialBar animation",
+              "when the radial bar element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "runner": "Vitest 5.1.2, unit:lib, jsdom, one worker",
+    "kind": "complete affected files",
+    "passed": 105,
+    "failed": 0,
+    "skippedByFilter": 0,
+    "files": [
+      {
+        "path": "test/cartesian/Bar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render without animation",
+            "suite": [
+              "Bar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not call animation start or end callbacks",
+            "suite": [
+              "Bar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should first render with no bars at all",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationStart callback when the animation begins",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationEnd callback when the animation ends",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate bars",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should update the same rectangle elements instead of remounting them on every frame",
+            "suite": [
+              "Bar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "Bar animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate bar heights",
+            "suite": [
+              "Bar animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the bar heights from the intermediate state",
+            "suite": [
+              "Bar animation",
+              "when changing dataKey prop",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "Bar animation",
+              "when the Bar has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 10 bars",
+            "suite": [
+              "Bar animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 10 bars from the intermediate state",
+            "suite": [
+              "Bar animation",
+              "tests that change data array",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "Bar animation",
+              "when the bar element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Funnel.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all trapezoids without animation",
+            "suite": [
+              "Funnel animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render paths with animation",
+            "suite": [
+              "Funnel animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should update the same trapezoid elements instead of remounting them on every frame",
+            "suite": [
+              "Funnel animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "Funnel animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the trapezoid paths",
+            "suite": [
+              "Funnel animation",
+              "when changing dataKey prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "Funnel animation",
+              "when the Funnel has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 trapezoids",
+            "suite": [
+              "Funnel animation",
+              "tests that change data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the funnel appears again",
+            "suite": [
+              "Funnel animation",
+              "when the funnel element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Line.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should never hide the line",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render the line without stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render all the dots without animation",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render all labels without animation",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should start the line with fully generated path but 0 stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide the line on its first render, before its path can be measured",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate line left-to-right by continually extending the stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should remove the stroke-dasharray when the animation is completed",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render all the dots without animation",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide all labels until the animation is completed",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not move the path itself during the animation",
+            "suite": [
+              "Line animation",
+              "with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the sparse line path present while stroke-dasharray grows during the entrance animation",
+            "suite": [
+              "Line animation",
+              "in ComposedChart with sparse best-fit line data"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render the line with stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should start the line with fully generated path but 0 stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={true}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate line left-to-right by continually extending the stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={true}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should preserve single-value dash gaps during animation",
+            "suite": [
+              "Line animation",
+              "with stroke-dasharray prop",
+              "with isAnimationActive={true}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not move the path during the animation",
+            "suite": [
+              "Line animation",
+              "with <Legend /> sibling"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep revealing the line after a late resize instead of staying fully hidden until animation end",
+            "suite": [
+              "Line animation",
+              "in responsive charts that receive size after mount"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep revealing sparse best-fit lines in responsive ComposedChart after a late resize",
+            "suite": [
+              "Line animation",
+              "in responsive charts that receive size after mount"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not reset the visible stroke length when Legend is added mid-animation",
+            "suite": [
+              "Line animation",
+              "when layout changes during the entrance animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not reset the visible stroke length when YAxis width=\"auto\" is added mid-animation",
+            "suite": [
+              "Line animation",
+              "when layout changes during the entrance animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not move the path during the animation",
+            "suite": [
+              "Line animation",
+              "with <YAxis width=\"auto\" /> sibling"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should continue growing the line where it left off",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the dots",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not mask the line again when the data changes",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "when the initial animation ends with its final frame and onAnimationEnd in one render"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible during the animation",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the dots",
+            "suite": [
+              "Line animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line length from 0 to full length",
+            "suite": [
+              "Line animation",
+              "when the Line has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should continue growing the line where it left off",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interrupting the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible during the animation",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the dots",
+            "suite": [
+              "Line animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible during the animation",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should hide labels during the animation",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the line path",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should add more dots and animate them",
+            "suite": [
+              "Line animation",
+              "tests that add more elements to the data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible when totalLength increases after data changes",
+            "suite": [
+              "Line animation",
+              "when totalLength increases after initial animation completes (issue #7207)"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should keep the whole line visible when totalLength grows during animation",
+            "suite": [
+              "Line animation",
+              "when totalLength grows during the transition animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the line element appears again",
+            "suite": [
+              "Line animation",
+              "when the line element hides during the animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should continue animation from current position when strokeWidth changes",
+            "suite": [
+              "Line animation",
+              "when strokeWidth changes during the animation (issue #6044)"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not reset animation progress when strokeWidth changes multiple times",
+            "suite": [
+              "Line animation",
+              "when strokeWidth changes during the animation (issue #6044)"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "keeps the disabled shape mounted and bypasses point matching across data updates",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "preserves custom shape and dot state across animation toggles",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "preserves custom dot state when interpolation copies its payload on every frame",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "does not transfer selected state when a custom interpolator reverses a shrinking window",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "does not transfer custom dot state to the next observation when the window moves",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "treats the first visible shape as an entrance after an empty static frame",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "keeps Line children mounted and restores labels when animation is interrupted",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "starts animation from the last path drawn while disabled",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "passes the last static interpolation result to the next animation",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "skips path length measurements while animation is disabled",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render custom shape instead of default Curve",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape during animation",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should skip strokeDasharray entrance animation when custom shape is provided",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should have isAnimating=true on the very first render to prevent flash of wrong content",
+            "suite": [
+              "Line animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/polar/Pie/Pie.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render sectors without animation",
+            "suite": [
+              "Pie animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not call animation start or end callbacks",
+            "suite": [
+              "Pie animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should first render nothing",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationStart callback when the animation begins",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should call onAnimationEnd callback when the animation ends",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render sectors with animation",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render sectors with animated angles",
+            "suite": [
+              "Pie animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "Pie animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the pie sector angles",
+            "suite": [
+              "Pie animation",
+              "when changing dataKey prop",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the pie sector angles from the intermediate state",
+            "suite": [
+              "Pie animation",
+              "when changing dataKey prop",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "Pie animation",
+              "when the Pie has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 sectors",
+            "suite": [
+              "Pie animation",
+              "tests that change data array",
+              "interaction after initial animation completes"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 sectors from the intermediate state",
+            "suite": [
+              "Pie animation",
+              "tests that change data array",
+              "interaction in the middle of the initial animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the pie appears again",
+            "suite": [
+              "Pie animation",
+              "when the pie element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "path": "test/polar/RadialBar/RadialBar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all bars without animation",
+            "suite": [
+              "RadialBar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should render paths with animation",
+            "suite": [
+              "RadialBar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should update the same sector elements instead of remounting them on every frame",
+            "suite": [
+              "RadialBar animation",
+              "initial animation with simple props"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should pass animationElapsedTime, isAnimating, isEntrance props to custom shape",
+            "suite": [
+              "RadialBar animation",
+              "shape prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate the bar paths",
+            "suite": [
+              "RadialBar animation",
+              "when changing dataKey prop"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should re-run the initial animation from the beginning",
+            "suite": [
+              "RadialBar animation",
+              "when the RadialBar has a key prop to force re-animation"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should animate from 2 to 3 bars",
+            "suite": [
+              "RadialBar animation",
+              "tests that change data array"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "RadialBar animation",
+              "when the radial bar element hides during the animation"
+            ],
+            "status": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "fault-base": {
+    "runner": "Vitest 5.1.2, unit:lib, jsdom, one worker",
+    "kind": "filtered fault trial",
+    "passed": 5,
+    "failed": 10,
+    "skippedByFilter": 95,
+    "files": [
+      {
+        "path": "test/cartesian/Bar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render without animation",
+            "suite": [
+              "Bar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the bar hides during the animation",
+            "suite": [
+              "Bar animation",
+              "when the bar element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(2) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectBars.ts:32:22",
+                  "test/cartesian/Bar.animation.spec.tsx:542:7"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "Bar animation",
+              "when the bar element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(2) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectBars.ts:32:22",
+                  "test/cartesian/Bar.animation.spec.tsx:556:7"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Funnel.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all trapezoids without animation",
+            "suite": [
+              "Funnel animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the funnel hides during the animation",
+            "suite": [
+              "Funnel animation",
+              "when the funnel element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ SVGElement{ …(2) }, …(1) ] to have a length of +0 but got 2",
+                "testFrames": [
+                  "test/cartesian/Funnel.animation.spec.tsx:377:41"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "should restart the animation from the beginning when the funnel appears again",
+            "suite": [
+              "Funnel animation",
+              "when the funnel element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ SVGElement{ …(2) }, …(1) ] to have a length of +0 but got 2",
+                "testFrames": [
+                  "test/cartesian/Funnel.animation.spec.tsx:386:41"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Line.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render the line without stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the line hides during the animation",
+            "suite": [
+              "Line animation",
+              "when the line element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ Array(1) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectLine.ts:17:23",
+                  "test/cartesian/Line.animation.spec.tsx:1899:7"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "should restart the animation from the beginning when the line element appears again",
+            "suite": [
+              "Line animation",
+              "when the line element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ Array(1) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectLine.ts:17:23",
+                  "test/cartesian/Line.animation.spec.tsx:1916:7"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/polar/RadialBar/RadialBar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all bars without animation",
+            "suite": [
+              "RadialBar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the bar hides during the animation",
+            "suite": [
+              "RadialBar animation",
+              "when the radial bar element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(2) ] to have a length of +0 but got 2",
+                "testFrames": [
+                  "test/polar/RadialBar/RadialBar.animation.spec.tsx:376:44"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "RadialBar animation",
+              "when the radial bar element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(2) ] to have a length of +0 but got 2",
+                "testFrames": [
+                  "test/polar/RadialBar/RadialBar.animation.spec.tsx:385:44"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/polar/Pie/Pie.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render sectors without animation",
+            "suite": [
+              "Pie animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should not crash when the pie hides during the animation",
+            "suite": [
+              "Pie animation",
+              "when the pie element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(3) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectPieSectors.ts:19:25",
+                  "test/polar/Pie/Pie.animation.spec.tsx:519:7"
+                ]
+              }
+            ]
+          },
+          {
+            "title": "should restart the animation from the beginning when the pie appears again",
+            "suite": [
+              "Pie animation",
+              "when the pie element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(3) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectPieSectors.ts:19:25",
+                  "test/polar/Pie/Pie.animation.spec.tsx:533:7"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "fault-after": {
+    "runner": "Vitest 5.1.2, unit:lib, jsdom, one worker",
+    "kind": "filtered fault trial",
+    "passed": 5,
+    "failed": 5,
+    "skippedByFilter": 95,
+    "files": [
+      {
+        "path": "test/cartesian/Bar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render without animation",
+            "suite": [
+              "Bar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "Bar animation",
+              "when the bar element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(2) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectBars.ts:32:22",
+                  "test/cartesian/Bar.animation.spec.tsx:542:7"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Funnel.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all trapezoids without animation",
+            "suite": [
+              "Funnel animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the funnel appears again",
+            "suite": [
+              "Funnel animation",
+              "when the funnel element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ SVGElement{ …(2) }, …(1) ] to have a length of +0 but got 2",
+                "testFrames": [
+                  "test/cartesian/Funnel.animation.spec.tsx:377:41"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/cartesian/Line.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render the line without stroke-dasharray",
+            "suite": [
+              "Line animation",
+              "with isAnimationActive={false}"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the line element appears again",
+            "suite": [
+              "Line animation",
+              "when the line element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ Array(1) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectLine.ts:17:23",
+                  "test/cartesian/Line.animation.spec.tsx:1898:7"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/polar/Pie/Pie.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render sectors without animation",
+            "suite": [
+              "Pie animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the pie appears again",
+            "suite": [
+              "Pie animation",
+              "when the pie element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(3) ] to deeply equal []",
+                "testFrames": [
+                  "test/helper/expectPieSectors.ts:19:25",
+                  "test/polar/Pie/Pie.animation.spec.tsx:519:7"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "test/polar/RadialBar/RadialBar.animation.spec.tsx",
+        "outcomes": [
+          {
+            "title": "should render all bars without animation",
+            "suite": [
+              "RadialBar animation",
+              "with isAnimationActive=false"
+            ],
+            "status": "passed"
+          },
+          {
+            "title": "should restart the animation from the beginning when the bar appears again",
+            "suite": [
+              "RadialBar animation",
+              "when the radial bar element hides during the animation"
+            ],
+            "status": "failed",
+            "errors": [
+              {
+                "message": "AssertionError: expected [ …(2) ] to have a length of +0 but got 2",
+                "testFrames": [
+                  "test/polar/RadialBar/RadialBar.animation.spec.tsx:376:44"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

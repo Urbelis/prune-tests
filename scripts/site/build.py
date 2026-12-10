@@ -117,7 +117,7 @@ def render_entry(case, scale, expanded):
         counts = render_pyramids(name, int(before), case.cuts)
     rate = "–"
     timing = ""
-    spoken_rate = ""
+    spoken_rate = ", no paired timing"
     timing_fields = ["data-" + field for field in ("time-saved", "time-before", "time-after", "pairs")]
     if any(field in attrs for field in timing_fields):
         if not all(attrs.get(field) for field in timing_fields):
@@ -185,7 +185,8 @@ if showcase.markers != ["leaderboard:start", "leaderboard:end"] or updated.count
     raise ValueError("Keep one pair of leaderboard markers inside the showcase.")
 prefix, rest = updated.split(start)
 _, suffix = rest.split(end)
-board = indent(render_leaderboard(showcase.cases.values()), "      ")
+lines = render_leaderboard(showcase.cases.values()).splitlines()
+board = indent("\n".join(line for line in lines if line.strip()), "      ")
 updated = f"{prefix}{start}\n{board}\n      {end}{suffix}"
 if updated != html:
     homepage.write_text(updated)

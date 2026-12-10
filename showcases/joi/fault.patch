@@ -1,0 +1,13 @@
+diff --git a/lib/base.js b/lib/base.js
+index be47d95..b61056a 100644
+--- a/lib/base.js
++++ b/lib/base.js
+@@ -210,7 +210,7 @@ internals.Base = class {
+                         matches.push(base.concat(test.otherwise).$_jsonSchema(mode, subOptions));
+                     }
+ 
+-                    if (!test.then || (i === tests.length - 1 && !test.otherwise)) {
++                    if (!test.then && (i === tests.length - 1 && !test.otherwise)) {
+                         matches.push(base.$_jsonSchema(mode, subOptions));
+                     }
+                 }

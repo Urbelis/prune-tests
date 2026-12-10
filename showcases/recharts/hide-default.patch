@@ -1,0 +1,13 @@
+diff --git a/src/util/resolveDefaultProps.tsx b/src/util/resolveDefaultProps.tsx
+index b83c91a..6797832 100644
+--- a/src/util/resolveDefaultProps.tsx
++++ b/src/util/resolveDefaultProps.tsx
+@@ -40,7 +40,7 @@ export function resolveDefaultProps<T, D extends Partial<T>>(
+    */
+   const keys = Object.keys(defaultProps) as Array<keyof T>;
+   const withDefaults: T = keys.reduce((acc: T, key: keyof T): T => {
+-    if (acc[key] === undefined && dp[key] !== undefined) {
++    if ((acc[key] === undefined || key === 'hide') && dp[key] !== undefined) {
+       acc[key] = dp[key];
+     }
+     return acc;

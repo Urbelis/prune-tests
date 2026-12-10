@@ -37,7 +37,7 @@
         <p>Swagger UI’s deep-linking tests took <strong>26.4% less time</strong> and still caught all seven bugs we tried.</p>
         <div class="hero-actions">
           <a class="button" href="#install">Start pruning</a>
-          <a class="text-link" href="#showcase"><span id="pruned-count">63</span> tests pruned overall</a>
+          <a class="text-link" href="#showcase"><span id="pruned-count">87</span> tests pruned overall</a>
         </div>
       </div>
       <figure class="pt-pyramid" aria-labelledby="pyramid-title">
@@ -72,7 +72,7 @@
     <section id="showcase" aria-label="Verified test cuts">
       <!-- leaderboard:start -->
       <div class="lb-board shell">
-        <header class="lb-heading"><h2>Pruning leaderboard</h2><p><strong>57</strong> cuts across <strong>3</strong> projects</p></header>
+        <header class="lb-heading"><h2>Pruning leaderboard</h2><p><strong>81</strong> cuts across <strong>7</strong> projects</p></header>
         <div class="lb-split">
           <div class="lb-chart">
             <div class="lb-chart-head lb-grid"><span>Project</span><span>Tests pruned</span><span>Median time saved</span></div>
@@ -134,6 +134,86 @@
               </aside>
             </details>
             <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="Fastify, 8 tests pruned, no paired timing">
+                <span class="lb-project">Fastify</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:26.6667%"></i><b>8</b></span>
+                <span class="lb-rate">–</span>
+              </summary>
+              <aside class="lb-card" id="score-fastify" aria-label="Fastify case study">
+                <h3>Fastify</h3><p class="lb-scope">Six server test files</p>
+                <figure class="pyr-pair" role="img" aria-label="Fastify: 231 passing tests before, 223 after. Each tile is one test. 8 pruned.">
+                <div class="pyr-drawing" style="--max-columns:21">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>231</b></div>
+                </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>223</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>8 tests pruned</figcaption>
+              </figure>
+                <p class="lb-proof">The retained routing test caught a trailing-slash URL returning 404 instead of 200.</p>
+                <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/fastify">Case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
+            <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="Joi, 7 tests pruned, no paired timing">
+                <span class="lb-project">Joi</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:23.3333%"></i><b>7</b></span>
+                <span class="lb-rate">–</span>
+              </summary>
+              <aside class="lb-card" id="score-joi" aria-label="Joi case study">
+                <h3>Joi</h3><p class="lb-scope">JSON Schema, manifest, and array tests</p>
+                <figure class="pyr-pair" role="img" aria-label="Joi: 368 passing tests before, 361 after. Each tile is one test. 7 pruned.">
+                <div class="pyr-drawing" style="--max-columns:27">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>368</b></div>
+                </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>361</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>7 tests pruned</figcaption>
+              </figure>
+                <p class="lb-proof">Two retained tests caught a missing fallback in the exported JSON Schema.</p>
+                <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/joi">Case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
+            <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="Recharts, 5 tests pruned, 8.1 percent less median runtime">
+                <span class="lb-project">Recharts</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:16.6667%"></i><b>5</b></span>
+                <span class="lb-rate">8.1%</span>
+              </summary>
+              <aside class="lb-card" id="score-recharts" aria-label="Recharts case study">
+                <h3>Recharts</h3><p class="lb-scope">Five chart animation test files</p>
+                <figure class="pyr-pair" role="img" aria-label="Recharts: 110 passing tests before, 105 after. Each tile is one test. 5 pruned.">
+                <div class="pyr-drawing" style="--max-columns:15">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>110</b></div>
+                </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>105</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>5 tests pruned</figcaption>
+              </figure>
+                <p class="lb-timing"><strong>3.706 s → 3.407 s</strong></p>
+                <p class="lb-method">Median of 8 paired local runs</p>
+                <p class="lb-proof">All five retained tests caught chart shapes that stayed visible after a click to hide them.</p>
+                <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/recharts">Case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
+            <details class="lb-entry" name="ranked-projects">
               <summary class="lb-row lb-grid" aria-label="webpack CLI, 5 tests pruned, 5.8 percent less median runtime">
                 <span class="lb-project">webpack CLI</span>
                 <span class="lb-plot"><i class="lb-fill" style="width:16.6667%"></i><b>5</b></span>
@@ -161,8 +241,34 @@
                 <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/webpack-cli">Case study <span aria-hidden="true">↗</span></a>
               </aside>
             </details>
+            <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="Ramda, 4 tests pruned, no paired timing">
+                <span class="lb-project">Ramda</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:13.3333%"></i><b>4</b></span>
+                <span class="lb-rate">–</span>
+              </summary>
+              <aside class="lb-card" id="score-ramda" aria-label="Ramda case study">
+                <h3>Ramda</h3><p class="lb-scope">Clone, curry, indexOf, and sum tests</p>
+                <figure class="pyr-pair" role="img" aria-label="Ramda: 65 passing tests before, 61 after. Each tile is one test. 4 pruned.">
+                <div class="pyr-drawing" style="--max-columns:11">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>65</b></div>
+                </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>61</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>4 tests pruned</figcaption>
+              </figure>
+                <p class="lb-proof">The remaining tests caught five regressions, including a curried function that ran one argument too early.</p>
+                <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/ramda">Case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
             </div>
-            <p class="lb-footnote">Minimum 3 cuts per project. Timings cover the tested files.</p>
+            <p class="lb-footnote">Minimum 3 cuts per project. Timings cover the tested files. A dash means no paired timing.</p>
           </div>
         </div>
       </div>
@@ -225,6 +331,41 @@
           <a class="text-link" href="https://github.com/Urbelis/prune-tests/blob/main/showcases/sass-loader/scanner.json">Six scanner matches (JSON)</a>
         </figure>
       </article>
+      <div class="shell case-grid">
+        <article id="recharts" data-pruned="5" aria-labelledby="recharts-title"
+          data-project="Recharts" data-before="110" data-scope="Five chart animation test files"
+          data-proof="All five retained tests caught chart shapes that stayed visible after a click to hide them."
+          data-time-saved="8.1" data-time-before="3.706" data-time-after="3.407" data-pairs="8">
+          <h2 id="recharts-title">Recharts</h2>
+          <p class="case-count">8.1% less time across five animation files</p>
+          <p>The longer tests already checked that shapes disappeared, then showed them again and checked that the animation restarted.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/recharts">Animation tests and timings</a>
+        </article>
+        <article id="fastify" data-pruned="8" aria-labelledby="fastify-title"
+          data-project="Fastify" data-before="231" data-scope="Six server test files"
+          data-proof="The retained routing test caught a trailing-slash URL returning 404 instead of 200.">
+          <h2 id="fastify-title">Fastify</h2>
+          <p class="case-count">231 tests to 223</p>
+          <p>Eight pairs repeated the same setup and assertions. In one pair, both tests requested the same route with and without a trailing slash.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/fastify">Route test and results</a>
+        </article>
+        <article id="joi" data-pruned="7" aria-labelledby="joi-title"
+          data-project="Joi" data-before="368" data-scope="JSON Schema, manifest, and array tests"
+          data-proof="Two retained tests caught a missing fallback in the exported JSON Schema.">
+          <h2 id="joi-title">Joi</h2>
+          <p class="case-count">368 tests to 361</p>
+          <p>Seven pairs used the same schema, input, and expected result. Two surviving tests caught an exporter that dropped the fallback for a one-sided condition.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/joi">Schema tests and results</a>
+        </article>
+        <article id="ramda" data-pruned="4" aria-labelledby="ramda-title"
+          data-project="Ramda" data-before="65" data-scope="Clone, curry, indexOf, and sum tests"
+          data-proof="The remaining tests caught five regressions, including a curried function that ran one argument too early.">
+          <h2 id="ramda-title">Ramda</h2>
+          <p class="case-count">65 tests to 61</p>
+          <p>The longer curry test caught a function running one argument too early. The shorter test passed with that bug.</p>
+          <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/ramda">Four cuts and five regressions</a>
+        </article>
+      </div>
       <article id="ghost" data-pruned="1" class="case" aria-labelledby="ghost-title">
         <div class="shell case-layout">
           <div class="case-copy">

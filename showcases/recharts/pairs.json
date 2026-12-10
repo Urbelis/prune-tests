@@ -1,0 +1,122 @@
+{
+  "repo": "recharts/recharts",
+  "pin": "cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc",
+  "scanner": "Prune Tests v0.5.0",
+  "reviewedPairs": [
+    {
+      "path": "test/cartesian/Bar.animation.spec.tsx",
+      "suite": [
+        "Bar animation",
+        "when the bar element hides during the animation"
+      ],
+      "kind": "body-prefix",
+      "identicalPrefixStatements": 6,
+      "wholeFileDeclarations": 15,
+      "wholeFileExplicitlyActive": 15,
+      "removed": {
+        "title": "should not crash when the bar hides during the animation",
+        "firstLine": 531,
+        "lastLine": 543,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/cartesian/Bar.animation.spec.tsx#L531-L543"
+      },
+      "retained": {
+        "title": "should restart the animation from the beginning when the bar appears again",
+        "firstLine": 545,
+        "lastLine": 570,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/cartesian/Bar.animation.spec.tsx#L545-L570"
+      }
+    },
+    {
+      "path": "test/cartesian/Funnel.animation.spec.tsx",
+      "suite": [
+        "Funnel animation",
+        "when the funnel element hides during the animation"
+      ],
+      "kind": "body-prefix",
+      "identicalPrefixStatements": 6,
+      "wholeFileDeclarations": 9,
+      "wholeFileExplicitlyActive": 9,
+      "removed": {
+        "title": "should not crash when the funnel hides during the animation",
+        "firstLine": 371,
+        "lastLine": 378,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/cartesian/Funnel.animation.spec.tsx#L371-L378"
+      },
+      "retained": {
+        "title": "should restart the animation from the beginning when the funnel appears again",
+        "firstLine": 380,
+        "lastLine": 408,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/cartesian/Funnel.animation.spec.tsx#L380-L408"
+      }
+    },
+    {
+      "path": "test/cartesian/Line.animation.spec.tsx",
+      "suite": [
+        "Line animation",
+        "when the line element hides during the animation"
+      ],
+      "kind": "body-prefix",
+      "identicalPrefixStatements": 7,
+      "wholeFileDeclarations": 62,
+      "wholeFileExplicitlyActive": 62,
+      "removed": {
+        "title": "should not crash when the line hides during the animation",
+        "firstLine": 1884,
+        "lastLine": 1900,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/cartesian/Line.animation.spec.tsx#L1884-L1900"
+      },
+      "retained": {
+        "title": "should restart the animation from the beginning when the line element appears again",
+        "firstLine": 1902,
+        "lastLine": 1936,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/cartesian/Line.animation.spec.tsx#L1902-L1936"
+      }
+    },
+    {
+      "path": "test/polar/Pie/Pie.animation.spec.tsx",
+      "suite": [
+        "Pie animation",
+        "when the pie element hides during the animation"
+      ],
+      "kind": "body-prefix",
+      "identicalPrefixStatements": 6,
+      "wholeFileDeclarations": 15,
+      "wholeFileExplicitlyActive": 15,
+      "removed": {
+        "title": "should not crash when the pie hides during the animation",
+        "firstLine": 508,
+        "lastLine": 520,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/polar/Pie/Pie.animation.spec.tsx#L508-L520"
+      },
+      "retained": {
+        "title": "should restart the animation from the beginning when the pie appears again",
+        "firstLine": 522,
+        "lastLine": 559,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/polar/Pie/Pie.animation.spec.tsx#L522-L559"
+      }
+    },
+    {
+      "path": "test/polar/RadialBar/RadialBar.animation.spec.tsx",
+      "suite": [
+        "RadialBar animation",
+        "when the radial bar element hides during the animation"
+      ],
+      "kind": "body-prefix",
+      "identicalPrefixStatements": 6,
+      "wholeFileDeclarations": 9,
+      "wholeFileExplicitlyActive": 9,
+      "removed": {
+        "title": "should not crash when the bar hides during the animation",
+        "firstLine": 370,
+        "lastLine": 377,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/polar/RadialBar/RadialBar.animation.spec.tsx#L370-L377"
+      },
+      "retained": {
+        "title": "should restart the animation from the beginning when the bar appears again",
+        "firstLine": 379,
+        "lastLine": 410,
+        "url": "https://github.com/recharts/recharts/blob/cb0226b4bbe51645348a9a3d5f7afa8d17f9e8fc/test/polar/RadialBar/RadialBar.animation.spec.tsx#L379-L410"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+diff --git a/test/clone.js b/test/clone.js
+index bdcd896..9baef70 100644
+--- a/test/clone.js
++++ b/test/clone.js
+@@ -205,13 +205,6 @@ describe('deep clone typed arrays', function() {
+     assert.notStrictEqual(array, clone);
+     eq(clone, new Int16Array([1,2,3]));
+   });
+-  it('clones Uint16Array', function() {
+-    var array = new Uint16Array([1,2,3]);
+-    var clone = R.clone(array);
+-
+-    assert.notStrictEqual(array, clone);
+-    eq(clone, new Uint16Array([1,2,3]));
+-  });
+   it('clones Int32Array', function() {
+     var array = new Int32Array([1,2,3]);
+     var clone = R.clone(array);
+diff --git a/test/curry.js b/test/curry.js
+index 9b797bd..0684b93 100644
+--- a/test/curry.js
++++ b/test/curry.js
+@@ -3,12 +3,6 @@ var eq = require('./shared/eq.js');
+ var fc = require('fast-check');
+ 
+ describe('curry', function() {
+-  it('curries a single value', function() {
+-    var f = R.curry(function(a, b, c, d) {return (a + b * c) / d;}); // f(12, 3, 6, 2) == 15
+-    var g = f(12);
+-    eq(g(3, 6, 2), 15);
+-  });
+-
+   it('curries multiple values', function() {
+     var f = R.curry(function(a, b, c, d) {return (a + b * c) / d;}); // f(12, 3, 6, 2) == 15
+     var g = f(12, 3);
+diff --git a/test/indexOf.js b/test/indexOf.js
+index ef4d2e5..bbef4d6 100644
+--- a/test/indexOf.js
++++ b/test/indexOf.js
+@@ -30,10 +30,6 @@ describe('indexOf', function() {
+     eq(R.indexOf(1, list), 0);
+   });
+ 
+-  it('finds 1 and is result strictly it', function() {
+-    eq(R.indexOf(1, list), 0);
+-  });
+-
+   it('does not find 4', function() {
+     eq(R.indexOf(4, list), -1);
+   });
+diff --git a/test/sum.js b/test/sum.js
+index 581bd77..5e04b4c 100644
+--- a/test/sum.js
++++ b/test/sum.js
+@@ -3,10 +3,6 @@ var eq = require('./shared/eq.js');
+ 
+ 
+ describe('sum', function() {
+-  it('adds together the array of numbers supplied', function() {
+-    eq(R.sum([1, 2, 3, 4]), 10);
+-  });
+-
+   it('does not save the state of the accumulator', function() {
+     eq(R.sum([1, 2, 3, 4]), 10);
+     eq(R.sum([1]), 1);
