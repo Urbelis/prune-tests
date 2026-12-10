@@ -1,0 +1,68 @@
+{
+  "repository": "react-hook-form/react-hook-form",
+  "testAndProductCommit": "6a251d19a2c236011689861885c402cea5b60e0c",
+  "runner": "Jest 30.4.2",
+  "spec": "src/__tests__/useFieldArray/swap.test.tsx",
+  "scope": "Full field-array swap spec with the upstream Jest web configuration.",
+  "change": "Remove the second declaration.",
+  "fault": "Swap field IDs but leave field values in their original order.",
+  "runs": [
+    {
+      "phase": "healthy-before",
+      "passed": 12,
+      "failed": 0,
+      "reviewedCases": [
+        {
+          "title": "swap swap into pointed position",
+          "status": "passed"
+        },
+        {
+          "title": "swap swap data order",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "phase": "fault-before",
+      "passed": 3,
+      "failed": 9,
+      "reviewedCases": [
+        {
+          "title": "swap swap into pointed position",
+          "status": "failed"
+        },
+        {
+          "title": "swap swap data order",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "phase": "fault-after",
+      "passed": 3,
+      "failed": 8,
+      "reviewedCases": [
+        {
+          "title": "swap swap into pointed position",
+          "status": "failed"
+        }
+      ]
+    },
+    {
+      "phase": "restored-after",
+      "passed": 11,
+      "failed": 0,
+      "reviewedCases": [
+        {
+          "title": "swap swap into pointed position",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "survivingAssertion": {
+    "line": 46,
+    "matcher": "toEqual",
+    "verified": true
+  }
+}

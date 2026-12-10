@@ -1,0 +1,7 @@
+# Two Ghost browser tests checked the same comment list
+
+Prune Tests flagged two browser tests with identical bodies. Their names suggested different jobs. Both held the same server response and chose **Newest**. Each checked that the list dimmed while it loaded, the newest comment appeared first, and the dimming ended. [“Sorts by Newest”](https://github.com/TryGhost/Ghost/blob/902fdf4dcd3a58fb149362c552c5bb5d3e3c0a21/clients/comments-ui/test/e2e/actions.test.ts#L716-L753) · [“has loading state when changing sorting”](https://github.com/TryGhost/Ghost/blob/902fdf4dcd3a58fb149362c552c5bb5d3e3c0a21/clients/comments-ui/test/e2e/actions.test.ts#L798-L835)
+
+We removed the second test in a local copy. The first passed. We then changed the list’s loading opacity from 50% to 75%. The remaining test failed on the loading class at line 743. With both tests present, they failed on that same check at lines 743 and 825. Restoring the original opacity made the remaining test pass. [Five browser runs](runs.json)
+
+We ran those two cases in Chromium with Playwright 1.65.2 and Ghost’s mock comments API. The tests came from commit `902fdf4`. The browser loaded the published Comments UI 1.6.0 bundle, built from commit `b5293ba`. [Test configuration](https://github.com/TryGhost/Ghost/blob/902fdf4dcd3a58fb149362c552c5bb5d3e3c0a21/clients/comments-ui/playwright.config.ts) · [Published package source](https://github.com/TryGhost/Ghost/tree/b5293bad91a20626ff4f1e6d15b8b2e447a09baa/apps/comments-ui)

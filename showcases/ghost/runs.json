@@ -1,0 +1,55 @@
+{
+  "repository": "TryGhost/Ghost",
+  "testCommit": "902fdf4dcd3a58fb149362c552c5bb5d3e3c0a21",
+  "product": "@tryghost/comments-ui@1.6.0",
+  "productCommit": "b5293bad91a20626ff4f1e6d15b8b2e447a09baa",
+  "runner": "@playwright/test@1.65.2",
+  "browser": "Chromium 159.0.8154.6",
+  "spec": "clients/comments-ui/test/e2e/actions.test.ts",
+  "scope": "Two selected comments UI tests, one worker, zero retries, mocked comments API.",
+  "change": "Remove the second declaration.",
+  "fault": "Change the loading opacity of the ordinary comments list from 50% to 75%.",
+  "runs": [
+    {
+      "phase": "original, healthy",
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "phase": "after removal, healthy",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "phase": "after removal, changed opacity",
+      "passed": 0,
+      "failed": 1,
+      "failedAssertions": [
+        {
+          "test": "Sorts by Newest",
+          "line": 743
+        }
+      ]
+    },
+    {
+      "phase": "original, changed opacity",
+      "passed": 0,
+      "failed": 2,
+      "failedAssertions": [
+        {
+          "test": "Sorts by Newest",
+          "line": 743
+        },
+        {
+          "test": "has loading state when changing sorting",
+          "line": 825
+        }
+      ]
+    },
+    {
+      "phase": "after removal, restored opacity",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}

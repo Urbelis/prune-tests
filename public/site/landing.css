@@ -60,6 +60,16 @@ h2 { font-size: clamp(2.55rem, 4.2vw, 4.05rem); line-height: 1.04; letter-spacin
 .case-copy > p:not(.case-name) { max-width: 35rem; color: #deeadf; font-size: 1.04rem; }
 .case-copy > p + p { margin-top: .65rem; }
 .case-copy .text-link { display: inline-block; margin-top: 1.25rem; text-decoration-color: #90b0a1; }
+.test-pair > div { border-top: 1px solid #6c8c7f; padding: 1rem 0; }
+.test-pair dt { color: #bdcfc2; margin-bottom: .28rem; font-size: .9rem; }
+.test-pair code { font: 500 1.1rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.survivor-result { border-top: 1px solid #6c8c7f; padding-top: 1rem; color: #deeadf; }
+.case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 6vw, 6rem); padding-block: clamp(2.8rem, 5vw, 4.5rem); }
+.case-grid h2 { font-size: clamp(2.3rem, 3.6vw, 3.25rem); }
+.case-grid .case-count { margin-block: .65rem .9rem; font: 500 .9rem/1.5 var(--mono); }
+.case-grid article > p:not(.case-count) { max-width: 34rem; color: var(--body); }
+.case-grid .text-link { display: inline-block; margin-top: 1rem; }
+.getting-started { border-top: 1px solid var(--line); }
 .timing { border-top: 1px solid #6c8c7f; padding: 1.25rem 0 0; }
 .timing figcaption { font-size: 1.14rem; font-weight: 600; margin-bottom: 1.35rem; }
 .bars { display: grid; gap: 1.15rem; }
@@ -107,7 +117,8 @@ footer { border-top: 1px solid var(--line); }
   .brand img { width: 1.75rem; height: 1.65rem; }
   .masthead nav { gap: 1rem; }
   .nav-case { display: none; }
-  .hero, .case-layout, .getting-started { grid-template-columns: minmax(0, 1fr); }
+  .hero, .case-layout, .case-grid, .getting-started { grid-template-columns: minmax(0, 1fr); }
+  .case-grid article + article { border-top: 1px solid var(--line); padding-top: 2.25rem; }
   .hero { padding-block: 2.75rem 2rem; gap: 2.2rem; }
   h1 { font-size: clamp(3.4rem, 13.4vw, 4.7rem); }
   .hero-copy > p { max-width: 32rem; margin-top: 1.15rem; }
