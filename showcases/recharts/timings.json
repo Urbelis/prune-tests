@@ -1,0 +1,94 @@
+{
+  "clock": "Full npm test-lib command through exit, in seconds",
+  "scope": [
+    "test/cartesian/Bar.animation.spec.tsx",
+    "test/cartesian/Funnel.animation.spec.tsx",
+    "test/cartesian/Line.animation.spec.tsx",
+    "test/polar/Pie/Pie.animation.spec.tsx",
+    "test/polar/RadialBar/RadialBar.animation.spec.tsx"
+  ],
+  "warmupsExcluded": {
+    "original": 5.903723666997394,
+    "reduced": 3.413092625007266
+  },
+  "method": "Eight consecutive pairs alternate original-first and reduced-first. Both variants use the original Vitest unit:lib project, a single worker, and the same dependency tree. Default Vite and Vitest caches stay enabled throughout. Each run must pass all 110 or 105 tests. Source selection and report checks are outside the clock.",
+  "rows": [
+    {
+      "pair": 1,
+      "order": [
+        "original",
+        "reduced"
+      ],
+      "original": 3.84061262497562,
+      "reduced": 3.411986249993788
+    },
+    {
+      "pair": 2,
+      "order": [
+        "reduced",
+        "original"
+      ],
+      "reduced": 3.7181737089995295,
+      "original": 3.8116986250097398
+    },
+    {
+      "pair": 3,
+      "order": [
+        "original",
+        "reduced"
+      ],
+      "original": 3.414161332999356,
+      "reduced": 3.3357073339866474
+    },
+    {
+      "pair": 4,
+      "order": [
+        "reduced",
+        "original"
+      ],
+      "reduced": 3.375735250010621,
+      "original": 3.399371167004574
+    },
+    {
+      "pair": 5,
+      "order": [
+        "original",
+        "reduced"
+      ],
+      "original": 3.7914358749985695,
+      "reduced": 3.92644358301186
+    },
+    {
+      "pair": 6,
+      "order": [
+        "reduced",
+        "original"
+      ],
+      "reduced": 3.4015835000027437,
+      "original": 3.6212972500070464
+    },
+    {
+      "pair": 7,
+      "order": [
+        "original",
+        "reduced"
+      ],
+      "original": 3.4782991250103805,
+      "reduced": 3.3814313750190195
+    },
+    {
+      "pair": 8,
+      "order": [
+        "reduced",
+        "original"
+      ],
+      "reduced": 3.4216154160094447,
+      "original": 4.069231041998137
+    }
+  ],
+  "originalMedianSeconds": 3.706366562502808,
+  "reducedMedianSeconds": 3.406784874998266,
+  "secondsSavedByMedian": 0.29958168750454206,
+  "percentSavedByMedian": 8.082894189026002,
+  "reducedFasterPairs": 7
+}

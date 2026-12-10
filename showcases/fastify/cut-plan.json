@@ -1,0 +1,167 @@
+{
+  "project": "Fastify",
+  "sha": "b7e4b84c2da3f90754907ca86f03b5b224214b38",
+  "files": [
+    "test/async-await.test.js",
+    "test/internals/errors.test.js",
+    "test/internals/validation.test.js",
+    "test/router-options.test.js",
+    "test/schema-serialization.test.js",
+    "test/throw.test.js"
+  ],
+  "cases": [
+    {
+      "file": "test/async-await.test.js",
+      "keep": {
+        "title": "ignore the result of the promise if reply.send is called beforehand (undefined)",
+        "line": 106,
+        "end": 125,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/async-await.test.js#L106-L125"
+      },
+      "remove": {
+        "title": "ignore the result of the promise if reply.send is called beforehand (undefined)",
+        "line": 180,
+        "end": 199,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/async-await.test.js#L180-L199"
+      }
+    },
+    {
+      "file": "test/async-await.test.js",
+      "keep": {
+        "title": "ignore the result of the promise if reply.send is called beforehand (object)",
+        "line": 127,
+        "end": 147,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/async-await.test.js#L127-L147"
+      },
+      "remove": {
+        "title": "ignore the result of the promise if reply.send is called beforehand (object)",
+        "line": 201,
+        "end": 221,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/async-await.test.js#L201-L221"
+      }
+    },
+    {
+      "file": "test/internals/errors.test.js",
+      "keep": {
+        "title": "FST_ERR_ROUTE_BODY_LIMIT_OPTION_NOT_INT",
+        "line": 770,
+        "end": 778,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/internals/errors.test.js#L770-L778"
+      },
+      "remove": {
+        "title": "FST_ERR_ROUTE_BODY_LIMIT_OPTION_NOT_INT",
+        "line": 780,
+        "end": 788,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/internals/errors.test.js#L780-L788"
+      }
+    },
+    {
+      "file": "test/internals/validation.test.js",
+      "keep": {
+        "title": "build schema - query schema abbreviated",
+        "line": 211,
+        "end": 228,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/internals/validation.test.js#L211-L228"
+      },
+      "remove": {
+        "title": "build schema - query schema",
+        "line": 192,
+        "end": 209,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/internals/validation.test.js#L192-L209"
+      }
+    },
+    {
+      "file": "test/router-options.test.js",
+      "keep": {
+        "title": "Should honor routerOptions.ignoreTrailingSlash",
+        "line": 527,
+        "end": 546,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/router-options.test.js#L527-L546"
+      },
+      "remove": {
+        "title": "Should honor ignoreTrailingSlash option",
+        "line": 13,
+        "end": 32,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/router-options.test.js#L13-L32"
+      }
+    },
+    {
+      "file": "test/router-options.test.js",
+      "keep": {
+        "title": "Should honor routerOptions.ignoreDuplicateSlashes",
+        "line": 548,
+        "end": 567,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/router-options.test.js#L548-L567"
+      },
+      "remove": {
+        "title": "Should honor ignoreDuplicateSlashes option",
+        "line": 34,
+        "end": 53,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/router-options.test.js#L34-L53"
+      }
+    },
+    {
+      "file": "test/schema-serialization.test.js",
+      "keep": {
+        "title": "Reply serializer win over serializer ",
+        "line": 840,
+        "end": 878,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/schema-serialization.test.js#L840-L878"
+      },
+      "remove": {
+        "title": "Reply serializer win over serializer ",
+        "line": 880,
+        "end": 918,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/schema-serialization.test.js#L880-L918"
+      }
+    },
+    {
+      "file": "test/throw.test.js",
+      "keep": {
+        "title": "Should throw if handler as the third parameter to the shortcut method is missing and the second parameter is not a function and also not an object",
+        "line": 237,
+        "end": 276,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/throw.test.js#L237-L276"
+      },
+      "remove": {
+        "title": "Should throw if handler as the third parameter to the shortcut method is missing and the second parameter is not a function and also not an object",
+        "line": 278,
+        "end": 317,
+        "suite": [],
+        "parameterized": false,
+        "url": "https://github.com/fastify/fastify/blob/b7e4b84c2da3f90754907ca86f03b5b224214b38/test/throw.test.js#L278-L317"
+      }
+    }
+  ],
+  "patchSha256": "fb25923f5b1024bd4cc06133cd54125205999b7f044b9a3ac4d7ff7730273fa6"
+}

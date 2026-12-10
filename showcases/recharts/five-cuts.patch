@@ -1,0 +1,119 @@
+diff --git a/test/cartesian/Bar.animation.spec.tsx b/test/cartesian/Bar.animation.spec.tsx
+index 93b357a..442899c 100644
+--- a/test/cartesian/Bar.animation.spec.tsx
++++ b/test/cartesian/Bar.animation.spec.tsx
+@@ -528,20 +528,6 @@ describe('Bar animation', () => {
+       );
+     });
+ 
+-    it('should not crash when the bar hides during the animation', async () => {
+-      const { container, animationManager } = renderTestCase();
+-
+-      await animationManager.setAnimationProgress(0.3);
+-
+-      const button = container.querySelector('button');
+-      assertNotNull(button);
+-      act(() => {
+-        button.click();
+-      });
+-
+-      expectBars(container, []);
+-    });
+-
+     it('should restart the animation from the beginning when the bar appears again', async () => {
+       const { container, animationManager } = renderTestCase();
+ 
+diff --git a/test/cartesian/Funnel.animation.spec.tsx b/test/cartesian/Funnel.animation.spec.tsx
+index 9601de0..ea441fb 100644
+--- a/test/cartesian/Funnel.animation.spec.tsx
++++ b/test/cartesian/Funnel.animation.spec.tsx
+@@ -368,15 +368,6 @@ describe('Funnel animation', () => {
+       );
+     });
+ 
+-    it('should not crash when the funnel hides during the animation', async () => {
+-      const { container, animationManager } = renderTestCase();
+-      await animationManager.setAnimationProgress(0.3);
+-      const button = container.querySelector('button');
+-      assertNotNull(button);
+-      act(() => button.click());
+-      expect(getFunnelPaths(container)).toHaveLength(0);
+-    });
+-
+     it('should restart the animation from the beginning when the funnel appears again', async () => {
+       const { container, animationManager } = renderTestCase();
+       await animationManager.setAnimationProgress(0.3);
+diff --git a/test/cartesian/Line.animation.spec.tsx b/test/cartesian/Line.animation.spec.tsx
+index 616a512..8f5c3be 100644
+--- a/test/cartesian/Line.animation.spec.tsx
++++ b/test/cartesian/Line.animation.spec.tsx
+@@ -1881,24 +1881,6 @@ describe('Line animation', () => {
+       );
+     });
+ 
+-    it('should not crash when the line hides during the animation', async () => {
+-      const { container, animationManager } = renderTestCase();
+-
+-      // start the initial animation but do not complete it
+-      await animationManager.setAnimationProgress(0.3);
+-
+-      // hide the line element
+-      const button = container.querySelector('button');
+-      assertNotNull(button);
+-      expect(button).toBeInTheDocument();
+-      act(() => {
+-        button.click();
+-      });
+-
+-      // the chart should not crash and should not throw any errors
+-      expectLines(container, []);
+-    });
+-
+     it('should restart the animation from the beginning when the line element appears again', async () => {
+       const { container, animationManager } = renderTestCase();
+ 
+diff --git a/test/polar/Pie/Pie.animation.spec.tsx b/test/polar/Pie/Pie.animation.spec.tsx
+index 15158d6..fef2318 100644
+--- a/test/polar/Pie/Pie.animation.spec.tsx
++++ b/test/polar/Pie/Pie.animation.spec.tsx
+@@ -505,20 +505,6 @@ describe('Pie animation', () => {
+       );
+     });
+ 
+-    it('should not crash when the pie hides during the animation', async () => {
+-      const { container, animationManager } = renderTestCase();
+-
+-      await animationManager.setAnimationProgress(0.3);
+-
+-      const button = container.querySelector('button');
+-      assertNotNull(button);
+-      act(() => {
+-        button.click();
+-      });
+-
+-      expectPieSectors(container, []);
+-    });
+-
+     it('should restart the animation from the beginning when the pie appears again', async () => {
+       const { container, animationManager } = renderTestCase();
+ 
+diff --git a/test/polar/RadialBar/RadialBar.animation.spec.tsx b/test/polar/RadialBar/RadialBar.animation.spec.tsx
+index 37048eb..c5401ac 100644
+--- a/test/polar/RadialBar/RadialBar.animation.spec.tsx
++++ b/test/polar/RadialBar/RadialBar.animation.spec.tsx
+@@ -367,15 +367,6 @@ describe('RadialBar animation', () => {
+       );
+     });
+ 
+-    it('should not crash when the bar hides during the animation', async () => {
+-      const { container, animationManager } = renderTestCase();
+-      await animationManager.setAnimationProgress(0.3);
+-      const button = container.querySelector('button');
+-      assertNotNull(button);
+-      act(() => button.click());
+-      expect(getRadialBarPaths(container)).toHaveLength(0);
+-    });
+-
+     it('should restart the animation from the beginning when the bar appears again', async () => {
+       const { container, animationManager } = renderTestCase();
+       await animationManager.setAnimationProgress(0.3);

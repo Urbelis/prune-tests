@@ -1,0 +1,130 @@
+{
+  "repository": "https://github.com/hapijs/joi",
+  "commit": "7cfb3ce20017a4289f7efdcd8803625d4be889df",
+  "scanner": "Prune Tests 0.5.0",
+  "cases": [
+    {
+      "path": "test/json-schema.js",
+      "suite": [
+        "jsonSchema",
+        "any"
+      ],
+      "keep": "represents conditional schema with only then as anyOf",
+      "cut": "represents conditional schema with string then as anyOf",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L32-L40",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L107-L115"
+    },
+    {
+      "path": "test/json-schema.js",
+      "suite": [
+        "jsonSchema",
+        "any"
+      ],
+      "keep": "represents conditional schema with only otherwise as anyOf",
+      "cut": "represents conditional schema with number otherwise as anyOf",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L42-L50",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L137-L145"
+    },
+    {
+      "path": "test/json-schema.js",
+      "suite": [
+        "jsonSchema",
+        "any"
+      ],
+      "keep": "represents number with valid value",
+      "cut": "represents single number valid",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L246-L252",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L294-L297"
+    },
+    {
+      "path": "test/json-schema.js",
+      "suite": [
+        "jsonSchema",
+        "any"
+      ],
+      "keep": "represents object valids",
+      "cut": "represents valids with objects",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L289-L292",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L475-L478"
+    },
+    {
+      "path": "test/json-schema.js",
+      "suite": [
+        "jsonSchema",
+        "any"
+      ],
+      "keep": "represents string schema with number valid as number type",
+      "cut": "represents string only with number valid",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L360-L363",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/json-schema.js#L445-L448"
+    },
+    {
+      "path": "test/manifest.js",
+      "suite": [
+        "Manifest",
+        "build()"
+      ],
+      "keep": "builds strings",
+      "cut": "builds strings",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/manifest.js#L477-L483",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/manifest.js#L485-L491"
+    },
+    {
+      "path": "test/types/array.js",
+      "suite": [
+        "array",
+        "validate()"
+      ],
+      "keep": "should, by default, allow undefined, allow empty array",
+      "cut": "allows empty arrays",
+      "keepSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/types/array.js#L2614-L2620",
+      "cutSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/types/array.js#L2634-L2640"
+    }
+  ],
+  "healthyScope": [
+    "test/json-schema.js",
+    "test/manifest.js",
+    "test/types/array.js"
+  ],
+  "stats": {
+    "before": {
+      "passed": 368,
+      "failed": 0
+    },
+    "original-fault": {
+      "passed": 1,
+      "failed": 4
+    },
+    "pruned-fault": {
+      "passed": 1,
+      "failed": 2
+    },
+    "restored": {
+      "passed": 361,
+      "failed": 0
+    }
+  },
+  "baselinePerFile": {
+    "jsonSchema": 183,
+    "Manifest": 31,
+    "array": 154
+  },
+  "control": "represents conditional schema as anyOf",
+  "commands": [
+    "./node_modules/.bin/lab -a @hapi/code -r json -o REPORT test/json-schema.js test/manifest.js test/types/array.js"
+  ],
+  "faultSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/lib/base.js#L193-L226",
+  "helperSource": "https://github.com/hapijs/joi/blob/7cfb3ce20017a4289f7efdcd8803625d4be889df/test/helper.js#L128-L148",
+  "runner": {
+    "nodeVersion": "v25.9.0",
+    "lab": "26.0.1",
+    "joi": "18.3.2",
+    "ajv": "8.20.0"
+  },
+  "healthyAfterPerFile": {
+    "jsonSchema": 178,
+    "Manifest": 30,
+    "array": 153
+  },
+  "patchSha256": "637ce073c60ff63418af45cdaf905e2652a0c44e44c6037b95220b71a453d6dc"
+}

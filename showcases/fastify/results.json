@@ -1,0 +1,202 @@
+{
+  "sha": "b7e4b84c2da3f90754907ca86f03b5b224214b38",
+  "node": "v24.23.0",
+  "before": {
+    "test/async-await.test.js": {
+      "report": "before-test_async-await.test.js.tap",
+      "tests": 23,
+      "suites": 0,
+      "pass": 23,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/internals/errors.test.js": {
+      "report": "before-test_internals_errors.test.js.tap",
+      "tests": 100,
+      "suites": 0,
+      "pass": 100,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/internals/validation.test.js": {
+      "report": "before-test_internals_validation.test.js.tap",
+      "tests": 31,
+      "suites": 0,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/router-options.test.js": {
+      "report": "before-test_router-options.test.js.tap",
+      "tests": 30,
+      "suites": 0,
+      "pass": 30,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/schema-serialization.test.js": {
+      "report": "before-test_schema-serialization.test.js.tap",
+      "tests": 28,
+      "suites": 0,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/throw.test.js": {
+      "report": "before-test_throw.test.js.tap",
+      "tests": 19,
+      "suites": 0,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "restored": {
+    "test/async-await.test.js": {
+      "report": "restored-test_async-await.test.js.tap",
+      "tests": 21,
+      "suites": 0,
+      "pass": 21,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/internals/errors.test.js": {
+      "report": "restored-test_internals_errors.test.js.tap",
+      "tests": 99,
+      "suites": 0,
+      "pass": 99,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/internals/validation.test.js": {
+      "report": "restored-test_internals_validation.test.js.tap",
+      "tests": 30,
+      "suites": 0,
+      "pass": 30,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/router-options.test.js": {
+      "report": "restored-test_router-options.test.js.tap",
+      "tests": 28,
+      "suites": 0,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/schema-serialization.test.js": {
+      "report": "restored-test_schema-serialization.test.js.tap",
+      "tests": 27,
+      "suites": 0,
+      "pass": 27,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "test/throw.test.js": {
+      "report": "restored-test_throw.test.js.tap",
+      "tests": 18,
+      "suites": 0,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "originalFault": {
+    "report": "original-fault-test_router-options.test.js.tap",
+    "tests": 3,
+    "suites": 0,
+    "pass": 1,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "assertions": [
+      {
+        "file": "test/router-options.test.js",
+        "line": 30,
+        "column": 12,
+        "matcher": "strictEqual",
+        "actual": 404,
+        "expected": 200
+      },
+      {
+        "file": "test/router-options.test.js",
+        "line": 544,
+        "column": 12,
+        "matcher": "strictEqual",
+        "actual": 404,
+        "expected": 200
+      }
+    ]
+  },
+  "prunedFault": {
+    "report": "pruned-fault-test_router-options.test.js.tap",
+    "tests": 2,
+    "suites": 0,
+    "pass": 1,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "assertions": [
+      {
+        "file": "test/router-options.test.js",
+        "line": 502,
+        "column": 12,
+        "matcher": "strictEqual",
+        "actual": 404,
+        "expected": 200
+      }
+    ]
+  },
+  "packageVersion": "6.0.0-alpha.6",
+  "installNpmVersion": "12.2.3",
+  "runtime": "Node native test runner with TAP reporter, one complete file per invocation",
+  "coverageOfFault": "One of eight identical-body pairs received the representative route-lookup fault.",
+  "fault": "The router ignores the configured ignoreTrailingSlash setting. GET /test/ returns 404 instead of 200.",
+  "control": "Should set is404 flag for unmatched paths",
+  "recordedTimingComparison": false,
+  "reportArchive": "native-reports.zip",
+  "totals": {
+    "before": {
+      "tests": 231,
+      "pass": 231,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "restored": {
+      "tests": 223,
+      "pass": 223,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  }
+}

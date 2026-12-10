@@ -64,13 +64,17 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
     return { ...attributes, count: Number(attributes['data-pruned']) }
   }).filter((item) => item.count > 0)
   const total = articles.reduce((sum, item) => sum + item.count, 0)
-  assert.ok(total >= 63)
+  assert.ok(total >= 87)
   assert.ok(output.includes(`<span id="pruned-count">${total}</span>`))
   const expected = articles.filter((item) => item.count >= 3)
     .map((item) => [item['data-project'], item.count])
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'))
   assert.deepEqual(rankedRows(output), expected)
-  for (const [id, name, count] of [['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24], ['webpack-cli', 'webpack CLI', 5]]) {
+  for (const [id, name, count] of [
+    ['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24],
+    ['fastify', 'Fastify', 8], ['joi', 'Joi', 7], ['recharts', 'Recharts', 5],
+    ['webpack-cli', 'webpack CLI', 5], ['ramda', 'Ramda', 4],
+  ]) {
     assert.ok(expected.some(([project, cuts]) => project === name && cuts === count))
     assert.ok(scoreboard(output).includes(`href="${evidence}${id}"`))
   }

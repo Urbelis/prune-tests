@@ -1,0 +1,261 @@
+diff --git a/test/async-await.test.js b/test/async-await.test.js
+index b7f6205..19f5d81 100644
+--- a/test/async-await.test.js
++++ b/test/async-await.test.js
+@@ -177,49 +177,6 @@ test('server logs an error if reply.send is called and a value is returned via a
+   })
+ })
+ 
+-test('ignore the result of the promise if reply.send is called beforehand (undefined)', async (t) => {
+-  t.plan(3)
+-
+-  const server = Fastify()
+-  const payload = { hello: 'world' }
+-
+-  server.get('/', async function awaitMyFunc (req, reply) {
+-    await reply.send(payload)
+-  })
+-
+-  t.after(() => { server.close() })
+-
+-  const fastifyServer = await server.listen({ port: 0 })
+-
+-  const result = await fetch(fastifyServer)
+-
+-  t.assert.ok(result.ok)
+-  t.assert.deepStrictEqual(payload, await result.json())
+-  t.assert.strictEqual(result.status, 200)
+-})
+-
+-test('ignore the result of the promise if reply.send is called beforehand (object)', async (t) => {
+-  t.plan(3)
+-
+-  const server = Fastify()
+-  const payload = { hello: 'world2' }
+-
+-  server.get('/', async function awaitMyFunc (req, reply) {
+-    await reply.send(payload)
+-    return { hello: 'world' }
+-  })
+-
+-  t.after(() => { server.close() })
+-
+-  const fastifyServer = await server.listen({ port: 0 })
+-
+-  const result = await fetch(fastifyServer)
+-
+-  t.assert.ok(result.ok)
+-  t.assert.deepStrictEqual(payload, await result.json())
+-  t.assert.strictEqual(result.status, 200)
+-})
+-
+ test('await reply if we will be calling reply.send in the future', (t, done) => {
+   const lines = ['incoming request', 'request completed']
+   t.plan(lines.length + 2)
+diff --git a/test/internals/errors.test.js b/test/internals/errors.test.js
+index f840b34..fc7eada 100644
+--- a/test/internals/errors.test.js
++++ b/test/internals/errors.test.js
+@@ -777,16 +777,6 @@ test('FST_ERR_ROUTE_BODY_LIMIT_OPTION_NOT_INT', t => {
+   t.assert.ok(error instanceof TypeError)
+ })
+ 
+-test('FST_ERR_ROUTE_BODY_LIMIT_OPTION_NOT_INT', t => {
+-  t.plan(5)
+-  const error = new errors.FST_ERR_ROUTE_BODY_LIMIT_OPTION_NOT_INT()
+-  t.assert.strictEqual(error.name, 'FastifyError')
+-  t.assert.strictEqual(error.code, 'FST_ERR_ROUTE_BODY_LIMIT_OPTION_NOT_INT')
+-  t.assert.strictEqual(error.message, "'bodyLimit' option must be an integer > 0. Got '%s'")
+-  t.assert.strictEqual(error.statusCode, 500)
+-  t.assert.ok(error instanceof TypeError)
+-})
+-
+ test('FST_ERR_ROUTE_REWRITE_NOT_STR', t => {
+   t.plan(5)
+   const error = new errors.FST_ERR_ROUTE_REWRITE_NOT_STR()
+diff --git a/test/internals/validation.test.js b/test/internals/validation.test.js
+index 7f2d3bd..2daaa54 100644
+--- a/test/internals/validation.test.js
++++ b/test/internals/validation.test.js
+@@ -189,25 +189,6 @@ test('build schema - avoid repeated normalize schema', t => {
+   t.assert.strictEqual(opts.schema, normalizeSchema(opts.schema, serverConfig))
+ })
+ 
+-test('build schema - query schema', t => {
+-  t.plan(2)
+-  const serverConfig = {}
+-  const opts = {
+-    schema: {
+-      query: {
+-        type: 'object',
+-        properties: {
+-          hello: { type: 'string' }
+-        }
+-      }
+-    }
+-  }
+-  opts.schema = normalizeSchema(opts.schema, serverConfig)
+-  validation.compileSchemasForValidation(opts, ({ schema, method, url, httpPart }) => ajv.compile(schema))
+-  t.assert.ok(typeof opts[symbols.querystringSchema].schema.type === 'string')
+-  t.assert.strictEqual(typeof opts[symbols.querystringSchema], 'function')
+-})
+-
+ test('build schema - query schema abbreviated', t => {
+   t.plan(2)
+   const serverConfig = {}
+diff --git a/test/router-options.test.js b/test/router-options.test.js
+index e30c843..73f55e8 100644
+--- a/test/router-options.test.js
++++ b/test/router-options.test.js
+@@ -10,48 +10,6 @@ const {
+   FST_ERR_ASYNC_CONSTRAINT
+ } = require('../lib/errors')
+ 
+-test('Should honor ignoreTrailingSlash option', async t => {
+-  t.plan(4)
+-  const fastify = Fastify({
+-    routerOptions: {
+-      ignoreTrailingSlash: true
+-    }
+-  })
+-
+-  fastify.get('/test', (req, res) => {
+-    res.send('test')
+-  })
+-
+-  let res = await fastify.inject('/test')
+-  t.assert.strictEqual(res.statusCode, 200)
+-  t.assert.strictEqual(res.payload.toString(), 'test')
+-
+-  res = await fastify.inject('/test/')
+-  t.assert.strictEqual(res.statusCode, 200)
+-  t.assert.strictEqual(res.payload.toString(), 'test')
+-})
+-
+-test('Should honor ignoreDuplicateSlashes option', async t => {
+-  t.plan(4)
+-  const fastify = Fastify({
+-    routerOptions: {
+-      ignoreDuplicateSlashes: true
+-    }
+-  })
+-
+-  fastify.get('/test//test///test', (req, res) => {
+-    res.send('test')
+-  })
+-
+-  let res = await fastify.inject('/test/test/test')
+-  t.assert.strictEqual(res.statusCode, 200)
+-  t.assert.strictEqual(res.payload.toString(), 'test')
+-
+-  res = await fastify.inject('/test//test///test')
+-  t.assert.strictEqual(res.statusCode, 200)
+-  t.assert.strictEqual(res.payload.toString(), 'test')
+-})
+-
+ test('Should honor ignoreTrailingSlash and ignoreDuplicateSlashes options', async t => {
+   t.plan(4)
+   const fastify = Fastify({
+diff --git a/test/schema-serialization.test.js b/test/schema-serialization.test.js
+index 9ea4adb..ff8e944 100644
+--- a/test/schema-serialization.test.js
++++ b/test/schema-serialization.test.js
+@@ -877,46 +877,6 @@ test('Reply serializer win over serializer ', (t, testDone) => {
+   })
+ })
+ 
+-test('Reply serializer win over serializer ', (t, testDone) => {
+-  t.plan(6)
+-
+-  const fastify = Fastify()
+-  fastify.setReplySerializer(function (payload, statusCode) {
+-    t.assert.deepStrictEqual(payload, { name: 'Foo', work: 'Bar', nick: 'Boo' })
+-    return 'instance serializator'
+-  })
+-
+-  fastify.get('/', {
+-    schema: {
+-      response: {
+-        '2xx': {
+-          type: 'object',
+-          properties: {
+-            name: { type: 'string' },
+-            work: { type: 'string' }
+-          }
+-        }
+-      }
+-    },
+-    serializerCompiler: ({ schema, method, url, httpPart }) => {
+-      t.assert.ok(method, 'the custom compiler has been created')
+-      return () => {
+-        t.assert.fail('the serializer must not be called when there is a reply serializer')
+-        return 'fail'
+-      }
+-    }
+-  }, function (req, reply) {
+-    reply.code(200).send({ name: 'Foo', work: 'Bar', nick: 'Boo' })
+-  })
+-
+-  fastify.inject('/', (err, res) => {
+-    t.assert.ifError(err)
+-    t.assert.deepStrictEqual(res.payload, 'instance serializator')
+-    t.assert.strictEqual(res.statusCode, 200)
+-    testDone()
+-  })
+-})
+-
+ test('The schema compiler recreate itself if needed', (t, testDone) => {
+   t.plan(1)
+   const fastify = Fastify()
+diff --git a/test/throw.test.js b/test/throw.test.js
+index cf211a1..1292693 100644
+--- a/test/throw.test.js
++++ b/test/throw.test.js
+@@ -275,47 +275,6 @@ test('Should throw if handler as the third parameter to the shortcut method is m
+   }
+ })
+ 
+-test('Should throw if handler as the third parameter to the shortcut method is missing and the second parameter is not a function and also not an object', async (t) => {
+-  t.plan(5)
+-
+-  const fastify = Fastify()
+-
+-  try {
+-    fastify.get('/foo/1', '')
+-    t.assert.fail()
+-  } catch (e) {
+-    t.assert.ok(true)
+-  }
+-
+-  try {
+-    fastify.get('/foo/2', 1)
+-    t.assert.fail()
+-  } catch (e) {
+-    t.assert.ok(true)
+-  }
+-
+-  try {
+-    fastify.get('/foo/3', [])
+-    t.assert.fail()
+-  } catch (e) {
+-    t.assert.ok(true)
+-  }
+-
+-  try {
+-    fastify.get('/foo/4', undefined)
+-    t.assert.fail()
+-  } catch (e) {
+-    t.assert.ok(true)
+-  }
+-
+-  try {
+-    fastify.get('/foo/5', null)
+-    t.assert.fail()
+-  } catch (e) {
+-    t.assert.ok(true)
+-  }
+-})
+-
+ test('Should throw if there is handler function as the third parameter to the shortcut method and options as the second parameter is not an object', async (t) => {
+   t.plan(5)
+ 

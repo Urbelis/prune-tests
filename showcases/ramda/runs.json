@@ -1,0 +1,613 @@
+{
+  "revision": "f4b2e35ff433e18c751326b82acc3c6ab3585e18",
+  "files": {
+    "test/clone.js": {
+      "scannerFinding": "identical-body",
+      "removed": {
+        "title": "clones Uint16Array",
+        "line": 208,
+        "end": 214,
+        "suite": [
+          "deep clone typed arrays"
+        ],
+        "parameterized": false
+      },
+      "retained": {
+        "title": "clones Uint16Array",
+        "line": 172,
+        "end": 178,
+        "suite": [
+          "deep clone typed arrays"
+        ],
+        "parameterized": false
+      },
+      "source": "https://github.com/ramda/ramda/blob/f4b2e35ff433e18c751326b82acc3c6ab3585e18/test/clone.js#L172-L214"
+    },
+    "test/curry.js": {
+      "scannerFinding": "body-prefix",
+      "removed": {
+        "title": "curries a single value",
+        "line": 6,
+        "end": 10,
+        "suite": [
+          "curry"
+        ],
+        "parameterized": false
+      },
+      "retained": {
+        "title": "allows further currying of a curried function",
+        "line": 20,
+        "end": 27,
+        "suite": [
+          "curry"
+        ],
+        "parameterized": false
+      },
+      "source": "https://github.com/ramda/ramda/blob/f4b2e35ff433e18c751326b82acc3c6ab3585e18/test/curry.js#L6-L27"
+    },
+    "test/indexOf.js": {
+      "scannerFinding": "identical-body",
+      "removed": {
+        "title": "finds 1 and is result strictly it",
+        "line": 33,
+        "end": 35,
+        "suite": [
+          "indexOf"
+        ],
+        "parameterized": false
+      },
+      "retained": {
+        "title": "finds 1",
+        "line": 29,
+        "end": 31,
+        "suite": [
+          "indexOf"
+        ],
+        "parameterized": false
+      },
+      "source": "https://github.com/ramda/ramda/blob/f4b2e35ff433e18c751326b82acc3c6ab3585e18/test/indexOf.js#L29-L35"
+    },
+    "test/sum.js": {
+      "scannerFinding": "body-prefix",
+      "removed": {
+        "title": "adds together the array of numbers supplied",
+        "line": 6,
+        "end": 8,
+        "suite": [
+          "sum"
+        ],
+        "parameterized": false
+      },
+      "retained": {
+        "title": "does not save the state of the accumulator",
+        "line": 10,
+        "end": 14,
+        "suite": [
+          "sum"
+        ],
+        "parameterized": false
+      },
+      "source": "https://github.com/ramda/ramda/blob/f4b2e35ff433e18c751326b82acc3c6ab3585e18/test/sum.js#L6-L14"
+    }
+  },
+  "node": "v25.9.0",
+  "mocha": "10.2.0",
+  "runs": {
+    "original": {
+      "healthy": {
+        "command": [
+          "node",
+          "node_modules/mocha/bin/mocha",
+          "--require",
+          "@babel/register",
+          "test/clone.js",
+          "test/curry.js",
+          "test/indexOf.js",
+          "test/sum.js",
+          "--reporter",
+          "json"
+        ],
+        "exitCode": 0,
+        "tests": 65,
+        "passes": 65,
+        "pending": 0,
+        "failures": 0,
+        "failedCases": []
+      },
+      "faults": {
+        "test/clone.js": {
+          "source": "source/internal/_clone.js",
+          "replace": "    case 'Uint16Array':\n",
+          "with": "",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/clone.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 2,
+          "tests": 38,
+          "passes": 36,
+          "pending": 0,
+          "failures": 2,
+          "failedCases": [
+            {
+              "name": "deep clone typed arrays clones Uint16Array",
+              "message": "Expected \"actual\" not to be reference-equal to \"expected\":\n\nUint16Array(3) [\n  1,\n  2,\n  3\n]\n",
+              "at": null
+            },
+            {
+              "name": "deep clone typed arrays clones Uint16Array",
+              "message": "Expected \"actual\" not to be reference-equal to \"expected\":\n\nUint16Array(3) [\n  1,\n  2,\n  3\n]\n",
+              "at": null
+            }
+          ]
+        },
+        "test/curry.js": {
+          "source": "source/curry.js",
+          "replace": "return curryN(fn.length, fn);",
+          "with": "return curryN(fn.length + 1, fn);",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/curry.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 12,
+          "tests": 12,
+          "passes": 0,
+          "pending": 0,
+          "failures": 12,
+          "failedCases": [
+            {
+              "name": "curry curries a single value",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '15'\n",
+              "at": null
+            },
+            {
+              "name": "curry curries multiple values",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '15'\n",
+              "at": null
+            },
+            {
+              "name": "curry allows further currying of a curried function",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '15'\n",
+              "at": null
+            },
+            {
+              "name": "curry properly reports the length of the curried function",
+              "message": "Expected values to be strictly equal:\n\n'5' !== '4'\n",
+              "at": null
+            },
+            {
+              "name": "curry preserves context",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '42'\n",
+              "at": null
+            },
+            {
+              "name": "curry supports R.__ placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry supports @@functional/placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry forwards extra arguments",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry handles arguments beyond function arity when called with placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry passes along all arguments from previous calls including placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[1, 3]'\n- '[1, 2, 3, 4, 5]'\n       ^\n",
+              "at": null
+            },
+            {
+              "name": "curry properties curries multiple values",
+              "message": "Property failed after 1 tests\n{ seed: 1252703284, path: \"0:0:0:0:0:0\", endOnFailure: true }\nCounterexample: [function(...args) {\n  // With hash and stringify coming from fast-check\n  /* [{},\"\",[],0] => [] */\n  const outs = [[]];\n  return outs[hash('14' + stringify(args)) % outs.length];\n},{},\"\",[],0]\nShrunk 5 time(s)\nGot error: Property failed by returning false\n\nHint: Enable verbose mode in order",
+              "at": null
+            },
+            {
+              "name": "curry properties curries with placeholder",
+              "message": "Property failed after 1 tests\n{ seed: 2073165079, path: \"0:0:0:0:0:0\", endOnFailure: true }\nCounterexample: [function(...args) {\n  // With hash and stringify coming from fast-check\n  /* [{},0,{}] => 0 */\n  const outs = [0];\n  return outs[hash('949152561' + stringify(args)) % outs.length];\n},{},0,{}]\nShrunk 5 time(s)\nGot error: Property failed by returning false\n\nHint: Enable verbose mode in order ",
+              "at": null
+            }
+          ]
+        },
+        "test/indexOf.js": {
+          "source": "source/indexOf.js",
+          "replace": "_indexOf(xs, target, 0);",
+          "with": "_indexOf(xs, target, 1);",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/indexOf.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 4,
+          "tests": 13,
+          "passes": 9,
+          "pending": 0,
+          "failures": 4,
+          "failedCases": [
+            {
+              "name": "indexOf returns the index of the first item",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            },
+            {
+              "name": "indexOf finds 1",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            },
+            {
+              "name": "indexOf finds 1 and is result strictly it",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            },
+            {
+              "name": "indexOf has R.equals semantics",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            }
+          ]
+        },
+        "test/sum.js": {
+          "source": "source/sum.js",
+          "replace": "var sum = reduce(add, 0);",
+          "with": "var sum = reduce(add, 1);",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/sum.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 2,
+          "tests": 2,
+          "passes": 0,
+          "pending": 0,
+          "failures": 2,
+          "failedCases": [
+            {
+              "name": "sum adds together the array of numbers supplied",
+              "message": "Expected values to be strictly equal:\n\n'11' !== '10'\n",
+              "at": null
+            },
+            {
+              "name": "sum does not save the state of the accumulator",
+              "message": "Expected values to be strictly equal:\n\n'11' !== '10'\n",
+              "at": null
+            }
+          ]
+        }
+      },
+      "extraCurryFault": {
+        "effect": "Run the curried function one argument too early",
+        "source": "source/curry.js",
+        "command": [
+          "node",
+          "node_modules/mocha/bin/mocha",
+          "--require",
+          "@babel/register",
+          "test/curry.js",
+          "--reporter",
+          "json"
+        ],
+        "exitCode": 8,
+        "tests": 12,
+        "passes": 4,
+        "pending": 0,
+        "failures": 8,
+        "failedCases": [
+          {
+            "name": "curry curries multiple values",
+            "message": "h is not a function",
+            "at": null
+          },
+          {
+            "name": "curry allows further currying of a curried function",
+            "message": "g(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry properly reports the length of the curried function",
+            "message": "Expected values to be strictly equal:\n\n'3' !== '4'\n",
+            "at": null
+          },
+          {
+            "name": "curry preserves context",
+            "message": "g.call(...).call is not a function",
+            "at": null
+          },
+          {
+            "name": "curry supports R.__ placeholder",
+            "message": "g(...)(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry supports @@functional/placeholder",
+            "message": "g(...)(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry forwards extra arguments",
+            "message": "g(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry properties curries multiple values",
+            "message": "Property failed after 1 tests\n{ seed: 1394524865, path: \"0:0:0:0\", endOnFailure: true }\nCounterexample: [function(...args) {\n  // With hash and stringify coming from fast-check\n  /* [[],{},0,[]] => \"\" */\n  /* [[],{},0,undefined] => \"\" */\n  const outs = [\"\"];\n  return outs[hash('-29' + stringify(args)) % outs.length];\n},[],{},0,[]]\nShrunk 3 time(s)\nGot TypeError: g(...)(...)(...) is not a function\n",
+            "at": null
+          }
+        ]
+      }
+    },
+    "pruned": {
+      "healthy": {
+        "command": [
+          "node",
+          "node_modules/mocha/bin/mocha",
+          "--require",
+          "@babel/register",
+          "test/clone.js",
+          "test/curry.js",
+          "test/indexOf.js",
+          "test/sum.js",
+          "--reporter",
+          "json"
+        ],
+        "exitCode": 0,
+        "tests": 61,
+        "passes": 61,
+        "pending": 0,
+        "failures": 0,
+        "failedCases": []
+      },
+      "faults": {
+        "test/clone.js": {
+          "source": "source/internal/_clone.js",
+          "replace": "    case 'Uint16Array':\n",
+          "with": "",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/clone.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 1,
+          "tests": 37,
+          "passes": 36,
+          "pending": 0,
+          "failures": 1,
+          "failedCases": [
+            {
+              "name": "deep clone typed arrays clones Uint16Array",
+              "message": "Expected \"actual\" not to be reference-equal to \"expected\":\n\nUint16Array(3) [\n  1,\n  2,\n  3\n]\n",
+              "at": null
+            }
+          ]
+        },
+        "test/curry.js": {
+          "source": "source/curry.js",
+          "replace": "return curryN(fn.length, fn);",
+          "with": "return curryN(fn.length + 1, fn);",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/curry.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 11,
+          "tests": 11,
+          "passes": 0,
+          "pending": 0,
+          "failures": 11,
+          "failedCases": [
+            {
+              "name": "curry curries multiple values",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '15'\n",
+              "at": null
+            },
+            {
+              "name": "curry allows further currying of a curried function",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '15'\n",
+              "at": null
+            },
+            {
+              "name": "curry properly reports the length of the curried function",
+              "message": "Expected values to be strictly equal:\n\n'5' !== '4'\n",
+              "at": null
+            },
+            {
+              "name": "curry preserves context",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '42'\n",
+              "at": null
+            },
+            {
+              "name": "curry supports R.__ placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry supports @@functional/placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry forwards extra arguments",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry handles arguments beyond function arity when called with placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'function (a0) {\\n        return fn.apply(this, arguments);\\n      }'\n- '[1, 2, 3]'\n",
+              "at": null
+            },
+            {
+              "name": "curry passes along all arguments from previous calls including placeholder",
+              "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '[1, 3]'\n- '[1, 2, 3, 4, 5]'\n       ^\n",
+              "at": null
+            },
+            {
+              "name": "curry properties curries multiple values",
+              "message": "Property failed after 1 tests\n{ seed: -334728162, path: \"0:0:0:0:0\", endOnFailure: true }\nCounterexample: [function(...args) {\n  // With hash and stringify coming from fast-check\n  /* [{},{},false,[]] => {} */\n  const outs = [{}];\n  return outs[hash('-1857760085' + stringify(args)) % outs.length];\n},{},{},false,[]]\nShrunk 4 time(s)\nGot error: Property failed by returning false\n\nHint: Enable verbos",
+              "at": null
+            },
+            {
+              "name": "curry properties curries with placeholder",
+              "message": "Property failed after 1 tests\n{ seed: 2014104338, path: \"0:0:0:0:0\", endOnFailure: true }\nCounterexample: [function(...args) {\n  // With hash and stringify coming from fast-check\n  /* [\"\",false,{}] => 0 */\n  const outs = [0];\n  return outs[hash('116432602' + stringify(args)) % outs.length];\n},\"\",false,{}]\nShrunk 4 time(s)\nGot error: Property failed by returning false\n\nHint: Enable verbose mode in ",
+              "at": null
+            }
+          ]
+        },
+        "test/indexOf.js": {
+          "source": "source/indexOf.js",
+          "replace": "_indexOf(xs, target, 0);",
+          "with": "_indexOf(xs, target, 1);",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/indexOf.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 3,
+          "tests": 12,
+          "passes": 9,
+          "pending": 0,
+          "failures": 3,
+          "failedCases": [
+            {
+              "name": "indexOf returns the index of the first item",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            },
+            {
+              "name": "indexOf finds 1",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            },
+            {
+              "name": "indexOf has R.equals semantics",
+              "message": "Expected values to be strictly equal:\n\n'-1' !== '0'\n",
+              "at": null
+            }
+          ]
+        },
+        "test/sum.js": {
+          "source": "source/sum.js",
+          "replace": "var sum = reduce(add, 0);",
+          "with": "var sum = reduce(add, 1);",
+          "command": [
+            "node",
+            "node_modules/mocha/bin/mocha",
+            "--require",
+            "@babel/register",
+            "test/sum.js",
+            "--reporter",
+            "json"
+          ],
+          "exitCode": 1,
+          "tests": 1,
+          "passes": 0,
+          "pending": 0,
+          "failures": 1,
+          "failedCases": [
+            {
+              "name": "sum does not save the state of the accumulator",
+              "message": "Expected values to be strictly equal:\n\n'11' !== '10'\n",
+              "at": null
+            }
+          ]
+        }
+      },
+      "extraCurryFault": {
+        "effect": "Run the curried function one argument too early",
+        "source": "source/curry.js",
+        "command": [
+          "node",
+          "node_modules/mocha/bin/mocha",
+          "--require",
+          "@babel/register",
+          "test/curry.js",
+          "--reporter",
+          "json"
+        ],
+        "exitCode": 8,
+        "tests": 11,
+        "passes": 3,
+        "pending": 0,
+        "failures": 8,
+        "failedCases": [
+          {
+            "name": "curry curries multiple values",
+            "message": "h is not a function",
+            "at": null
+          },
+          {
+            "name": "curry allows further currying of a curried function",
+            "message": "g(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry properly reports the length of the curried function",
+            "message": "Expected values to be strictly equal:\n\n'3' !== '4'\n",
+            "at": null
+          },
+          {
+            "name": "curry preserves context",
+            "message": "g.call(...).call is not a function",
+            "at": null
+          },
+          {
+            "name": "curry supports R.__ placeholder",
+            "message": "g(...)(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry supports @@functional/placeholder",
+            "message": "g(...)(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry forwards extra arguments",
+            "message": "g(...) is not a function",
+            "at": null
+          },
+          {
+            "name": "curry properties curries multiple values",
+            "message": "Property failed after 1 tests\n{ seed: 2126878513, path: \"0:0:0:0:0\", endOnFailure: true }\nCounterexample: [function(...args) {\n  // With hash and stringify coming from fast-check\n  /* [{},{},{},[]] => [] */\n  /* [{},{},{},undefined] => [] */\n  const outs = [[]];\n  return outs[hash('-1662668092' + stringify(args)) % outs.length];\n},{},{},{},[]]\nShrunk 4 time(s)\nGot TypeError: g(...)(...)(...) is no",
+            "at": null
+          }
+        ]
+      }
+    }
+  }
+}

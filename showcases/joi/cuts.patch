@@ -1,0 +1,112 @@
+diff --git a/test/json-schema.js b/test/json-schema.js
+index a4fdd1c..c186536 100644
+--- a/test/json-schema.js
++++ b/test/json-schema.js
+@@ -104,16 +104,6 @@ describe('jsonSchema', () => {
+             });
+         });
+ 
+-        it('represents conditional schema with string then as anyOf', () => {
+-
+-            Helper.validateJsonSchema(Joi.any().when('a', { is: 1, then: Joi.string() }), {
+-                anyOf: [
+-                    { type: 'string', minLength: 1 },
+-                    {}
+-                ]
+-            });
+-        });
+-
+         it('represents conditional schema with string min length then as anyOf', () => {
+ 
+             Helper.validateJsonSchema(Joi.string().when('a', { is: 1, then: Joi.string().min(5) }), {
+@@ -134,16 +124,6 @@ describe('jsonSchema', () => {
+             });
+         });
+ 
+-        it('represents conditional schema with number otherwise as anyOf', () => {
+-
+-            Helper.validateJsonSchema(Joi.any().when('a', { is: 1, otherwise: Joi.number() }), {
+-                anyOf: [
+-                    { type: 'number' },
+-                    {}
+-                ]
+-            });
+-        });
+-
+         it('represents conditional schema with string valid then as anyOf', () => {
+ 
+             Helper.validateJsonSchema(Joi.string().valid('a').when('c', { is: 1, then: Joi.string().valid('b') }), {
+@@ -291,11 +271,6 @@ describe('jsonSchema', () => {
+             Helper.validateJsonSchema(Joi.valid({}), { enum: [{}] });
+         });
+ 
+-        it('represents single number valid', () => {
+-
+-            Helper.validateJsonSchema(Joi.any().valid(1), { type: 'number', enum: [1] });
+-        });
+-
+         it('represents multi-type valids', () => {
+ 
+             Helper.validateJsonSchema(Joi.valid('a', 1, true), { type: ['string', 'number', 'boolean'], enum: ['a', 1, true] });
+@@ -442,11 +417,6 @@ describe('jsonSchema', () => {
+             Helper.validateJsonSchema(Joi.string().valid(1, 2, {}), { type: 'number', enum: [1, 2, {}] });
+         });
+ 
+-        it('represents string only with number valid', () => {
+-
+-            Helper.validateJsonSchema(Joi.string().valid(1), { type: 'number', enum: [1] });
+-        });
+-
+         it('represents string only with allowed string', () => {
+ 
+             Helper.validateJsonSchema(Joi.string().valid('a'), { type: 'string', enum: ['a'] });
+@@ -472,11 +442,6 @@ describe('jsonSchema', () => {
+             Helper.validateJsonSchema(Joi.compile(null).only(), { type: 'null' });
+         });
+ 
+-        it('represents valids with objects', () => {
+-
+-            Helper.validateJsonSchema(Joi.valid({}), { enum: [{}] });
+-        });
+-
+         it('represents valids with string and object', () => {
+ 
+             Helper.validateJsonSchema(Joi.any().valid('a', {}), { type: 'string', enum: ['a', {}] });
+diff --git a/test/manifest.js b/test/manifest.js
+index 80b89ac..c744a9e 100755
+--- a/test/manifest.js
++++ b/test/manifest.js
+@@ -482,14 +482,6 @@ describe('Manifest', () => {
+             ]);
+         });
+ 
+-        it('builds strings', () => {
+-
+-            internals.test([
+-                Joi.string().min(1).max(10).pattern(/\d*/),
+-                Joi.string().replace(/x/, 'X')
+-            ]);
+-        });
+-
+         it('builds symbols', () => {
+ 
+             internals.test([
+diff --git a/test/types/array.js b/test/types/array.js
+index 808e53d..1dc2783 100755
+--- a/test/types/array.js
++++ b/test/types/array.js
+@@ -2631,14 +2631,6 @@ describe('array', () => {
+             ]);
+         });
+ 
+-        it('allows empty arrays', () => {
+-
+-            Helper.validate(Joi.array(), [
+-                [undefined, true],
+-                [[], true]
+-            ]);
+-        });
+-
+         it('excludes values when items are forbidden', () => {
+ 
+             Helper.validate(Joi.array().items(Joi.string().forbidden()), [
