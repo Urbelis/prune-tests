@@ -13,6 +13,8 @@
   <link rel="preload" href="/site/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/landing.css">
   <link rel="stylesheet" href="/site/pyramid.css">
+  <link rel="stylesheet" href="/site/leaderboard.css">
+  <script src="/site/leaderboard.js" defer></script>
   <script src="/site/copy.js" defer></script>
 </head>
 <body>
@@ -68,7 +70,87 @@
       </figure>
     </section>
     <section id="showcase" aria-label="Verified test cuts">
-      <article id="swagger-ui" data-pruned="28" class="case" aria-labelledby="swagger-title">
+      <!-- leaderboard:start -->
+      <div class="lb-board shell">
+        <header class="lb-heading"><h2>Pruning leaderboard</h2><p><strong>57</strong> tests pruned across <strong>3</strong> ranked projects</p></header>
+        <div class="lb-split">
+          <div class="lb-chart">
+            <div class="lb-chart-head lb-grid"><span>Select a project</span><span>Tests pruned</span><span>Time saved<sup>*</sup></span></div>
+            <div class="lb-projects" role="group" aria-label="Projects by tests pruned">
+            <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="Swagger UI, 28 tests pruned, 26.4 percent less median runtime">
+                <span class="lb-project">Swagger UI</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:93.3333%"></i><b>28</b></span>
+                <span class="lb-rate">26.4%</span>
+              </summary>
+              <aside class="lb-card" id="score-swagger-ui" aria-label="Swagger UI case study">
+                <div class="lb-card-top"><span class="lb-chip-line"></span>Case study</div>
+                <h3>Swagger UI</h3><p class="lb-scope">Deep-linking browser tests</p>
+                <div class="lb-run">
+                  <div><span>Before</span><strong>96</strong></div><b aria-hidden="true">→</b>
+                  <div><span>After</span><strong>68</strong></div><span class="lb-run-unit">tests</span>
+                </div>
+                <p class="lb-timing"><strong>26.4%</strong> less time</p>
+                <p class="lb-method">Median of 4 paired local runs<br>57.42 s → 42.28 s</p>
+                <p class="lb-proof">The shorter suite still caught all seven bugs we introduced, including a tag link that opened the wrong destination.</p>
+                <a class="lb-card-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/swagger-ui">Read the case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
+            <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="Sass Loader, 24 tests pruned, 17.8 percent less median runtime">
+                <span class="lb-project">Sass Loader</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:80.0000%"></i><b>24</b></span>
+                <span class="lb-rate">17.8%</span>
+              </summary>
+              <aside class="lb-card" id="score-sass-loader" aria-label="Sass Loader case study">
+                <div class="lb-card-top"><span class="lb-chip-line"></span>Case study</div>
+                <h3>Sass Loader</h3><p class="lb-scope">Sass options integration tests</p>
+                <div class="lb-run">
+                  <div><span>Before</span><strong>120</strong></div><b aria-hidden="true">→</b>
+                  <div><span>After</span><strong>96</strong></div><span class="lb-run-unit">tests</span>
+                </div>
+                <p class="lb-timing"><strong>17.8%</strong> less time</p>
+                <p class="lb-method">Median of 8 paired local runs<br>5.002 s → 4.113 s</p>
+                <p class="lb-proof">The scanner found four identical test bodies. Each ran in eight compiler configurations. The test we kept caught unexpected CSS compression in all eight.</p>
+                <a class="lb-card-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/sass-loader">Read the case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
+            <details class="lb-entry" name="ranked-projects">
+              <summary class="lb-row lb-grid" aria-label="webpack CLI, 5 tests pruned, 5.8 percent less median runtime">
+                <span class="lb-project">webpack CLI</span>
+                <span class="lb-plot"><i class="lb-fill" style="width:16.6667%"></i><b>5</b></span>
+                <span class="lb-rate">5.8%</span>
+              </summary>
+              <aside class="lb-card" id="score-webpack-cli" aria-label="webpack CLI case study">
+                <div class="lb-card-top"><span class="lb-chip-line"></span>Case study</div>
+                <h3>webpack CLI</h3><p class="lb-scope">Help, version, and info commands</p>
+                <div class="lb-run">
+                  <div><span>Before</span><strong>105</strong></div><b aria-hidden="true">→</b>
+                  <div><span>After</span><strong>100</strong></div><span class="lb-run-unit">tests</span>
+                </div>
+                <p class="lb-timing"><strong>5.8%</strong> less time</p>
+                <p class="lb-method">Median of 8 paired local runs<br>25.77 s → 24.29 s</p>
+                <p class="lb-proof">The remaining tests caught all five bugs we introduced. When the package list disappeared, a test we cut still passed. The one we kept caught the missing webpack entry.</p>
+                <a class="lb-card-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/webpack-cli">Read the case study <span aria-hidden="true">↗</span></a>
+              </aside>
+            </details>
+            </div>
+            <p class="lb-footnote">Projects qualify with at least 3 tests pruned. <br>* Time saved compares median runtime for the tested files.</p>
+          </div>
+        </div>
+      </div>
+      <!-- leaderboard:end -->
+      <details class="lb-stories">
+        <summary class="shell">Browse all case studies</summary>
+      <article id="swagger-ui" data-pruned="28" class="case" aria-labelledby="swagger-title"
+        data-project="Swagger UI"
+        data-before="96"
+        data-scope="Deep-linking browser tests"
+        data-proof="The shorter suite still caught all seven bugs we introduced, including a tag link that opened the wrong destination."
+        data-time-saved="26.4"
+        data-time-before="57.42"
+        data-time-after="42.28"
+        data-pairs="4">
         <div class="shell case-layout">
           <div class="case-copy">
             <p class="case-name">Swagger UI · Browser tests</p>
@@ -94,7 +176,15 @@
           </figure>
         </div>
       </article>
-      <article id="sass-loader" data-pruned="24" class="shell case-grid batch-case" aria-labelledby="sass-title">
+      <article id="sass-loader" data-pruned="24" class="shell case-grid batch-case" aria-labelledby="sass-title"
+        data-project="Sass Loader"
+        data-before="120"
+        data-scope="Sass options integration tests"
+        data-proof="The scanner found four identical test bodies. Each ran in eight compiler configurations. The test we kept caught unexpected CSS compression in all eight."
+        data-time-saved="17.8"
+        data-time-before="5.002"
+        data-time-after="4.113"
+        data-pairs="8">
         <div>
           <h2 id="sass-title">Sass Loader</h2>
           <p class="case-count">120 tests to 96</p>
@@ -128,7 +218,15 @@
           </div>
         </div>
       </article>
-      <article id="webpack-cli" data-pruned="5" class="shell case-grid batch-case" aria-labelledby="webpack-title">
+      <article id="webpack-cli" data-pruned="5" class="shell case-grid batch-case" aria-labelledby="webpack-title"
+        data-project="webpack CLI"
+        data-before="105"
+        data-scope="Help, version, and info commands"
+        data-proof="The remaining tests caught all five bugs we introduced. When the package list disappeared, a test we cut still passed. The one we kept caught the missing webpack entry."
+        data-time-saved="5.8"
+        data-time-before="25.77"
+        data-time-after="24.29"
+        data-pairs="8">
         <div>
           <h2 id="webpack-title">webpack CLI</h2>
           <p class="case-count">105 tests to 100</p>
@@ -201,6 +299,7 @@
           <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/mattermost">See the password-reset test</a>
         </article>
       </div>
+      </details>
     </section>
     <div class="shell getting-started">
       <section id="review" aria-labelledby="review-title">

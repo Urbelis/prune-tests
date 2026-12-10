@@ -6,7 +6,12 @@ import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-test('the static homepage tally matches its published cases and grows with new ones', (t) => {
+const start = '<!-- leaderboard:start -->'
+const end = '<!-- leaderboard:end -->'
+const counter = '<span id="pruned-count">0</span>'
+const evidence = 'https://github.com/Urbelis/prune-tests/tree/main/showcases/'
+
+function builder(t) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'prune-site-'))
   t.after(() => rmSync(root, { force: true, recursive: true }))
   mkdirSync(path.join(root, 'public'))
@@ -14,23 +19,103 @@ test('the static homepage tally matches its published cases and grows with new o
     copyFileSync(new URL('../' + name, import.meta.url), path.join(root, name))
   }
   const homepage = path.join(root, 'public/index.html')
-  const source = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
-  const build = () => execFileSync('python3', [fileURLToPath(new URL('../scripts/site/build.py', import.meta.url))], {
-    cwd: root, stdio: 'pipe',
+  const script = fileURLToPath(new URL('../scripts/site/build.py', import.meta.url))
+  return (input) => {
+    writeFileSync(homepage, input)
+    execFileSync('python3', [script], { cwd: root, stdio: 'pipe' })
+    return readFileSync(homepage, 'utf8')
+  }
+}
+
+function page(articles) {
+  return `${counter}<section id="showcase">${start}stale rows${end}${articles}</section><article data-pruned="100">Archive</article>`
+}
+
+function article(id, name, cuts) {
+  return `<article id="${id}" data-pruned="${cuts}" data-project="${name}"><a href="${evidence}${id}">Read the case</a></article>`
+}
+
+function scoreboard(html) {
+  const from = html.indexOf(start)
+  const to = html.indexOf(end)
+  assert.ok(from >= 0 && to > from, 'The built page needs the leaderboard markers in order.')
+  return html.slice(from + start.length, to)
+}
+
+function rankedRows(html) {
+  return Array.from(scoreboard(html).matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g), ([, attributes, body]) => {
+    assert.match(attributes, /\bname="ranked-projects"/)
+    assert.match(attributes, /\bclass="[^"]*\blb-entry\b[^"]*"/)
+    const summary = body.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/)?.[1]
+    assert.ok(summary, 'Each project needs a native summary that works without JavaScript.')
+    const project = summary.match(/<span class="lb-project">([^<]+)<\/span>/)?.[1]
+    const count = summary.match(/<b>(\d+)<\/b>/)?.[1]
+    assert.ok(project && count, 'Show a visible project name and count in each summary.')
+    return [project, Number(count)]
   })
+}
 
-  writeFileSync(homepage, source)
-  build()
-  assert.equal(readFileSync(homepage, 'utf8'), source, 'Run python3 scripts/site/build.py and commit the updated total.')
+test('the checked-in homepage contains its ranking, count, and evidence links before JavaScript runs', (t) => {
+  const source = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+  const output = builder(t)(source)
+  assert.equal(output, source, 'Run python3 scripts/site/build.py and commit the generated homepage.')
+  const articles = [...source.matchAll(/<article\b[^>]*>/g)].map(([tag]) => {
+    const attributes = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]))
+    return { ...attributes, count: Number(attributes['data-pruned']) }
+  }).filter((item) => item.count > 0)
+  const total = articles.reduce((sum, item) => sum + item.count, 0)
+  assert.ok(total >= 63)
+  assert.ok(output.includes(`<span id="pruned-count">${total}</span>`))
+  const expected = articles.filter((item) => item.count >= 3)
+    .map((item) => [item['data-project'], item.count])
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'))
+  assert.deepEqual(rankedRows(output), expected)
+  for (const [id, name, count] of [['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24], ['webpack-cli', 'webpack CLI', 5]]) {
+    assert.ok(expected.some(([project, cuts]) => project === name && cuts === count))
+    assert.ok(scoreboard(output).includes(`href="${evidence}${id}"`))
+  }
+})
 
-  const sample = (cases) => `<a href="#showcase"><span id="pruned-count">1</span></a><article>News</article><section id="showcase">${cases}</section><article data-pruned="100">Archive</article>`
-  const first = '<article id="first" data-pruned="1"></article>'
-  const second = '<article class="card" data-pruned="2" id="second"></article>'
-  writeFileSync(homepage, sample(first + second))
-  build()
-  assert.match(readFileSync(homepage, 'utf8'), /id="pruned-count">3<\/span>/)
-  for (const invalid of [first + first, '<article id="first" data-pruned="1.5"></article>', '<article id="first"></article>']) {
-    writeFileSync(homepage, sample(invalid))
-    assert.throws(build, /unique ID|data-pruned/)
+test('three cuts qualify, ties sort by name, and smaller cases still increase the total', (t) => {
+  const build = builder(t)
+  const articles = [article('zebra', 'Zebra', 3), article('small', 'Small', 2), article('large', 'Large', 5), article('ant', 'Ant', 3)].join('')
+  const output = build(page(articles))
+  assert.deepEqual(rankedRows(output), [['Large', 5], ['Ant', 3], ['Zebra', 3]])
+  assert.match(output, /id="pruned-count">13<\/span>/)
+  assert.doesNotMatch(output, /stale rows/)
+  assert.equal(build(output), output)
+  const withOneMore = build(page(articles + article('new', 'New', 1)))
+  assert.deepEqual(rankedRows(withOneMore), rankedRows(output))
+  assert.match(withOneMore, /id="pruned-count">14<\/span>/)
+})
+
+test('a showcase with no qualifying project keeps its counter and explains the empty ranking', (t) => {
+  const build = builder(t)
+  const output = build(page('<article id="small" data-pruned="2"></article>'))
+  assert.match(output, /id="pruned-count">2<\/span>/)
+  assert.deepEqual(rankedRows(output), [])
+  const text = scoreboard(output).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
+  assert.match(text, /\b(?:no|0) (?:ranked )?projects?\b/i)
+  assert.match(text, /\b(?:3|three)[ -]tests?\b/i)
+  assert.equal(build(output), output)
+})
+
+test('the builder rejects invalid case data and misplaced or incomplete leaderboard markers', (t) => {
+  const build = builder(t)
+  const valid = article('one', 'One', 3)
+  for (const [reason, source] of [
+    ['duplicate case ID', page(valid + valid)],
+    ['missing case ID', page(valid.replace('id="one"', ''))],
+    ['fractional count', page(valid.replace('data-pruned="3"', 'data-pruned="1.5"'))],
+    ['missing count', page(valid.replace('data-pruned="3"', ''))],
+    ['missing project name', page(valid.replace('data-project="One"', ''))],
+    ['missing evidence', page(valid.replace(/<a\b[^>]*>.*?<\/a>/, ''))],
+    ['unrelated evidence', page(valid.replace(evidence, 'https://example.com/'))],
+    ['missing end marker', page(valid).replace(end, '')],
+    ['duplicate markers', page(valid).replace(end, end + start + end)],
+    ['markers outside the showcase', `${counter}${start}${end}<section id="showcase">${valid}</section>`],
+    ['markers crossing the showcase boundary', `${counter}<section id="showcase">${valid}${start}</section>${end}`],
+  ]) {
+    assert.throws(() => build(source), Error, reason)
   }
 })
