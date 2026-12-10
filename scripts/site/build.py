@@ -117,7 +117,7 @@ def render_entry(case, scale, expanded):
         counts = render_pyramids(name, int(before), case.cuts)
     rate = "–"
     timing = ""
-    spoken_rate = ""
+    spoken_rate = ", no paired timing"
     timing_fields = ["data-" + field for field in ("time-saved", "time-before", "time-after", "pairs")]
     if any(field in attrs for field in timing_fields):
         if not all(attrs.get(field) for field in timing_fields):

@@ -103,6 +103,7 @@ test('three cuts qualify, ties sort by name, and smaller cases still increase th
   const articles = [article('zebra', 'Zebra', 3), article('small', 'Small', 2), article('large', 'Large', 5), article('ant', 'Ant', 3)].join('')
   const output = build(page(articles))
   assert.deepEqual(rankedRows(output), [['Large', 5], ['Ant', 3], ['Zebra', 3]])
+  assert.ok(scoreboard(output).includes('aria-label="Large, 5 tests pruned, no paired timing"'))
   assert.match(output, /id="pruned-count">13<\/span>/)
   assert.doesNotMatch(output, /stale rows/)
   assert.equal(build(output), output)
