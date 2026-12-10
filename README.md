@@ -58,7 +58,12 @@ codex plugin marketplace add Urbelis/prune-tests
 codex plugin add prune-tests@urbelis
 ```
 
-The plugin runs two tools on your computer. `scan_tests` finds tests to review and reports warnings. `verify_fault` compares two Jest reports to confirm that the remaining test passed before a bug was introduced and failed at the expected assertion afterward.
+The plugin runs four tools on your computer.
+
+- `scan_tests` finds tests to review and reports warnings.
+- `review_stryker` finds Jest tests that killed the same mutants and compares mutation reports after a cut.
+- `verify_fault` checks that the surviving test passed on healthy code and failed at the expected assertion when the bug was present.
+- `render_pyramid` draws a before-and-after chart from measured counts.
 
 Other MCP clients can start the same tools from a clone of this repository with `node /absolute/path/to/prune-tests/.agents/plugin/server/index.cjs`.
 
@@ -111,6 +116,12 @@ After reviewing both proposals, you can approve just one.
 
 Ask the agent to rerun the affected tests, then inspect the edit with `git diff -- tests/stay.test.ts`.
 
+Which frontend checks need a full E2E test? A button that opens a panel and a form that rejects an input can both be tested at the component level when local state determines what the user sees. A username availability message that depends on a service reply still needs coverage of that service interaction.
+
+For supported Playwright and React cases, the scanner matches the tested control to its JSX event handler, follows the state update, and locates the element the test checks. It can follow supported synchronous helpers in relative imports. The finding links those steps to source lines. Changing the language of the UI does not change the rule. Include the browser test, component source, and relevant helpers when scanning selected files. If the scanner cannot connect the assertion to component code, the agent can investigate the test from the inventory.
+
+For tests that import `test` and `expect` from `e2e`, the scanner can follow a screen tap through a React form or widget to the visible result. It can also identify an editable field after a browser test checks the page heading. Use the repository checkout when a component depends on TypeScript path aliases or an imported translation catalog. On a partial snapshot, a suggestion can identify the local decision and list what still needs verification, such as a field name, a button handler, or a message renderer. Check those details in the complete component. Keep the browser journey until the replacement catches the same fault.
+
 <details>
 <summary>Run the scanner from the command line</summary>
 
@@ -123,6 +134,74 @@ node "$scanner" index --repo . --out "$index"
 node "$scanner" query --index "$index" --view candidates
 node "$scanner" query --index "$index" --view warnings
 ```
+
+</details>
+
+### Find duplicate candidates with StrykerJS
+
+In a Jest project that uses StrykerJS, ask your agent to “find tests that kill the same mutants and verify one proposed cut.” Prune Tests reads the native StrykerJS JSON report. Set `testRunner` to `"jest"`, include `"json"` in `reporters`, set `disableBail` to `true`, and set `incremental` to `false`. Run your project’s Stryker command and save its report as `before.json`. [StrykerJS configuration](https://stryker-mutator.io/docs/stryker-js/configuration/#disablebail-boolean)
+
+From the repository under review, point `scanner` at the installed skill.
+
+```sh
+scanner="/path/to/prune-tests/scripts/scan.mjs"
+node "$scanner" stryker candidates --before before.json
+```
+
+Each group contains tests with the same nonempty set of kills in `killedBy`. Use `--offset` and `--limit` to page through group members. Read their inputs and assertions before choosing a cut. Two tests can detect the same generated faults and still protect different behavior.
+
+Remove one test in a temporary checkout, rerun healthy Jest and the same mutation command, and save the new report as `after.json`. Use the paths and full test names from the group.
+
+```sh
+node "$scanner" stryker verify --before before.json --after after.json \
+  --remove-file tests/stay.test.ts --remove-name 'booking rejects a zero-night stay' \
+  --keep-file tests/stay.test.ts --keep-name 'booking rejects a stay of 0 nights'
+```
+
+The check requires that only the named test disappeared, all mutation targets and mutant outcomes stayed the same, and every remaining test killed the same mutants as before. A failed comparison exits with status 1. A successful comparison returns a mutant ID and source location. Apply its replacement from the baseline report and confirm the surviving Jest assertion fails. If several tests catch that mutant, run the survivor alone for this check. Restore the code and confirm the suite passes. Use `verify_fault` or `scripts/check_fault.py` to check the fault and restored Jest reports.
+
+In MCP, call `review_stryker` with `mode: "candidates"` or `mode: "verify"`. For verification, identify `removed` and `survivor` by `{path, name}`. The local tool accepts `beforePath` and `afterPath`. The hosted tool accepts report contents as JSON strings in `beforeJson` and `afterJson`. These reports can include the source under test. The local and hosted MCP servers accept up to 2 MiB per report. Use the local CLI for larger reports.
+
+### See how the test pyramid changed
+
+After a prune, the agent shows the whole repository’s Before and After pyramids side by side. In this four-package example, two E2E declarations were removed and one component test was added. The other packages stayed in the count.
+
+```text
+Test pyramid - Repository-wide recognized JS/TS test declarations
+
+Before      After
+/####\       /##\     E2E
+ /##\        /##\     Integration
+/###\       /####\    Component
+/####\      /####\    Unit
+
+Layer        | Before | After | Change
+E2E          |      4 |     2 |     -2
+Integration  |      2 |     2 |      0
+Component    |      3 |     4 |     +1
+Unit         |      4 |     4 |      0
+Unclassified |      1 |     1 |      0
+Total        |     14 |    13 |     -1
+Each # represents one test.
+Test files with recognized declarations: 8 before, 8 after.
+```
+
+<details>
+<summary>Print the repository pyramids in a terminal</summary>
+
+Set `scanner` to the path to `scripts/scan.mjs` in your Prune Tests installation. Start anywhere inside a Git checkout. Save one snapshot before the prune and another after it.
+
+```sh
+report="$(mktemp -d)"
+node "$scanner" pyramid snapshot --repo . > "$report/before.json"
+# Apply the approved prune.
+node "$scanner" pyramid snapshot --repo . > "$report/after.json"
+node "$scanner" pyramid --before "$report/before.json" --after "$report/after.json"
+```
+
+Each snapshot counts recognized JS/TS test declarations from the Git root. It includes untouched packages and new, nonignored tests. It skips dependencies and generated output. Skipped tests count once, and each parameterized declaration counts once. An explicit layer in a test path, such as `tests/unit/` or `.component.test.tsx`, assigns its layer. Ambiguous cases appear under `Unclassified` and count toward the total.
+
+For other languages or custom test discovery, use complete runner inventories with the same counting unit before and after. Pass the counts to `pyramid --counts counts.json` or the agent tool `render_pyramid`. Include the scope and unit, and use `null` for an unmeasured count. For a selected-file comparison, pass the same `--manifest FILE` to both snapshots. The manifest contains a `scope` label and a `files` object that maps each JS/TS path to its layer.
 
 </details>
 
@@ -148,3 +227,7 @@ await page.waitForTimeout(100)
 ```
 
 [Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py)
+
+## Evaluate a change
+
+Compare a change with its base on 34 labeled pruning decisions. Each PR runs the scanner and verifier on the same pinned inputs. The benchmark also supports blind agent reviews, twelve release questions, and a separate scan of six public test suites. [Run the benchmark](benchmarks/pruning/README.md)

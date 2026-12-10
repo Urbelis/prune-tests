@@ -4,6 +4,9 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { buildSourceIndex, candidateKinds, queryIndex, warningKinds, warningLevels } from './scan.mjs'
+import { findStrykerCandidates, parseStrykerReport, StrykerReportError } from './stryker-report.mjs'
+import { verifyStrykerCut } from './stryker-cut.mjs'
+import { pyramidLayers } from './pyramid.mjs'
 
 const KiB = 1024
 const MiB = KiB * KiB
@@ -13,6 +16,16 @@ const string = (description, maxLength) => ({ type: 'string', description, minLe
 const pathLabel = string('A canonical repository-relative POSIX path.', 512)
 const absolutePath = string('An absolute local path selected by the user.', 4096)
 const report = string('A complete native Jest JSON report encoded as a string.', 2 * MiB)
+const mutationReport = string('A complete StrykerJS JSON report with test-level coverage and all killers.', 2 * MiB)
+const strykerSelector = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['path', 'name'],
+  properties: {
+    path: { type: 'string', minLength: 1, description: 'Exact test file path in the report.' },
+    name: { type: 'string', minLength: 1, description: 'Exact test name in the report.' },
+  },
+}
 const fileArray = {
   type: 'array',
   minItems: 1,
@@ -27,8 +40,8 @@ const fileArray = {
 const page = {
   view: {
     type: 'string',
-    enum: ['candidates', 'warnings'],
-    description: 'Defaults to pruning candidates. Select warnings for test quality findings.',
+    enum: ['candidates', 'warnings', 'inventory'],
+    description: 'Defaults to pruning candidates. Select warnings for test quality findings or inventory to inspect suites without candidates.',
   },
   kind: {
     type: 'string',
@@ -50,19 +63,37 @@ const faultFields = {
   message: string('Expected matcher message fragment or exact query diagnostic.', 4096),
 }
 const requiredFault = ['restoredRoot', 'faultRoot', 'suite', 'name', 'line', 'message']
+const layerCounts = {
+  type: 'object', additionalProperties: false,
+  properties: Object.fromEntries([...pyramidLayers, 'unclassified'].map(layer => [
+    layer, { type: ['integer', 'null'], minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+  ])),
+}
 
 function descriptors(hosted) {
   const sources = hosted ? { files: fileArray } : { files: fileArray, repo: absolutePath }
   const reports = { restoredJson: report, faultJson: report }
   if (!hosted) Object.assign(reports, { restoredPath: absolutePath, faultPath: absolutePath })
+  const reportSource = (phase) => hosted ? { required: [phase + 'Json'] } : {
+    oneOf: [{ required: [phase + 'Json'] }, { required: [phase + 'Path'] }],
+  }
   return [
+    {
+      name: 'render_pyramid',
+      description: 'Draw side-by-side Before and After ASCII test pyramids from measured repository-wide counts. Include untouched suites. Include counted tests with an unresolved layer in unclassified. Use null for an unmeasured count. Label the scope and counting unit. Returns plain text.',
+      inputSchema: {
+        type: 'object', additionalProperties: false, required: ['scope', 'before', 'after'],
+        properties: { scope: string('Scope and counting unit of both measurements.', 512), before: layerCounts, after: layerCounts },
+      },
+      annotations,
+    },
     {
       name: 'scan_tests',
       description:
         (hosted
           ? 'Select only files intended for the Prune Tests hosted service. It receives their full contents. '
           : 'Read selected JavaScript or TypeScript files or a local Git checkout. ') +
-        'Find duplicates and possible moves from end-to-end to integration or unit, or from integration to unit. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
+        'Find duplicates and possible moves from end-to-end to component, integration, or unit tests, or from integration to unit tests. Include related tests and implementation files. Select the warnings view for test quality findings and suggested actions. Findings require review and do not establish fault coverage.',
       inputSchema: {
         type: 'object',
         additionalProperties: false,
@@ -105,6 +136,34 @@ function descriptors(hosted) {
       },
       annotations,
     },
+    {
+      name: 'review_stryker',
+      description:
+        (hosted ? 'The hosted service receives each full report, which can include source code. ' : '') +
+        'Use candidates to find Jest tests that killed the same nonempty set of mutants in a StrykerJS report. Page by test. Use verify with reports from before and after removing one test to check the surviving test and every recorded mutant. This tool reads existing reports.',
+      inputSchema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['mode'],
+        properties: {
+          mode: { type: 'string', enum: ['candidates', 'verify'] },
+          beforeJson: mutationReport, afterJson: mutationReport,
+          ...(!hosted && { beforePath: absolutePath, afterPath: absolutePath }),
+          removed: strykerSelector, survivor: strykerSelector, limit: page.limit, offset: page.offset,
+        },
+        allOf: [
+          reportSource('before'),
+          { oneOf: [
+            { properties: {
+              mode: { const: 'candidates' }, afterJson: false, ...(!hosted && { afterPath: false }), removed: false, survivor: false,
+            } },
+            { properties: { mode: { const: 'verify' }, limit: false, offset: false },
+              required: ['removed', 'survivor'], allOf: [reportSource('after')] },
+          ] },
+        ],
+      },
+      annotations,
+    },
   ]
 }
 export const toolDefinitions = descriptors(false)
@@ -112,6 +171,12 @@ export const hostedToolDefinitions = descriptors(true)
 export class ToolInputError extends Error {}
 function requireInput(condition, message) {
   if (!condition) throw new ToolInputError(message)
+}
+function requirePage(offset, limit) {
+  requireInput(
+    Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 1 && limit <= 20,
+    'Use a nonnegative offset and a limit between 1 and 20.'
+  )
 }
 function keys(value, allowed) {
   return (
@@ -277,6 +342,7 @@ function trackedSnapshot(repo) {
     )
     const sources = new Map()
     const manifests = []
+    const importConfigs = []
     let bytes = 0,
       missingTrackedSources = 0
     for (const row of result.stdout.split('\0')) {
@@ -287,6 +353,7 @@ function trackedSnapshot(repo) {
       const name = row.slice(sep + 1)
       if (!['100644', '100755'].includes(mode)) continue
       if (!sourceExtension.test(name)) {
+        if (/(?:^|\/)(?:ts|js)config\.json$/.test(name) && relativeName(name)) importConfigs.push(name)
         if (path.posix.basename(name) === 'package.json' && relativeName(name) && manifests.length < 4000)
           manifests.push(name)
         continue
@@ -318,6 +385,8 @@ function trackedSnapshot(repo) {
       bytes += content.length
       sources.set(name, content.toString('utf8'))
     }
+    // Their presence rules out guessing an import from the source directory.
+    for (const name of importConfigs) sources.set(name, '')
     return { sources, missingTrackedSources }
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
@@ -342,6 +411,7 @@ function candidate(row) {
       abbreviated: true, pattern: evidence.pattern,
       higherLine: evidence.higherLine, lowerLine: evidence.lowerLine,
       setupLine: evidence.setupLine, assertionLine: evidence.assertionLine,
+      ...(evidence.trace ? { trace: evidence.trace } : {}),
     }
     return {
       ...summary, fromLayer, toLayer, reviewOnly: true, evidence: compact,
@@ -394,11 +464,9 @@ function candidate(row) {
 export async function scanTests(args, { allowLocalPaths = true } = {}) {
   requireInput(keys(args, ['files', 'repo', 'view', 'kind', 'level', 'offset', 'limit']), 'Unknown scan argument.')
   const { offset = 0, limit = 20, view = 'candidates', kind, level } = args
-  requireInput(
-    Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 1 && limit <= 20,
-    'Use a nonnegative offset and a limit between 1 and 20.'
-  )
-  requireInput(['candidates', 'warnings'].includes(view), 'Select the candidates or warnings view.')
+  requirePage(offset, limit)
+  requireInput(['candidates', 'warnings', 'inventory'].includes(view), 'Select the candidates, warnings, or inventory view.')
+  requireInput(view !== 'inventory' || kind === undefined, 'Use kind with the candidates or warnings view.')
   const kinds = view === 'warnings' ? warningKinds : candidateKinds
   requireInput(kind === undefined || kinds.includes(kind), 'Select a supported kind for this view.')
   requireInput(
@@ -420,18 +488,18 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
       parsedSources: index.parsedSources,
       ...(local ? { missingTrackedSources: snapshot.missingTrackedSources } : {}),
       diagnosticFiles: index.diagnostics.length,
-      ...(view === 'warnings' ? { view } : {}),
+      ...(view !== 'candidates' ? { view } : {}),
       ...(warningCounts ? { warningCounts } : {}),
       total,
       counts,
       offset,
       limit,
       more,
-      rows: view === 'warnings' ? rows : rows.map(candidate),
+      rows: view === 'candidates' ? rows.map(candidate) : rows,
       scope:
-        view === 'warnings'
+        view === 'inventory' ? 'Test files and declaration counts in the selected sources.' : view === 'warnings'
           ? 'Warnings describe patterns in the selected source files. Review each location before editing.'
-          : 'Static candidates from selected sources and their relative imports. Package aliases and external runner settings are outside this scan.',
+          : 'Static candidates from selected sources. Component reviews list any import or rendering assumptions to verify.',
     }
   } catch (error) {
     if (error instanceof ToolInputError) throw error
@@ -445,6 +513,59 @@ export async function scanTests(args, { allowLocalPaths = true } = {}) {
 // The hosted entry point accepts source data only, regardless of caller options.
 export async function callScan(args) {
   return scanTests(args, { allowLocalPaths: false })
+}
+
+function reportText(args, phase, allowLocalPaths) {
+  const inline = Object.hasOwn(args, phase + 'Json'), local = Object.hasOwn(args, phase + 'Path')
+  requireInput(!local || allowLocalPaths, 'Local paths are unavailable on this service.')
+  requireInput(inline !== local, `Select exactly one source for the ${phase} report.`)
+  if (local) {
+    const name = args[phase + 'Path']
+    requireInput(
+      typeof name === 'string' && name.length <= absolutePath.maxLength &&
+        path.isAbsolute(name) && path.extname(name).toLowerCase() === '.json',
+      'Select an absolute path to each JSON report.'
+    )
+    try {
+      return regularBytes(selectedPath(name), 2 * MiB).toString('utf8')
+    } catch (error) {
+      if (error instanceof ToolInputError) throw error
+      throw new ToolInputError('Could not read the selected regular JSON report.')
+    }
+  }
+  const text = args[phase + 'Json']
+  requireInput(
+    typeof text === 'string' && text.length > 0 && Buffer.byteLength(text) <= 2 * MiB,
+    'Each report must be JSON text of at most 2 MiB.'
+  )
+  return text
+}
+
+export async function reviewStryker(args, { allowLocalPaths = false } = {}) {
+  requireInput(args?.mode === 'candidates' || args?.mode === 'verify', 'Select candidates or verify mode.')
+  const candidates = args.mode === 'candidates'
+  const fields = candidates ? ['offset', 'limit'] : ['afterJson', 'afterPath', 'removed', 'survivor']
+  requireInput(keys(args, ['mode', 'beforeJson', 'beforePath', ...fields]), 'Unknown argument for this Stryker mode.')
+  const { offset = 0, limit = 20, removed, survivor } = args
+  if (candidates) requirePage(offset, limit)
+  function read(phase) {
+    const text = reportText(args, phase, allowLocalPaths)
+    let raw
+    try {
+      raw = JSON.parse(text)
+    } catch {
+      throw new ToolInputError(`The ${phase} report contains invalid JSON.`)
+    }
+    return parseStrykerReport(raw, { maxIdentityChars: 16 * MiB })
+  }
+  try {
+    const before = read('before')
+    return candidates ? findStrykerCandidates(before, { offset, limit }) :
+      verifyStrykerCut(before, read('after'), removed, survivor)
+  } catch (error) {
+    if (error instanceof StrykerReportError) throw new ToolInputError(error.message)
+    throw error
+  }
 }
 
 export async function verifyFault(args, { allowLocalPaths = true, pythonDir } = {}) {
@@ -480,34 +601,13 @@ export async function verifyFault(args, { allowLocalPaths = true, pythonDir } = 
         'A fault verification field is empty, the wrong type, or too long.'
       )
   }
-  const input = { ...args }
-  if (local) {
-    try {
-      for (let i = 0; i < paths.length; i++) {
-        const name = args[paths[i]]
-        requireInput(
-          typeof name === 'string' &&
-            name.length <= 4096 &&
-            path.isAbsolute(name) &&
-            path.extname(name).toLowerCase() === '.json',
-          'Select an absolute path to each Jest JSON report.'
-        )
-        const absolute = selectedPath(name)
-        input[pair[i]] = regularBytes(absolute, 2 * MiB).toString('utf8')
-        delete input[paths[i]]
-      }
-    } catch (error) {
-      if (error instanceof ToolInputError) throw error
-      throw new ToolInputError('Could not read the selected regular JSON reports.')
-    }
+  const input = {
+    ...args,
+    restoredJson: reportText(args, 'restored', allowLocalPaths),
+    faultJson: reportText(args, 'fault', allowLocalPaths),
   }
-  requireInput(
-    pair.every(
-      (key) =>
-        typeof input[key] === 'string' && input[key].length > 0 && Buffer.byteLength(input[key]) <= 2 * MiB
-    ),
-    'Each report must be JSON text of at most 2 MiB.'
-  )
+  delete input.restoredPath
+  delete input.faultPath
   const payload = JSON.stringify(input)
   requireInput(Buffer.byteLength(payload) <= 4 * MiB, 'The combined fault request must fit in 4 MiB of JSON.')
   const directory = pythonDir ?? path.dirname(fileURLToPath(import.meta.url))

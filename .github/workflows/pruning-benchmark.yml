@@ -1,0 +1,57 @@
+name: Pruning benchmark
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install both product revisions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/benchmark-base" "$(git merge-base "$BASE_SHA" HEAD)"
+          npm ci --ignore-scripts
+          (cd "$RUNNER_TEMP/benchmark-base" && npm ci --ignore-scripts)
+      - name: Compare the 34 tool probes
+        run: |
+          echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
+          trap 'echo "~~~" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          python benchmarks/pruning/runner.py prepare "$RUNNER_TEMP/inputs"
+          python benchmarks/pruning/runner.py compare \
+            --base "$RUNNER_TEMP/benchmark-base" --candidate . \
+            --inputs "$RUNNER_TEMP/inputs" --out "$RUNNER_TEMP/pruning-comparison.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Compare the same probes with component imports
+        run: |
+          echo '### With pinned Mattermost imports' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
+          trap 'echo "~~~" >> "$GITHUB_STEP_SUMMARY"' EXIT
+          python benchmarks/pruning/runner.py evaluate --layer-imports \
+            --base "$RUNNER_TEMP/benchmark-base" --candidate . --out "$RUNNER_TEMP/with-imports" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pruning-comparison
+          path: |
+            ${{ runner.temp }}/pruning-comparison.json
+            ${{ runner.temp }}/with-imports/comparison.json
+          if-no-files-found: warn

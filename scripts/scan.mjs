@@ -1,14 +1,19 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { git } from './scan-git.mjs'
+import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { partialComponentImports } from './scan-component-import.mjs'
+import { messageLookup } from './scan-message-catalog.mjs'
+import { runStryker } from './stryker-cli.mjs'
+import { createComponentTrace } from './trace-client-component.mjs'
 import { testWarnings } from './scan-warnings.mjs'
 import { playwrightFixtureResolver } from './scan-fixtures.mjs'
 import { unsuppressedWarnings } from './warning-suppressions.mjs'
@@ -32,13 +37,6 @@ const runnerModules = new Map([
 ])
 const compareText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const slash = (name) => name.split(path.sep).join('/')
-
-function git(repo, ...args) {
-  return execFileSync('git', ['-c', 'core.fsmonitor=false', '-C', repo, ...args], {
-    encoding: 'utf8',
-    maxBuffer: 128 * 1024 * 1024,
-  })
-}
 
 function trackedFiles(repo) {
   const paths = []
@@ -277,11 +275,11 @@ export function buildIndex(directory) {
     pathSet = new Set(tracked)
   const resolve = resolver(root, pathSet)
   const read = (filename) => fs.readFileSync(path.join(root, filename), 'utf8')
-  const readSource = (filename) => {
+  const readSource = (filename, maxBytes = Infinity) => {
     const absolute = path.join(root, filename)
+    const stat = fs.lstatSync(absolute, { throwIfNoEntry: false })
     if (
-      !fs.existsSync(absolute) ||
-      !fs.lstatSync(absolute).isFile() ||
+      !stat?.isFile() || stat.size > maxBytes ||
       path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
     ) return undefined
     return read(filename)
@@ -316,7 +314,7 @@ export function buildSourceIndex(files) {
     getCurrentDirectory: () => '/',
     useCaseSensitiveFileNames: true,
   }
-  const options = { moduleResolution: ts.ModuleResolutionKind.Node10 }
+  const options = { moduleResolution: ts.ModuleResolutionKind.Node10, resolveJsonModule: true }
   const cache = ts.createModuleResolutionCache('/', (name) => name, options)
   function resolve(specifier, importer) {
     if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined
@@ -333,6 +331,9 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   const isFixtureTest = playwrightFixtureResolver(read, resolve)
   let pairBudget = 50000
   const layerCases = [],
+    interactions = [],
+    components = [],
+    implementationFiles = new Set(),
     parsedSources = new Set()
   const tests = [],
     helpers = [],
@@ -374,6 +375,12 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     const isNamed = namedSpec.test(filename)
     if (isNamed) named.add(filename)
     const importedRunners = new Set(result.imports.map((name) => runnerModules.get(name)).filter(Boolean))
+    if (result.cases.some(c => c.e2eTest)) importedRunners.add('e2e')
+    if (!isNamed && !result.cases.length && !importedRunners.size &&
+        !/(?:^|\/)(?:__tests__|__mocks__|__fixtures__|fixtures|node_modules|tests?|e2e|stories|\.storybook)(?:\/|$)|\.(?:stories|story|spec|test|cy|d)\.[^.]+$/i.test(filename)) {
+      implementationFiles.add(filename)
+      if (/<(?:input|textarea|button|form)\b/.test(content)) components.push(filename)
+    }
     if (!isNamed && !result.cases.length && !importedRunners.size) continue
     const runner = importedRunners.size === 1 ? [...importedRunners][0] : selectRunner(filename)
     const warningRunners = new Set(importedRunners)
@@ -407,6 +414,10 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       ])
     )
     for (const c of result.cases) {
+      if (c.e2eTest || runner === 'playwright') {
+        for (const interaction of c.interactions)
+          interactions.push({ path: filename, runner: c.e2eTest ? 'e2e' : runner, cases: [caseRef(c)], interaction })
+      }
       const facts = c.layerFacts.filter((fact) => fact.layer !== 'e2e' || runner === 'playwright')
       for (const fact of facts) if (fact.unitModule) fact.implementation = targets.get(fact.unitModule)
       if (facts.length) layerCases.push({ path: filename, runner, declaration: caseRef(c), facts })
@@ -452,6 +463,37 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     )
   }
   for (const row of layerCandidates(layerCases, bounded)) candidates.push(row)
+  if (interactions.length && components.length) {
+    const getSource = filename => {
+      if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+      if (!implementationFiles.has(filename)) return
+      const text = read(filename)
+      if (text === undefined) return
+      const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true)
+      if (!source.parseDiagnostics.length) return source
+    }
+    const findMessageId = messageLookup(new Set(tracked), reverse, implementationFiles, read)
+    const traceComponent = createComponentTrace(components, getSource, resolve, findMessageId, partialComponentImports(tracked, read))
+    for (const { interaction, ...test } of interactions) {
+      if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+      const trace = traceComponent(interaction)
+      if (!trace) continue
+      const { action, control, observation, setupLine, assertionLine } = interaction
+      candidates.push({
+        ...test, kind: 'layer-review', fromLayer: 'e2e', toLayer: 'component', reviewOnly: true, strength: 1,
+        evidence: {
+          pattern: action === 'inspect' ? 'client-render' : 'client-interaction',
+          action, control, observation, setupLine, assertionLine, trace,
+          ...(interaction.entryLink ? { entryLink: interaction.entryLink } : {}),
+          ...(interaction.pageHeading ? { pageHeading: interaction.pageHeading } : {}),
+          ...(interaction.fields?.length ? { filledControls: interaction.fields.map(field => field.control) } : {}),
+        },
+        requirement: (trace.requirements?.length ? trace.requirements.join(' ') + ' ' : '') +
+          'Render this component and repeat the interaction and assertion. Verify the replacement catches the same fault before moving the check.',
+        preserve: 'Keep any independent checks for routing, persistence, browser behavior, or a real service response.',
+      })
+    }
+  }
   const sources = sourceReader(read, resolve)
   const navigation = navigationCandidates(tests, helpers, reverse, named, bounded)
   for (const row of navigation) {
@@ -506,7 +548,7 @@ export function queryIndex(index, options = {}) {
   if (index.version !== 1) throw new Error('Unsupported index version.')
   const { view = 'candidates', runner, kind, level, paths, offset = 0, limit = 20, details = false } = options
   if (!['candidates', 'inventory', 'warnings'].includes(view)) throw new Error('Unknown view.')
-  if (runner && ![...runners, 'unknown'].includes(runner)) throw new Error('Unknown runner.')
+  if (runner && ![...runners, 'e2e', 'unknown'].includes(runner)) throw new Error('Unknown runner.')
   if (kind && view === 'inventory') throw new Error('--kind applies to candidates or warnings.')
   if (kind && !(view === 'warnings' ? warningKinds : candidateKinds).includes(kind))
     throw new Error(`Unknown kind for the ${view} view.`)
@@ -534,11 +576,12 @@ export function queryIndex(index, options = {}) {
     )
     counts = countBy(rows, 'kind')
   } else if (view === 'candidates') {
-    const eligible = index.candidates.filter(
-      (c) =>
-        (!runner || c.runner === runner) &&
-        (!selected || selected.has(c.path) || selected.has(c.lower?.path) || c.importers?.some((p) => selected.has(p)))
-    )
+    const eligible = index.candidates.filter((c) => {
+      if (runner && c.runner !== runner) return false
+      if (!selected || selected.has(c.path) || selected.has(c.lower?.path) || c.importers?.some(p => selected.has(p))) return true
+      const trace = c.evidence?.trace
+      return trace && [trace.path, trace.rulePath, trace.handlerPath, trace.setterPath].some(p => selected.has(p))
+    })
     counts = countBy(eligible, 'kind')
     const buckets = new Map([...reviewKinds, ...indirect].map((k) => [k, []]))
     for (const row of eligible) if (!kind || row.kind === kind) buckets.get(row.kind).push(row)
@@ -584,13 +627,23 @@ export function queryIndex(index, options = {}) {
   }
 }
 
-const help = `Scan tracked JavaScript and TypeScript without running project code.
+const help = `Review JavaScript and TypeScript tests without running project code.
 
   node scripts/scan.mjs index --repo DIR [--out FILE]
+  node scripts/scan.mjs pyramid snapshot --repo DIR [--manifest FILE] > snapshot.json
+  node scripts/scan.mjs pyramid --before before.json --after after.json
+  node scripts/scan.mjs pyramid --counts FILE
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory|warnings]
-      [--runner jest|playwright|vitest|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
+      [--runner jest|playwright|vitest|e2e|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
+
+  node scripts/scan.mjs stryker candidates --before REPORT [--offset N] [--limit N]
+  node scripts/scan.mjs stryker verify --before BASELINE --after AFTER
+      --remove-file FILE --remove-name TITLE --keep-file FILE --keep-name TITLE
+
+pyramid snapshot counts recognized JS/TS test declarations from the Git root, including new nonignored files.
+Use --manifest only to select specific files. Compare snapshots from the same checkout or linked Git worktrees.
 
 --paths takes a JSON array of repository-relative paths. A shared module also matches
 its importing specs. --details adds test titles, suite names, lines and calls to inventory.
@@ -699,6 +752,11 @@ function main(argv) {
     return
   }
   const [command, ...args] = argv
+  if (command === 'stryker') return runStryker(args)
+  if (command === 'pyramid') {
+    console.log(pyramidReport(args))
+    return
+  }
   const opts = Object.fromEntries(
     ['repo', 'out', 'index', 'view', 'runner', 'kind', 'level', 'paths', 'offset', 'limit', 'path', 'line'].map(
       (name) => [name, { type: 'string' }]
@@ -762,7 +820,7 @@ function main(argv) {
         })
       )
     )
-  } else throw new Error('Expected index, query, or check-edit. See --help.')
+  } else throw new Error('Expected index, query, check-edit, pyramid, or stryker. See --help.')
 }
 
 const entry = process.argv[1]

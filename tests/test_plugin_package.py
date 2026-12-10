@@ -8,9 +8,9 @@ from zipfile import ZipFile
 from tools.package_plugin import build, public_endpoint
 
 
-def run_overview(skill):
-    start = skill.index("## Run overview\n") + len("## Run overview\n")
-    return skill[start:].split("\n## ", 1)[0].strip()
+def section(skill, title):
+    heading = f"## {title}\n"
+    return skill.split(heading, 1)[1].split("\n## ", 1)[0].strip()
 
 
 class PluginPackageTests(unittest.TestCase):
@@ -20,18 +20,22 @@ class PluginPackageTests(unittest.TestCase):
             build(local)
             endpoint = 'https://tools.example.com/mcp'
             build(remote, endpoint)
-            overview = run_overview((Path(__file__).resolve().parents[1] / 'SKILL.md').read_text())
-            self.assertTrue(overview)
+            standalone = (Path(__file__).resolve().parents[1] / 'SKILL.md').read_text()
             for archive in (local, remote):
                 with self.subTest(archive=archive.name), ZipFile(archive) as bundle:
                     skill = bundle.read('skills/prune-tests/SKILL.md').decode()
-                    self.assertEqual(run_overview(skill), overview)
+                    for title in ('Review duplicate tests', 'Run overview'):
+                        expected = section(standalone, title)
+                        self.assertTrue(expected)
+                        self.assertEqual(section(skill, title), expected)
             with ZipFile(local) as bundle:
                 config = json.loads(bundle.read('mcp.json'))['mcpServers']['prune-tests']
                 self.assertEqual(config['type'], 'stdio')
                 self.assertEqual(config['args'], ['${PLUGIN_ROOT}/server/index.cjs'])
                 for name in ('index.cjs', 'THIRD-PARTY-NOTICES.txt', 'mcp_fault.py', 'check_fault.py', 'check_cuts.py'):
                     self.assertIn('server/' + name, bundle.namelist())
+                for name in ('stryker-report.mjs', 'stryker-cut.mjs'):
+                    self.assertIn('runtime/scripts/' + name, bundle.namelist())
                 self.assertIsNone(bundle.testzip())
                 base = json.loads(bundle.read('plugin.json'))['extensions']['com.openai']
             with ZipFile(remote) as bundle:

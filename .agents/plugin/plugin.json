@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prune-tests",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Review duplicate JavaScript and TypeScript tests and find service rules tested through a web browser.",
   "author": {
     "name": "Urbelis",
@@ -13,12 +13,12 @@
     "com.openai": {
       "publication": {
         "countries": [],
-        "release_notes": "Prune Tests now follows your repository’s pull request format and supplies a fallback when none exists. Each description names Prune Tests, shows how the affected test layers change, and explains which faults the surviving tests catch."
+        "release_notes": "Prune Tests now traces browser assertions to React components and lists what to verify when source files are missing. It compares StrykerJS reports to check whether the remaining Jest tests still detect each mutation. It also shows how the test pyramid changes after a cut."
       },
       "interface": {
         "displayName": "Prune Tests",
         "shortDescription": "Decide which tests to keep",
-        "longDescription": "Find duplicate candidates in JavaScript and TypeScript tests. Check whether a surviving Jest case passes in the restored run and fails at the expected assertion under a fault. Agents can call both tools directly on your computer. The skill also guides review of service rules tested through a browser. Local use requires Node.js 20 or later, Git for checkout scans, and Python 3.9 or later for report verification.",
+        "longDescription": "Find duplicate candidates in JavaScript and TypeScript tests. Trace browser assertions to component or service code. Use StrykerJS reports to find Jest tests that catch the same mutants and verify a proposed cut. Use Jest reports to confirm that the survivor catches the fault at the expected assertion and passes after restoration. Compare repository-wide test pyramids before and after a prune. Local tools require Node.js 20+, Git for checkout scans, and Python 3.9+ for Jest report checks.",
         "developerName": "Urbelis",
         "category": "Developer Tools",
         "capabilities": [

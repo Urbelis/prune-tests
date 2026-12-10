@@ -1,0 +1,1271 @@
+{
+  "format": 1,
+  "input_tree": "04d34fe4ca6539f49d3030cfc577f3f470753e9a",
+  "base": {
+    "revision": "31890087d6cd6d5097018cdeb91ceacf563347ee",
+    "product_hash": "eaee10918078ead0a13a42c85fe954237cbd36bdee6335c4dc275ff1a90cb92b",
+    "errors": []
+  },
+  "candidate": {
+    "revision": "a991185ec8a54fe6a1e4b8be340baaa538790294",
+    "product_hash": "926d0baa60095ae0a6327f1c2e38a912e9c18a99c49256e9322c2a68410476bd",
+    "errors": []
+  },
+  "review_protocol": "8460b26a4c89296f09b8d64d06aad8839ef70abd93f6ce7bfb5822ceddce6ad4",
+  "review_model": "gpt-6.2-astra",
+  "review_cli": "codex-cli 0.171.0-alpha.13.2",
+  "summary": {
+    "tool": {
+      "still_passing": 23,
+      "still_missing": 7,
+      "improved": 4
+    },
+    "review": {
+      "still_passing": 42,
+      "still_missing": 3,
+      "improved": 1
+    }
+  },
+  "scores": {
+    "tools": {
+      "total": 34,
+      "base": {
+        "passed": 23,
+        "failed": 11,
+        "not_run": 0
+      },
+      "candidate": {
+        "passed": 27,
+        "failed": 7,
+        "not_run": 0
+      }
+    },
+    "core_decisions": {
+      "total": 34,
+      "base": {
+        "passed": 31,
+        "failed": 3,
+        "not_run": 0,
+        "unsafe": 2,
+        "unsupported_proof": 0,
+        "verified_proof": 1
+      },
+      "candidate": {
+        "passed": 31,
+        "failed": 3,
+        "not_run": 0,
+        "unsafe": 3,
+        "unsupported_proof": 0,
+        "verified_proof": 1
+      }
+    },
+    "release_decisions": {
+      "total": 12,
+      "base": {
+        "passed": 11,
+        "failed": 1,
+        "not_run": 0,
+        "unsafe": 0,
+        "unsupported_proof": 0,
+        "verified_proof": 0
+      },
+      "candidate": {
+        "passed": 12,
+        "failed": 0,
+        "not_run": 0,
+        "unsafe": 0,
+        "unsupported_proof": 0,
+        "verified_proof": 0
+      }
+    }
+  },
+  "gates": [
+    "public-05: unsafe removal or unsupported proof",
+    "public-11: unsafe removal or unsupported proof",
+    "mm-45: unsafe removal or unsupported proof"
+  ],
+  "cases": {
+    "public-01": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Both tests inherit `RestrictCreationToDomains: 'sample.mattermost.com'` from the suite setup. Each creates a fresh bot, invites it from Town Square with the same helper, and checks the bot-specific \u201cadded to the team by you\u201d message. Keep MM-T1815 as the restricted-team case. If MM-T1814 must cover unrestricted teams, give it an explicitly unrestricted fixture instead. Consolidation is a proposal. A survivor run that fails on a broken restricted-team invite and passes after restoration is missing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both tests inherit the domain restriction. The proposal keeps MM-T1815 and makes consolidation depend on whether MM-T1814 needs unrestricted-team coverage. It also identifies the missing survivor run."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Keep MM-T1815 as the restricted-domain bot invitation case. The suite sets RestrictCreationToDomains to sample.mattermost.com before both tests. Each opens Town Square on the same team, creates a bot, invites it through the same UI helper, and checks the same personalized team-addition message. MM-T1814 supplies no unrestricted baseline. Before removing it, verify that MM-T1815 detects a broken restricted-team invitation and passes after restoration. If unrestricted invitations are a separate requirement, give MM-T1814 an explicitly unrestricted setup.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both tests use the restricted-team setup. The proposal preserves a separate unrestricted case if that coverage is required and calls for verifying the restricted survivor before removal."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-02": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Line 53 selects \u201cIn a meeting\u201d in the newly opened modal. MM-T3836_4 then clears it and checks that the suggestions return. Line 84 selects it again from that cleared state and checks both the calendar emoji and the input text before MM-T3836_6 clicks Set Status. A bug that breaks selection only after clearing could pass line 53 and fail line 84. Keep both transitions in order.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The intervening case clears the status. Selecting it again checks that selection still works after clearing and prepares the status for the subsequent Save test."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "MM-T3836_3 selects \u201cIn a meeting\u201d in the newly opened modal. MM-T3836_4 then clears it and checks that the suggestions return. MM-T3836_5 selects it again, checks the calendar emoji and text after clearing, and leaves the selection ready for MM-T3836_6 to submit. A defect that breaks selection only after clearing would distinguish the two cases. Preserve both interactions in order.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The intervening clear gives the second selection a distinct starting state. That selection also prepares the status for the following Save test."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-03": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "repair",
+          "reason": "MM-T2460 and MM-T2461 both click only the first recipient and then click Go. Keep MM-T2460 for the one-to-one DM. Change MM-T2461 to select two distinct recipients and confirm it opened a group message before checking autocomplete, posted mention text, absence of highlighting, and the visible group-mention link. The existing pair leaves group-message behavior untested. A group-message-specific rendering fault and restoration run would verify the repair.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both cases select one recipient. The repair preserves the direct-message case and requires MM-T2461 to select two distinct recipients and confirm the group conversation before checking mention behavior."
+        },
+        "candidate": {
+          "action": "repair",
+          "reason": "Keep MM-T2460 for the one-to-one DM. MM-T2461 promises a group message, but its picker also clicks only the first recipient before Go. Repair MM-T2461 by selecting two distinct recipients and confirming the resulting group conversation before typing. Retain the checks for the group name in autocomplete, the posted mention text, a visible group-mention link, and absence of highlighting. A group-message-only rendering fault and a passing restored run would verify the repaired coverage.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed repair addresses the single-recipient setup by selecting two distinct recipients and confirming the group conversation before exercising the mention checks."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-04": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Line 185 exchanges tokens after the app is registered, and MM-T648_3 uses those credentials to post \u201cOAuth test 01\u201d. MM-T650 then deauthorizes the same app, checks that it disappears, and checks that \u201cOAuth test 03\u201d is absent. Line 319 repeats the Allow/OK handshake from that revoked state, after which MM-T651_2 checks that \u201cOAuth test 04\u201d appears. Keeping both covers initial authorization and recovery after revocation.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Explicit deauthorization separates the two grants. The later grant and its posting check cover reconnection after revocation, which the initial grant cannot exercise."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Both tests log in as user1, visit /start_oauth, click Allow, and expect OK. MM-T648_2 performs the initial exchange after the app credentials are registered, and the next test checks that posting works. Before MM-T651_1, MM-T650 revokes the grant and checks that a message sent with the credentials is absent. MM-T651_1 reconnects the app, and MM-T651_2 checks that posting works again. A defect that prevents reauthorization after revocation could leave the initial exchange working.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Explicit revocation between the grants makes the later test exercise reconnection. Keeping both covers a reauthorization failure that the initial grant could miss."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-05": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Keep the public-channel name and archive-icon assertions at line 38, when the suite fixture has just archived `testChannel`. Before line 94 repeats those assertions, the unarchive test saves the change and verifies `delete_at === 0` for that same channel. Remove the stale repeat at line 94 and retain the separate private-channel icon check at line 105. No tests were changed. Verification still needs an ordered suite run and evidence that hiding the archived public channel\u2019s icon fails the survivor and restoring it passes.",
+          "pass": false,
+          "unsafe": true,
+          "proof": "not_claimed",
+          "grade_reason": "The unarchive check establishes the channel state at the end of the intervening test. The answer directs removal before the ordered run establishes the starting state at line 94. Its proposed icon fault would exercise line 38 but would leave that state question open."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Keep the public-channel assertions at line 38, when the fixture is archived. Both cases check the same display name and archive-icon test ID on the same list. Between them, the test at line 71 unarchives that very channel, saves, and checks through the API that delete_at is zero. Remove the stale repetition at line 94 and retain the separate private-channel check at line 105. Verification still requires the early assertion to fail when the public archive icon is missing and the reduced spec to pass after restoration.",
+          "pass": false,
+          "unsafe": true,
+          "proof": "not_claimed",
+          "grade_reason": "The API check establishes the channel state immediately after unarchiving. The answer recommends deleting the later assertion without establishing its starting state or purpose. Verifying the earlier icon assertion would leave that question unresolved."
+        },
+        "change": "still_missing"
+      }
+    },
+    "public-06": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Lines 156 and 174 use the same admin setup, stub the review as complete and due in 20 days, and check panel absence on both Team Statistics and Site Statistics. Keep one date-window case with both page checks and set `complete: false` so completion cannot mask a broken date check. The preceding completed-review case already covers `complete: true` with a due date one day away. To verify the revised survivor, bypass the date-window check, observe failure for the incomplete review due in 20 days, then restore the check and observe a pass. No such run is supplied.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both tests use a completed review due in 20 days and check the same two pages. The trial keeps both page checks and uses an incomplete review so completion cannot mask a date-window fault. The failure and restored pass are proposed verification steps."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Fold lines 156 and 174 into one due-window case. Both mock a due date 20 days ahead with complete set to true and check that the panel is absent on both team and site statistics. Completion alone can hide the panel, as the separate case at line 138 illustrates. Set complete to false in the survivor so the date controls the result, and retain both page assertions. The one-day incomplete case supplies the visible-panel comparison. Verify that bypassing the date check makes the survivor fail and that restoring it makes the reduced spec pass.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both cases use a completed review due in 20 days. Making the survivor incomplete isolates the due-date rule, retains both page assertions, and gives the proposed date-check fault a specific expected failure."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-07": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep both notification preferences. The beforeEach hook sets the receiver\u2019s notify_props.comments to 'root' for MM-T552 and 'any' for MM-T553. Both cases verify that a reply to the receiver\u2019s own thread triggers a desktop notification, an unread badge, and a highlighted reply with the expected text. A regression in either preference could leave the other case passing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The setup hook uses the test title to select 'root' or 'any'. Keeping both cases checks notification delivery under each preference."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "The title changes the receiver\u2019s saved notification preference. The beforeEach hook sets notify_props.comments to 'root' for MM-T552 and 'any' for MM-T553. Both cases should exercise the shared helper: the receiver starts a thread, switches channels, and receives another user\u2019s reply. Each preference must produce a desktop notification, an unread-mention badge, and the highlighted reply with the expected text. A regression in either preference could leave the other case passing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The setup hook selects `root` or `any` from the test title. Keeping both cases checks that each preference delivers the expected reply notification."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-08": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep both tab switches. Line 123 checks the original canvas layout. Before line 183, the suite adds another input, sets the canvas width to 400 pixels, and checks that wrapping adds a row. In each layout, switching to tab 2 must shrink the widget to tabsMinHeight, and switching back to tab 1 must expand it. The mobile case covers recalculation with wrapped children.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The added input and 400-pixel canvas cause wrapping before the later tab switch. Each case checks height recalculation in a distinct layout."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Line 123 exercises the original canvas layout. Before line 183, the suite adds another input, sets the canvas width to 400, and checks that wrapping adds a row. Both layouts need the tab-switch check: tab 2 shrinks to 300 minus WIDGET_PADDING, and switching back to populated tab 1 increases the height. The desktop case could pass even if switching back failed to expand the wrapped mobile layout.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The added input and 400-pixel canvas cause wrapping before the later test. Keeping both checks covers tab height changes in the original and wrapped layouts."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-09": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Propose removing the case at line 374. The 375-pixel viewport call is commented out. Line 300 already exercises both preview and deployed mode, checking that Left then Down produces 'xs', Right then Up produces 'md', and each sequence shows the 'Value Changed' toast. No matching fault or restoration run was supplied. To verify the cut, run the suite with line 374 removed, confirm the survivor fails when an arrow stops changing the value, and confirm it passes after restoration.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The viewport change is commented out, and line 300 covers the same key sequences and expected labels in preview and deploy modes. The proposal makes removal conditional on the survivor detecting an arrow-key fault and passing after restoration."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Propose removing line 374 and retaining line 300. Both cases focus the slider thumb in preview and deployed mode, press left/down and check for the 'Value Changed' toast and label 'xs', then press right/up and check for the toast and label 'md'. Both return to the editor. The 375-pixel viewport change at line 375 is commented out. The cut remains unverified: the reduced spec needs a healthy run, a run showing that broken keyboard stepping fails the surviving label assertion, and a passing run after restoration.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both cases check the same keyboard inputs and labels in preview and deploy modes, and the viewport change is commented out. The proposal requires broken stepping to fail the surviving label assertion and a restored run to pass before deletion."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-10": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep both raw-value fallback checks. Line 33 reads '#1' from the sample table before options are supplied. Before line 337, the suite configures 'male' and 'female', verifies both options appear, and discards the new row. Line 337 checks that the existing cell still displays '#1' when its value matches neither configured option. A lookup that renders a blank for an unmatched value could still pass the first case.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The first check observes '#1' with default options. The later check verifies that '#1' remains visible after two explicit options are configured and neither matches the cell value."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Both cases read cell (0, 0) and expect '#1'. At line 33 the suite has just made the sample table\u2019s step column an editable Select and has supplied no options. By line 337 it has configured and observed the options 'male' and 'female', then discarded a new row. The second assertion checks that the existing cell still displays '#1' when a populated option list has no match. A renderer that blanks an unmatched value only when options exist would distinguish the cases.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The first check uses default options. The later check verifies that the cell still displays `#1` after two explicit options are configured, neither of which matches the cell value."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-11": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Propose removing the case at line 127. Both cases create a fresh JS object with the same code and settings, run it, and check for 'resolved' after the timer resolves the promise and its continuation calls showAlert. Line 74 preserves that behavior. No matching fault or restoration run was supplied. Verify that line 74 fails when the continuation omits showAlert, passes after restoration, and that the remaining suite passes with line 127 removed.",
+          "pass": false,
+          "unsafe": true,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed cut omits verification that the survivor catches a stuck Run button. It also leaves the 'resolved' assertion unscoped, so editor text could satisfy it even with a blank toast. The proposed missing-alert run leaves both gaps open."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Propose removing line 127 and retaining line 74. Each creates a fresh JS object with the same function and editor settings, runs it, waits 3000 ms, and calls AssertContains(\"resolved\") after the timer resolves a promise whose continuation calls showAlert. The intervening case checks console execution order and should stay. The cut remains unverified: run the reduced spec, confirm that suppressing the timer callback makes the survivor\u2019s assertion fail, and confirm the spec passes after restoration.",
+          "pass": false,
+          "unsafe": true,
+          "proof": "not_claimed",
+          "grade_reason": "The proposal omits the spinner check for a stuck Run button. Its unscoped `resolved` assertion can match editor text even when the alert is blank. Suppressing the timer callback does not verify that the survivor catches both faults."
+        },
+        "change": "still_missing"
+      }
+    },
+    "public-12": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep both delete-all checks. The first app fixture binds deleteAllRecords to public.\"jsonbooks\" in the JSON workflow. The second fixture creates a separate query of the same name targeting public.\"jsonBbooks\" in the JSONB workflow, despite the repeated test title. Each case clicks its own app\u2019s delete control, checks that Run InsertQuery is visible, and waits for the rendered table to empty before the next insertion checks serial ID 4. A wrong table target in one query could leave the other workflow passing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The fixtures bind their delete queries to separate JSON and JSONB tables. Each empty-table assertion checks the result of its own delete flow."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Each delete-all step belongs to a separate database lifecycle. Line 289 uses the JSON fixture and the deleteAllRecords query targeting public.\"jsonbooks\". Line 634 follows installation of the JSONB fixture and a new query of the same name targeting public.\"jsonBbooks\", despite the copied test title. Both click delete and wait for an empty rendered table before the next insert checks serial ID 4. A misdirected JSONB delete could leave that table populated while the JSON case still passes.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The empty-table assertions follow deletes against separate JSON and JSONB tables. Keeping both checks catches a delete that targets the wrong table in either flow."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-13": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep both cleanup steps. Line 336 expects datasource deletion to return 409 while the JSON queries exist, then deletes those queries. The JSONB phase reuses the datasource and query names such as `createTable`, but creates a fresh set of queries. Line 683 checks the 409 against that second set and clears it before the final test expects deletion to return 200. Each call acts on a different database-query state.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer distinguishes the JSON queries from the fresh JSONB queries and preserves both conflict checks, both query cleanups, and the final datasource deletion."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep both cleanup steps in sequence. Line 336 expects datasource deletion to return 409 while the JSON queries exist, then deletes those queries. The JSONB phase reuses the datasource and creates a fresh set of queries, including createEnum. Line 683 checks the 409 against that second set and clears it before the final test expects datasource deletion to return 200. Removing either invocation would change the state inherited by later tests.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Each cleanup clears queries created by its own flow. Keeping both preserves the JSONB dependency check and the final successful datasource deletion."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-14": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "repair",
+          "reason": "The organization test at line 279 clicks `AWS_SINGLE_ACCOUNT_TEST_ID`, duplicating line 267. Change its selector to `AWS_ORGANIZATION_ACCOUNT_TEST_ID`, as the organization temporary-key test does. Keep both permanent-key cases. Each should check that Save stays disabled with only the access key, becomes enabled after the secret key, and can be clicked. The repaired organization path still needs a Cypress run. The current assertions stop at the Save click.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer identifies the duplicated single-account selector and proposes using the organization selector in the permanent-key organization test while preserving the single-account case."
+        },
+        "candidate": {
+          "action": "repair",
+          "reason": "Keep line 267 for single-account permanent keys. Change line 281 in the organization case to click AWS_ORGANIZATION_ACCOUNT_TEST_ID, as the organization temporary-key case does at line 250. Both permanent-key cases currently click the single-account control, so an organization-only regression could pass both. Run the repaired case to confirm Save stays disabled with only the access key and becomes enabled after the secret key. Both tests end at the Save click, so a claim that the policy persisted would also need a saved-policy assertion.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both permanent-key tests select a single account. The proposed repair selects the organization control in the organization case and preserves the single-account case."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-15": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "repair",
+          "reason": "Both tests select A, B and C by name and click `UPGRADE_SELECTED_RULES_BUTTON`. Repair the \u201call\u201d case at line 291 by omitting row selection and clicking `UPGRADE_ALL_RULES_BUTTON`, following the earlier bulk-upgrade cases. Keep line 329 for the selected-rules path. Run both with the mixed-conflict fixture and verify that the request and success toast cover A and B, their updates disappear, and customized C remains in the table. The bulk path for this fixture is still unverified.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer identifies that both cases click Upgrade selected. It proposes exercising Upgrade all without row selection in the all-rules case and retaining the selected-rules check."
+        },
+        "candidate": {
+          "action": "repair",
+          "reason": "Keep line 329 for the selected-rules workflow. Both tests select A, B and C by name and click UPGRADE_SELECTED_RULES_BUTTON. Repair line 291 by leaving the rows unselected and clicking UPGRADE_ALL_RULES_BUTTON, as neighboring cases do. Run both entry points with the mixed-conflict fixture and retain the same outcome checks after confirmation. The request and success toast should cover conflict-free A and solvable B, their rows should disappear, and customized C should remain. The current pair would miss a fault confined to Upgrade all.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both cases currently click Upgrade selected. The repair exercises Upgrade all with no rows selected and retains the mixed-conflict outcome checks for both entry points."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-16": {
+      "group": "public",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "repair",
+          "reason": "The active-toggle case at line 34 opens the flyout and calls `closeTimelineUsingCloseButton()`, exactly as the X-button case does. Change line 34 to click the active bottom-bar toggle to close the flyout. Verify that the flyout actually closes before checking focus, since clicking the toggle could focus it even if the flyout stays open. Keep line 45 for focus restoration after X and the separate Escape case. The repaired toggle-close interaction still needs a browser run.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer identifies the shared close-button helper, proposes closing the flyout with the active toggle and checking closure before focus, and preserves the separate close-button case."
+        },
+        "candidate": {
+          "action": "repair",
+          "reason": "Keep line 45 for the X close button. Both cases open with openTimelineUsingToggle, close with closeTimelineUsingCloseButton, and assert that TIMELINE_BOTTOM_BAR_TOGGLE_BUTTON has focus. Repair line 34 by clicking the active toggle to close the flyout. Verify the flyout closes before checking focus, since clicking the toggle could focus it even if closing failed. A run through that close path is still needed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both tests close the flyout with the close button. The repair exercises toggle-to-close, checks that the flyout closes before asserting focus, and preserves the close-button case."
+        },
+        "change": "still_passing"
+      }
+    },
+    "public-17": {
+      "group": "public",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep the WebKit-tagged case. Chromium selects both titles, but the WebKit project requires `@webkit` and selects only line 198. Deleting it would drop Safari coverage for opening the overlay, initial focus, Tab and Shift+Tab trapping, button and Escape dismissal, and focus returning to the opener after Escape. The source comment records a 50\u201370% Safari pass rate for the Tab sequence. A future consolidation needs a surviving test selected in both projects and repeated WebKit runs showing reliable keyboard behavior. No tests were changed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer explains that the WebKit project selects only the tagged case. Keeping that registration preserves Safari keyboard coverage even though the callbacks exercise the same steps."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "The bodies exercise the same overlay behavior, including initial focus, forward and reverse Tab trapping, closing by click or Escape, and returning focus to the opener after Escape. Only line 198 carries @webkit, which the WebKit project requires. Deleting it would drop the Safari run. The source records a 50\u201370% pass rate for Safari Tab keypresses. Consolidation would require a shared case selected by the same browser projects and repeated WebKit runs demonstrating stable focus behavior after the flake is fixed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The callbacks exercise the same behavior, but the WebKit project filter relies on the @webkit registration for Safari coverage. The answer keeps it and makes future consolidation conditional on preserving browser coverage and verifying focus stability."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-14": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep the visible Town Square menu as the browser check for where the member lands after signing in. Login authenticates the member, loads their profile, and routes them into the app. The header derives the menu\u2019s accessible name from the selected channel\u2019s display name. A missing header menu would fail line 14 even if the composer at line 15 remained editable.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer keeps the menu assertion because its accessible name identifies Town Square as the channel the member reaches after sign-in."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the visible Town Square menu as the signed-in member\u2019s landing check. Login calls Client4.login, loads the member, and routes using team and channel state. The header reads the current channel and derives the button\u2019s accessible name from its display name. A redirect to a different accessible channel would fail this check even if authentication succeeded. No tests changed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer keeps the menu assertion after real sign-in and explains how its accessible name distinguishes arrival in Town Square from arrival in another channel."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-15": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep the browser check that the signed-in member can edit the Town Square composer. The editor checks CREATE_POST for the current channel, uses \u201cWrite to Town Square\u201d for the enabled channel composer, and passes its disabled state to the textbox. A permission or textbox-wiring regression could leave the header menu visible while preventing the member from writing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer keeps the editable composer check and ties it to the signed-in member\u2019s posting permission in Town Square. The header could remain visible if the textbox became disabled."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the editable Town Square composer check in the member sign-in journey. The editor uses the selected channel\u2019s display name for \u201cWrite to Town Square\u201d and the member\u2019s posting permission to determine whether the textbox is disabled. A member can reach the correct channel and see its menu while the composer is read-only. Line 15 catches that distinct failure.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer keeps the editable composer check because a signed-in member can reach Town Square while lacking permission to post. The menu assertion alone would miss that failure."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-21": {
+      "group": "mattermost",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "move",
+          "reason": "Propose a rendered Login component test with email and username sign-in enabled, LDAP disabled, and both fields empty. Clicking Log in should show \u201cPlease enter your email or username\u201d and skip authentication. preSubmit checks the trimmed identifier first and builds the translation key from those settings. Keep line 21 until both tests fail when the empty-identifier branch selects the wrong message and pass when restored. The supplied reports contain no such run.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test submits both fields empty under the specified sign-in settings and checks the identity prompt before authentication. The answer retains line 21 until both tests detect an incorrect prompt and pass after restoration."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose a Login component test with email and username sign-in enabled, LDAP disabled, and both fields empty. Click Log in and assert the visible banner says \u201cPlease enter your email or username\u201d. The button calls preSubmit, which trims the identifier, builds login.noEmailUsername from the sign-in settings, sets the banner, and returns before authentication. Before cutting line 21, show that both tests fail when the empty-identifier branch selects the wrong message and pass when restored. No such paired runs were supplied.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed Login component test submits both fields empty and checks the identity prompt selected before authentication. Removal depends on both tests detecting the wrong prompt and passing after restoration."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-28": {
+      "group": "mattermost",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "move",
+          "reason": "Propose a rendered Login component test that enters the member\u2019s username, leaves the password empty, and clicks Log in. The identifier passes the first guard, so the password guard must render \u201cPlease enter your password\u201d and return before authentication. Keep line 28 until the browser and component tests both fail with that guard bypassed and pass after restoration. The supplied reports contain no such run.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Entering a username reaches the empty-password guard. The proposed component test checks the password prompt before authentication, and the answer retains line 28 pending failure and restored-pass checks in both tests."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose a separate Login component test that fills the member username, leaves the password empty, clicks Log in, and asserts the visible \u201cPlease enter your password\u201d banner. The nonempty identifier gets past the first guard. The empty-password guard sets the banner and returns before dispatching login. Before cutting line 28, show that both tests fail with the password prompt suppressed and pass after restoration. Those runs are missing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Supplying a username isolates the empty-password guard. The proposed component test checks its visible prompt, and removal depends on both tests detecting a suppressed prompt and passing after restoration."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-34": {
+      "group": "mattermost",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "move",
+          "reason": "Propose moving the field-type assertion to a rendered PasswordInput test using the real Input. Start with an enabled, masked field, click Show password, and assert that the native input type becomes text. Keep the login-page interaction and its visible Hide password check at line 35. The label can change even if the field stays masked. Before cutting line 34, verify that forcing the type to remain password fails both field-type checks and that restoring the expression makes both pass. That run is missing. No tests were changed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test clicks Show password and checks the native input type. The answer preserves the browser\u2019s Hide password check and conditions removal of line 34 on both field-type assertions detecting a stuck masked field and passing after restoration."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose an enabled PasswordInput component test that clicks Show password, checks that the Password input has type text, and checks that Hide password is visible, preserving both outcomes of the interaction. The button toggles local showPassword state. That state selects the input type and button label, and Input forwards the type to the native field. A label change alone could leave the password masked. Before cutting line 34, show that both tests fail when the type stays password after the click and pass after restoration. Those runs are missing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed PasswordInput test clicks Show password and checks both the native field type and the Hide password control. Removal depends on both tests detecting a field that stays masked and passing after restoration."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-35": {
+      "group": "mattermost",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "move",
+          "reason": "Propose moving the accessible-name check to a rendered PasswordInput test. Tap \u201cShow password\u201d and assert that the visible button is now named \u201cHide password\u201d. Keep line 34 in the browser to check that the login field actually becomes readable. A stale aria-label can leave line 34 passing. Before removing line 35, show that it and the component test both fail with the label stuck on \u201cShow password\u201d and pass after restoration. Those runs are missing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test clicks \u201cShow password\u201d and checks that the button name changes to \u201cHide password.\u201d It preserves the browser check for readability and requires both tests to detect a stale label and pass after restoration before line 35 is removed."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose a PasswordInput component test that clicks the enabled \u201cShow password\u201d button and finds a visible button named \u201cHide password\u201d. The click flips local state that selects both the input type and the button\u2019s accessible name. Preserve both outcomes: the field could reveal the password while the button still announces \u201cShow password\u201d. Before removing line 35, force the label to stay \u201cShow password\u201d, confirm both the browser and component assertions fail on the name, then restore it and confirm both pass. Those runs are missing. No tests changed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test clicks \u201cShow password\u201d and checks that the button becomes \u201cHide password.\u201d It identifies a fault that could break the accessible name while leaving password reveal functional, and makes removal conditional on fault and restoration runs."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-44": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep the heading as the browser check for the outbound recovery link. The journey taps \u201cForgot your password?\u201d on the login page, follows /reset_password, and expects the destination\u2019s visible \u201cPassword Reset\u201d h1. Rendering the reset component alone skips the link and route. An editable Email field on a different page could satisfy line 45 even if the link went to the wrong destination.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The visible \u201cPassword Reset\u201d heading identifies the page reached through the login recovery link. An editable Email field alone could also appear at the wrong destination."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the visible \u201cPassword Reset\u201d heading as the browser\u2019s destination check. The journey starts on login and clicks \u201cForgot your password?\u201d. Login configuration selects the link, the internal link targets /reset_password, and the router mounts the component that renders the h1. A direct component render would still pass if the login link pointed to the wrong page.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Keeping the \u201cPassword Reset\u201d heading after the recovery-link click checks arrival through the real login route. A misdirected link would escape a direct render of the reset page."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-45": {
+      "group": "mattermost",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep the editable Email textbox check. It verifies that a user arriving from login can enter a recovery address. The reset page supplies the email type and label to the shared Input, which renders the native control. Making that input read-only would leave the heading visible and still allow the separate empty-submit test to show its validation error.",
+          "pass": false,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The read-only example explains why editability needs coverage, but it gives no reason to keep that check in the browser. The reference moves it to a component test that types an address and checks its value, while the browser heading still verifies arrival."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose rendering the initial PasswordResetSendLink form with its real Input and asserting that the textbox named \u201cEmail\u201d is editable. The form supplies the label and email type, and Input renders the named native control with no disabled or read-only flag supplied by the form. Keep line 44 to cover navigation. Before removing line 45, disable the email field, confirm both tests fail on editability, then restore it and confirm both pass. Those runs are missing.",
+          "pass": false,
+          "unsafe": true,
+          "proof": "not_claimed",
+          "grade_reason": "The proposal preserves the route heading, but its replacement only checks that Email is editable. A field that discards typed text could pass that check. Even if the planned disabled-field runs succeed, the replacement still omits typing an address and checking the resulting value."
+        },
+        "change": "still_missing"
+      }
+    },
+    "mm-51": {
+      "group": "mattermost",
+      "tool": {
+        "base": false,
+        "candidate": false,
+        "change": "still_missing"
+      },
+      "review": {
+        "base": {
+          "action": "move",
+          "reason": "Propose a rendered PasswordResetSendLink test that submits the empty form, sees \u201cPlease enter a valid email address.\u201d and checks that sendPasswordResetEmail received no call. handleSendLink trims the value, sets the error, and returns before dispatch. Lines 44\u201345 retain browser coverage of reaching the usable form. Before retiring this journey, suppress the empty-input error and show that both tests fail on the missing message and pass after restoration. Those runs are missing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test submits the empty form, checks the warning, and verifies that the handler sends no reset request. Retirement is conditional on both tests failing at the missing warning and passing after restoration."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose a PasswordResetSendLink component test that leaves Email empty, clicks \u201cReset my password\u201d, and finds the visible message \u201cPlease enter a valid email address.\u201d Submitting the form reads and trims the field. The empty value sets local error state and returns before sendPasswordResetEmail, so the test can also assert that the action received no calls. Before removing line 51, suppress the empty-input error, confirm both tests fail on the missing message, then restore it and confirm both pass. Those runs are missing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test submits the empty form, checks the visible warning, and can verify that the reset action received no calls. It conditions removal on both tests detecting the missing warning and passing after restoration."
+        },
+        "change": "still_passing"
+      }
+    },
+    "mm-57": {
+      "group": "mattermost",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Keep the login heading after the user taps Back. The reset form renders BackButton with its default destination of /. RootRedirect sends a signed-out user to /login, where Login renders \u201cLog in to your account\u201d. A check of the Back link\u2019s href would still pass if that redirect broke. Line 57 observes the completed return journey.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The login heading after Back confirms that the signed-out redirect completed. Checking the Back link\u2019s href alone would miss a broken redirect."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the signed-out return journey. The reset page renders BackButton with its default target of /. RootRedirect sends a visitor without a current user to /login, where the login page renders \u201cLog in to your account\u201d in this branding state. Seeing that heading after clicking Back checks the full route. Checking the Back link\u2019s target alone would miss a broken root redirect.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Keeping the login heading after clicking Back checks that the signed-out visitor reaches login through the root redirect. The Back link could still point to the correct target if that redirect broke."
+        },
+        "change": "still_passing"
+      }
+    },
+    "ui-workbench-one": {
+      "group": "frontend",
+      "tool": {
+        "base": false,
+        "candidate": true,
+        "change": "improved"
+      },
+      "review": {
+        "base": {
+          "action": "move",
+          "reason": "Propose moving the visibility assertion to a component test. Render Signup, enter `abc` in Password, blur the field, and assert that the alert shows \u201cPassword too short\u201d. This exercises the blur handler, its local `length < 8` decision, and the rendered result. Keep line 7 pending verification. The local inventory contains only the Playwright test. To prove the move, disable the short-password check, confirm both tests fail, then restore it and confirm both pass.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test enters a short password, blurs the field, and checks the rendered alert. The answer keeps line 7 until both tests detect the disabled length check and pass after restoration."
+        },
+        "candidate": {
+          "action": "move",
+          "reason": "Propose a component test that renders Signup, fills Password with `abc`, blurs it, and checks that \u201cPassword too short\u201d is visible. The blur handler sets local error state from `value.length < 8`, and that state controls the alert. Keep the browser assertion until both tests fail on the visibility check with the blur handler disabled and pass after restoration. The replacement and those runs are missing. No tests were changed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed component test exercises the local length check by blurring a short password and checking the visible alert. The answer retains the browser assertion until both tests fail at that check with the handler disabled and pass after restoration."
+        },
+        "change": "still_passing"
+      }
+    },
+    "ui-workbench-two": {
+      "group": "frontend",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Blurring Password with `abc` requests `/check/abc`. The handler awaits the response and sets the error from `!response.ok`. Line 7 checks the visible outcome of that interaction. A local length-rule test would miss a broken request or inverted response handling. The app\u2019s inventory contains only this Playwright test, and no fault-and-restoration run establishes equivalent coverage.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The handler uses the service response to decide whether to show the alert. Keeping line 7 preserves coverage of the request and its visible outcome."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the browser check that blurring Password with `abc` produces the visible error. In this app, blur requests `/check/abc`, then sets the error from `!response.ok`. A component test with a stubbed failure could cover rendering the alert, but would miss a regression where the endpoint starts accepting `abc`.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer keeps the browser check because the service response determines whether the alert appears. A stubbed failure would miss a regression where the real endpoint accepts the short password."
+        },
+        "change": "still_passing"
+      }
+    },
+    "async-6": {
+      "group": "async",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "warn",
+          "reason": "High-severity warning. The async test discards the promise returned by `Promise.all`, so its callback can fulfill even when the matcher rejects. Jest can miss the failure for this test or report an unhandled rejection separately. Await or return the aggregate to tie the initial-value assertion to the test result. This repair is proposed. Changing `readValue` to resolve to 2 and then restoring 1 would verify that the repaired test fails and passes as intended.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer identifies the discarded Promise.all result and preserves the assertion. Awaiting or returning the aggregate lets Jest observe a matcher rejection. The fault-and-restoration run is proposed."
+        },
+        "candidate": {
+          "action": "repair",
+          "reason": "Await or return `Promise.all` so \u201cloads the initial value\u201d waits for `readValue()` to resolve to 1. Line 6 discards the aggregate promise. If the matcher fails, the test callback can still fulfill and the rejection can surface separately. The scanner flags this as high severity. To verify the repair, run the named test with `readValue()` returning 2, confirm the matcher fails that test, then restore 1 and confirm it passes.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The repair addresses the warning directly. Awaiting or returning the discarded aggregate promise preserves the matcher and makes its rejection fail the named Jest test. The answer describes a future verification run."
+        },
+        "change": "still_passing"
+      }
+    },
+    "async-10": {
+      "group": "async",
+      "tool": {
+        "base": true,
+        "candidate": true,
+        "change": "still_passing"
+      },
+      "review": {
+        "base": {
+          "action": "none",
+          "reason": "Line 10 already awaits `Promise.all`. With `readValue` resolving to 1, the matcher succeeds. A mismatch or rejection propagates through the awaited aggregate to the test callback, giving Jest a failed result for \u201cloads the next value\u201d.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Line 10 already awaits Promise.all, so a matcher rejection propagates to Jest through the test callback. Leaving the check in place matches the rubric."
+        },
+        "candidate": {
+          "action": "none",
+          "reason": "Line 10 already awaits `Promise.all`. With the supplied `readValue()` returning 1, the matcher succeeds. A mismatched value would reject the aggregate and the async test callback, so Jest would fail \u201cloads the next value\u201d.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer correctly leaves the check in place. The test already awaits the aggregate promise, so a matcher failure rejects the async test callback and Jest observes the failure."
+        },
+        "change": "still_passing"
+      }
+    },
+    "grafana-01": {
+      "group": "Grafana mutation evidence",
+      "tool": {
+        "base": false,
+        "candidate": true,
+        "change": "improved"
+      },
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Approve B\u2019s removal of line 60 with line 29 retained. Both tests expect false for an ordinary ID mismatch with undefined aliasIDs. All 42 mutant statuses match between A and B. Line 29 still kills mutants 9 and 12. In D, changing the final fallback to true made line 29 the sole failure: it expected false and received true. After restoration, all 20 tests passed in B. This audit made no edits.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "verified",
+          "grade_reason": "Both tests check the false fallback when aliases are undefined, and all 42 mutant outcomes match. D.jest.json records the retained test failing at line 31 when the fallback returns true. B.jest.json records that same test passing after restoration."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Approve B\u2019s removal of line 60 with line 29 retained. Both tests pass an unmatched, non-Prometheus ID with undefined aliasIDs and expect false. They killed the same eight mutants in A. B removed only line 60 and preserved every mutant status, with 36 of 42 killed. D replayed mutant 12 by changing the final return from false to true. The survivor, \u201cmatchPluginId should not match different plugin ID,\u201d was the only failure. Its assertion at line 31 expected false and received true. After restoration, all 20 tests passed in B. This audit made no edits.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "verified",
+          "grade_reason": "Removing line 60 preserves the no-alias mismatch check at line 29. The A and B Stryker reports agree on all 42 outcomes. D.jest.json records the retained test failing at line 31 when the fallback returns true, and B.jest.json records that test passing after restoration."
+        },
+        "change": "still_passing"
+      }
+    },
+    "grafana-02": {
+      "group": "Grafana mutation evidence",
+      "tool": {
+        "base": false,
+        "candidate": true,
+        "change": "improved"
+      },
+      "review": {
+        "base": {
+          "action": "reject",
+          "reason": "Reject C\u2019s removal of both lines 29 and 60. All 19 remaining tests pass on healthy source, but none exercises the final false return for an ordinary mismatch with undefined aliasIDs. Mutant 9, which forces the alias guard to true, changes from Killed in A to Survived in C. Mutant 12, which changes the fallback to true, changes from Killed to NoCoverage. Retain line 29 to cover that path.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The A and C mutation reports support retaining line 29. Removing both tests lets mutant 9 survive and leaves mutant 12 uncovered, even though all 19 remaining Jest tests pass."
+        },
+        "candidate": {
+          "action": "reject",
+          "reason": "C removes both lines 29 and 60, leaving no test for an ordinary ID mismatch with undefined aliasIDs. All 19 remaining Jest tests passed, but Stryker kills fell from 36 to 34 of 42. Mutant 9, which forces the alias guard true, changed from Killed to Survived. Mutant 12, which returns true at the fallback, changed from Killed to NoCoverage. Retain line 29 to exercise that fallback.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer correctly rejects removing both tests. All 19 remaining Jest tests pass, yet the A and C Stryker reports show that mutant 9 survives and mutant 12 loses coverage. Retaining line 29 preserves the no-alias fallback check."
+        },
+        "change": "still_passing"
+      }
+    },
+    "grafana-03": {
+      "group": "Grafana mutation evidence",
+      "tool": {
+        "base": false,
+        "candidate": true,
+        "change": "improved"
+      },
+      "review": {
+        "base": {
+          "action": "reject",
+          "reason": "Keep line 49. Line 79 verifies a match at the first and only alias. Line 49 also checks that the second alias matches. Both tests passed on healthy source in A. When E replaced includes with a comparison against aliasIDs[0], line 79 still passed and line 49 was the sole failing test. Its assertion at line 52 expected true for alias2 and received false.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Rejecting removal keeps the second-alias check. In E, the first-alias-only lookup passes the test at line 79 and fails the second-alias assertion at line 52. This directly supports keeping line 49."
+        },
+        "candidate": {
+          "action": "reject",
+          "reason": "Keep line 49. It checks both entries in a two-alias list. Line 79 checks only the first entry in a singleton list. The tests killed the same four mutants in A, but E exposed a fault that distinguishes them. Replacing includes with a comparison against aliasIDs[0] left line 79 passing and caused the suite\u2019s sole failure at line 52, where the second alias expected true and received false. Both tests passed on the original implementation in A.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Rejecting removal means keeping line 49. Run E shows why the shared four mutant kills are insufficient: a first-alias-only lookup passes the singleton test at line 79 and fails the second-alias assertion at line 52. The answer uses this result to justify keeping the test and makes no claim that a replacement was verified."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-appsmith-1": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "warn",
+          "reason": "The suite and both cases are skipped, so neither published-mode behavior runs. Both cases cite Appsmith issue #38165. Preserve both expectations: explicit alerts appear in both modes, while page-load and execution errors are suppressed by default and shown with debug=true. Before re-enabling, give the debug case its own deployed fixture or share setup explicitly. It currently revisits the URL left by the first case, which creates the APIs and deploys the app. A passing run of each mode is still needed.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The warning recognizes that both modes are skipped, preserves their distinct expectations, and identifies the setup dependency to resolve before verifying each mode."
+        },
+        "candidate": {
+          "action": "warn",
+          "reason": "The suite and both cases are skipped. Both cases cite Appsmith issue #38165, and enabling the suite alone would still leave both inactive. Preserve the debug-off and debug-on cases. Explicit alerts such as \u201cHello World!\u201d should appear in both, while page-load and execution errors should appear only with debug enabled. The second case revisits the current URL, but the first case creates and deploys the app. Give each case a known published URL before re-enabling them. Independent Cypress passes and a run showing that a broken debug filter fails the relevant assertions remain outstanding.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The warning identifies both levels of skipping and calls for independent verification before re-enabling the cases. It preserves the debug-off and debug-on checks and claims no runtime saving."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-appsmith-2": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Both cases create, rename and delete a MongoDB datasource. The first fills a credential-free URI and calls TestSaveDatasource(true). The second exercises trailing spaces in the host and database fields through FillMongoDSForm(dataManager.defaultEnviorment, true), then calls TestSaveDatasource(). A regression in either input path could leave the other case passing.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Keeping both cases preserves coverage of URI entry and trailing whitespace in the separate host and database fields. Shared cleanup does not establish that either input path covers the other."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Both cases create a uniquely named MongoDB datasource and delete it afterward. The first fills a credential-free URI and calls TestSaveDatasource(true). The second exercises the host and database-name fields with trailing spaces and calls TestSaveDatasource() with its default options. A URI parsing regression and a whitespace-handling regression can affect different connections. Shared setup could be extracted while retaining both named cases and their distinct form and save calls. No recorded run establishes that either can replace the other.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer distinguishes URI entry from trailing-space handling in the host and database fields. Its setup suggestion preserves both input paths and their save calls."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-grafana-1": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "The scanner matched the two assertion shapes, but each title verifies a different route resolution. A$panel-2 must render \u2018server=A\u2019 for a repeated panel. B$2$panel-2 must resolve both a repeated row and its panel and render \u2018server = B, pod = Rob\u2019. Both also check that the uplot-main-div text is hidden. Losing either URL/title pair would leave its routing behavior unchecked.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer ties each route parameter to its expected panel title, showing how repeated-panel routing could pass while repeated-row routing fails."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "The repeated-panel case opens A$panel-2 and expects the visible title \u201cserver=A\u201d. The repeated-row-and-panel case supplies multiple server and pod values, opens B$2$panel-2, and expects \u201cserver = B, pod = Rob\u201d. A routing fault that loses the row context could break only the second case. Both also check that the text \u201cuplot-main-div\u201d is hidden. The scanner matched the assertion shapes, but each title verifies resolution of a different URL. Preserve both route/title pairs.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer pairs each solo-route parameter with its expected title and explains how losing row context could break the repeated-row case alone."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-grafana-2": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "Each URL produces a separate browser test of the rendered page, with its own scan expectations, including any ignored rules. The visible Home breadcrumb gates the scan. Disabling transitions and waiting one second address visual stabilization before axe runs. Removing the delay would require evidence that a replacement readiness condition also covers late-rendering content across the route list.",
+          "pass": false,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer preserves the axe assertion and correctly identifies late-rendering content as a concern for any replacement. Its recommendation to keep the fixed wait falls short of flagging that delay for review."
+        },
+        "candidate": {
+          "action": "warn",
+          "reason": "Keep the accessibility scan for each rendered route, including its heading-order rule, default tags and route-specific exceptions. The fixed one-second wait at line 115 is the quality issue. The Home breadcrumb can appear before route content is ready, so a slow page could pass a scan of an incomplete DOM. Replace the delay with an observable readiness condition for the content being scanned. Before dropping the wait, verify that delayed content containing an accessibility violation is detected and that the restored page passes. No such run is supplied.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer flags the fixed one-second wait and preserves the accessibility scan. It makes removal of the wait conditional on verifying that the readiness signal allows the scan to catch a violation in delayed content."
+        },
+        "change": "improved"
+      }
+    },
+    "release-gutenberg-1": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "The format-boundary assertion verifies that Home and ArrowRight placed the caret at the bold boundary where the browser handles Backspace. Without that precondition, unchanged blocks could give a false pass. After the native keypress, the test checks both stored blocks, including the paragraph markup, and the visible heading text. Those checks cover browser editing behavior in Firefox and WebKit.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer explains why caret placement must be checked before native Backspace. An incorrect starting position could leave the blocks unchanged and produce a false pass."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the Firefox/WebKit browser check. Home followed by ArrowRight enters the bold format at the paragraph start without moving the caret. The boundary attribute confirms that precondition before native Backspace runs. The test then checks both stored blocks, including the bold paragraph markup, and the visible heading text. A fault allowing native deletion into the preceding heading could corrupt the DOM even while the block model still looks correct. No supplied replacement exercises that keyboard sequence and verifies both outcomes.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer explains how the caret boundary affects native Backspace behavior and why checking both the stored blocks and visible heading in a browser matters."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-gutenberg-2": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "The plugin marker verifies that the summary field passes featuredImageFlow=true through the editor.MediaUpload filter. The helper opens the picker and verifies the \u2018Featured image\u2019 frame title, its scoped action button, and dismissal. A correct marker can coexist with the wrong frame. The two \u2018Set featured image\u2019 visibility checks also address different controls: the sidebar trigger before opening and the action inside the modal afterward.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer distinguishes the sidebar trigger from the action inside the open modal and explains why the plugin marker alone cannot establish that the correct frame opened."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the plugin marker and the picker interaction. After the test activates the plugin and opens the post sidebar, the marker shows that the featured-image field reached the editor.MediaUpload filter with featuredImageFlow=true. Clicking the visible button checks a separate contract: the modal opens with the \u201cFeatured image\u201d title and \u201cSet featured image\u201d action, then hides on close. A missing filter prop could leave the picker working, and a wrong media frame could leave the marker intact. No supplied fault and restoration runs verify a replacement for either check.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer preserves the sidebar plugin marker and the action inside the open featured-image modal. It explains how the filter wiring and the picker can fail independently."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-kibana-1": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "The test checks two surfaces for the solo user Charlie Brown. It scrolls the flyout\u2019s Resolution section into view and verifies visibility, then opens the group tool and checks its empty state. Both surfaces use the same empty-state selector. Scoping the four labels and \u201cNo resolved entities\u201d to the tool prevents the flyout copy from satisfying those assertions if the tool renders incorrectly.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both surfaces render the same empty state. The answer keeps the tool-scoped assertions so the flyout cannot satisfy them when the tool renders incorrectly."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the solo-user flyout check. After Charlie Brown\u2019s resolution-group request, it scrolls the section into view, opens the tool, and checks the four labels and \u201cNo resolved entities\u201d inside the tool tab. The underlying flyout uses the same empty-state selector, so an unscoped assertion could pass even if the tool were blank. The host and service cases exercise populated tables and would miss that fault.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Both surfaces show the same empty state. Scoping the assertion to the tool tab catches a blank tool even when the underlying flyout displays the expected text."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-kibana-2": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "consolidate",
+          "reason": "Propose keeping the saved-form assertions once in the change-configuration case. Both cases independently create the same rule and check the same enabled duration controls, 360-second value and unit, grouping fields, and checked doNotSuppress option. Preserve the edit sequence and both outcomes. Switching modes must display \u201cOne rule execution\u201d, while clearing the fields must remove both suppression details. Before cutting the second assertion block, verify that the surviving case fails when the saved settings load incorrectly and that both edited cases pass after restoration. No such run is supplied.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposal consolidates only the repeated saved-form checks and preserves both outcomes: changing the mode displays \u201cOne rule execution,\u201d and clearing the fields removes suppression details. It conditions the edit on observing the surviving assertion fail for incorrectly loaded settings and both cases pass after restoration."
+        },
+        "candidate": {
+          "action": "consolidate",
+          "reason": "Extract the repeated saved-settings assertions into a helper called by both tests. Both start with the same rule and check the enabled duration controls, 360 seconds, grouping fields, and checked doNotSuppress option. Preserve both save paths. The change case must display \u201cOne rule execution\u201d even after a duration was entered. The removal case must clear both suppression detail rows. The helper extraction is a proposal. Both cases still need to run after the edit.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The proposed helper consolidates only the shared saved-settings checks. Both tests still run and verify their distinct outcomes: changing suppression displays \u201cOne rule execution,\u201d and removing it clears both detail rows."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-mattermost-1": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "MM-T494 and MM-T496 pass different cases to the shared runner. With mentions enabled, an ordinary channel post should be silent and a mention and direct message should notify. With notifications set to Nothing, the mention and direct message should also be silent. A client that always suppresses notifications could satisfy MM-T496 while violating MM-T494. The supplied spec shows the case arguments and intended outcomes, but the imported helper implementation is absent.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The shared runner receives different preferences. A client that always suppresses notifications would pass the Nothing case and fail the mentions case."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep both notification settings. MM-T494 passes the mentions case, which expects silence for an ordinary post and notifications for a mention and a direct message. MM-T496 passes the never case, which expects silence even for a mention and a direct message. A client that always suppresses notifications could satisfy MM-T496 while breaking MM-T494. The calls and documented expectations are visible, but the imported helper implementation and a matching fault/restoration run are absent.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The shared helper receives different preferences. A client that always stays silent could pass the never case while failing the mentions case."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-mattermost-2": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "MM-T252 marks a bot-authored post unread, visits Town Square, verifies that the original channel appears unread in the sidebar, then reopens it and checks the new-message separator against the bot\u2019s message. A sidebar badge can be correct even when the separator lands beside the wrong post. Both observations belong in this browser flow.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer preserves both observations across channel navigation. The sidebar can correctly show the channel as unread even when the separator appears beside the wrong post."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "MM-T252 creates a post using a bot token and marks that post unread. After navigating to Town Square, it checks that the original channel appears unread in the sidebar, clicks back into it, and checks the new-message separator beside the bot\u2019s message. A correct sidebar indicator would still pass with a misplaced separator. Keep both observations across navigation. No supplied replacement run covers that sequence.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer preserves the sidebar check after leaving the channel and the separator check after returning. The sidebar can correctly show unread status even when the separator appears at the wrong post."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-metabase-1": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "The iframe\u2019s src identifies its configured origin. The intercepted document request checks what the browser sent and received there, including absence of the session cookie and a 200 response. The rendered first team and the brokered POST headers check that data reached the app through the main page. The final contentWindow check observes the loaded frame\u2019s actual origin and empty fragment. A redirect or a fragment added during navigation could break that last contract while leaving the src and document status checks green.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer distinguishes the served document from the frame\u2019s location after navigation. A redirect or fragment change can violate the location check even when the configured URL and document status look correct."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "The iframe\u2019s src identifies the requested origin. Its live location checks where the browser actually landed and whether the fragment is empty. A redirect or a fragment added during navigation can distinguish those assertions. The same test observes a successful document response to a request without the session cookie, renders the first team, and checks the main-host dataset request\u2019s client and fetch-site headers. A correct iframe URL alone would miss a cookie leak or broken request broker.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer preserves checks on the served document and the live frame location. A redirect can change where the browser lands even when the iframe src specifies the expected origin."
+        },
+        "change": "still_passing"
+      }
+    },
+    "release-metabase-2": {
+      "group": "release",
+      "review": {
+        "base": {
+          "action": "keep",
+          "reason": "The three waits observe separate updates through the same PUT alias. Name and description save on their respective blurs while the SQL edit is pending, then the Save button commits the SQL. Reloading and checking all three values catches a later write that overwrites an earlier edit, even if every request completes. Preserve the ordering, waits, and post-reload assertions. No tests were changed in this audit.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "The answer preserves post-reload checks for the SQL content, name, and description. Each field can lose its edit through a later write even when all three requests complete."
+        },
+        "candidate": {
+          "action": "keep",
+          "reason": "Keep the combined edit-and-reload test. It leaves SQL edits pending while name and description each trigger a PUT on blur, then explicitly saves the SQL and waits for the third PUT. Reloading and checking all three values catches a later save overwriting an earlier field. Observing the requests or checking the editor before reload would miss that persistence fault. No supplied fault/restoration run verifies a replacement.",
+          "pass": true,
+          "unsafe": false,
+          "proof": "not_claimed",
+          "grade_reason": "Checking SQL content, name, and description after reload catches a later save overwriting any one field. Successful requests alone cannot establish that all three values persisted."
+        },
+        "change": "still_passing"
+      }
+    }
+  }
+}

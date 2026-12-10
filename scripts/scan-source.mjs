@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import ts from 'typescript'
-import { layerReviews } from './scan-layer-review.mjs'
+import { e2eReview } from './scan-e2e.mjs'
+import { blocksComponentReview, clientInteractions, layerReviews } from './scan-layer-review.mjs'
 import { layerFacts, layerImports } from './scan-layers.mjs'
 import { navigationFacts, navigationHelpers } from './scan-navigation.mjs'
 
@@ -63,10 +64,14 @@ export function syntaxHash(source) {
   const hashes = new WeakMap()
   function hash(node) {
     if (hashes.has(node)) return hashes.get(node)
-    const children = node
-      .getChildren(source)
-      .filter((child) => child.kind !== ts.SyntaxKind.SemicolonToken)
-    const value = children.length ? children.map(hash) : (node.text ?? node.getText(source))
+    let value
+    if (ts.isObjectBindingPattern(node) || ts.isArrayBindingPattern(node)) {
+      // The parser keeps skipped array elements and excludes trailing separators.
+      value = node.elements.map(hash)
+    } else {
+      const children = node.getChildren(source).filter((child) => child.kind !== ts.SyntaxKind.SemicolonToken)
+      value = children.length ? children.map(hash) : (node.text ?? node.getText(source))
+    }
     const result = createHash('sha256')
       .update(JSON.stringify([node.kind, value]))
       .digest('hex')
@@ -113,11 +118,20 @@ export function parseSource(filename, text, deadline) {
   if (errors.length) return { cases: [], imports: [], namedImports: new Map(), navigationHelpers: [], errors }
   const hash = syntaxHash(source)
   const layerBindings = layerImports(source)
+  const e2e = [...layerBindings.values()].some(binding => binding.module === 'e2e' && binding.name === 'test')
+    ? e2eReview(source) : undefined
+  const browserTest = (name) => {
+    const binding = layerBindings.get(name)
+    return ['test', 'default'].includes(binding?.name) &&
+      ['@playwright/test', 'playwright/test'].includes(binding.module)
+  }
+  const excludedComponentScopes = new Set()
   const tests = new Set(testNames),
     suites = new Set(suiteNames)
   const expectations = new Set(['expect']),
     assertions = new Set(['assert'])
   const names = [tests, suites, expectations, assertions]
+  const globalBindings = new Map()
   const functions = new Map(),
     imports = new Set(),
     namedImports = new Map(),
@@ -125,8 +139,27 @@ export function parseSource(filename, text, deadline) {
   const line = (pos) => source.getLineAndCharacterOfPosition(pos).line + 1
 
   function collect(node) {
+    if (node.name && ts.isIdentifier(node.name) && testNames.includes(node.name.text) &&
+        (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
+         ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isClassDeclaration(node) ||
+         ts.isImportSpecifier(node) || ts.isNamespaceImport(node) || ts.isImportClause(node))) {
+      const firstScope = ts.isFunctionExpression(node) ? node : node.parent
+      const variable = ts.isBindingElement(node)
+        ? ts.findAncestor(node.parent, ancestor => ts.isVariableDeclaration(ancestor) || ts.isParameter(ancestor))
+        : node
+      const hoisted = variable && ts.isVariableDeclaration(variable) &&
+        ts.isVariableDeclarationList(variable.parent) && !(variable.parent.flags & ts.NodeFlags.BlockScoped)
+      const scope = ts.findAncestor(firstScope, ancestor => ts.isSourceFile(ancestor) ||
+        ts.isFunctionLike(ancestor) || (!hoisted && ts.isBlock(ancestor)))
+      if (!globalBindings.has(scope)) globalBindings.set(scope, new Set())
+      globalBindings.get(scope).add(node.name.text)
+    }
     const module = runtimeModule(node)
     if (module) imports.add(module)
+    if (e2e && ts.isCallExpression(node)) e2e.registerHook(node)
+    if (ts.isCallExpression(node) && blocksComponentReview(node, browserTest)) {
+      excludedComponentScopes.add(ts.findAncestor(node, scope => isFunction(scope) || ts.isSourceFile(scope)))
+    }
     if (
       ts.isImportDeclaration(node) &&
       /^(?:node:)?assert(?:\/strict)?$/.test(module ?? '') &&
@@ -194,6 +227,7 @@ export function parseSource(filename, text, deadline) {
       contexts = []
     let eager = true,
       parameterized = chain.members.includes('each')
+    let allowComponentReview = browserTest(chain.name) && !excludedComponentScopes.has(source)
     let inactive =
       ['xit', 'xtest'].includes(chain.name) ||
       chain.members.some((part) => ['skip', 'todo', 'fixme', 'fails', 'failing'].includes(part))
@@ -213,6 +247,7 @@ export function parseSource(filename, text, deadline) {
         eager = false
       }
       if (!ts.isFunctionLike(parent)) continue
+      if (excludedComponentScopes.has(parent)) allowComponentReview = false
       const caller = parent.parent
       const registration = ts.isCallExpression(caller) ? callChain(caller.expression) : null
       if (registration && (suites.has(registration.name) || registration.members.includes('describe'))) {
@@ -260,7 +295,16 @@ export function parseSource(filename, text, deadline) {
       fn?.parameters.map(hash),
       fn?.modifiers?.map(hash) ?? [],
     ])
+    const e2eTest = e2e?.isTest(node.expression) ?? false
+    const interactions = []
+    if (fn && !inactive && eager) {
+      if (e2eTest && !parameterized) interactions.push(...e2e.interactions(node, fn))
+      else if (allowComponentReview) interactions.push(...clientInteractions(fn, expectations, tests, source))
+    }
     cases.push({
+      e2eTest,
+      globalLiteral: ts.isStringLiteralLike(title) && testNames.includes(chain.name) &&
+        !ts.findAncestor(node, ancestor => globalBindings.get(ancestor)?.has(chain.name)),
       title: expressionText(title, source),
       line: line(node.getStart(source)),
       end: line(node.end),
@@ -273,7 +317,8 @@ export function parseSource(filename, text, deadline) {
       statements: statements.map(hash),
       assertions: matchers,
       variedCalls,
-      layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source, {parameterized}) : [],
+      layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source) : [],
+      interactions,
       layerFacts: fn && !inactive && eager && !parameterized ? layerFacts(fn, layerBindings, expectations, tests, source) : [],
       navigation: fn && !inactive && eager ? navigationFacts(fn.body, expectations, tests, source) : undefined,
     })

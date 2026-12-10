@@ -1,0 +1,15 @@
+{
+  "repository": "mattermost/mattermost",
+  "revision": "317025c411ec8c34381fdd4f137a17c63895a4f2",
+  "files": {
+    "webapp/channels/tsconfig.json": "b4be3d810b46b367acdd3661d118f1b17c23d34b",
+    "webapp/channels/src/utils/i18n.tsx": "abe731aa5400495fd915195dfaba5040f00aed9b",
+    "webapp/channels/src/components/save_button.tsx": "bf2c30dedb1a4fd616c52033ca3864a95cc7892a",
+    "webapp/channels/src/components/widgets/loading/loading_wrapper.tsx": "82678121f0cfc095fedd5f60a7c6f6fc26059d83",
+    "webapp/channels/src/components/alert_banner/index.tsx": "e6598157632c8efff060b5a2882bd95e7f7e1eb1",
+    "webapp/channels/src/actions/views/root.ts": "f9c7866d7346c015b4192acda2d03a8ef9b9dfa0",
+    "webapp/channels/src/selectors/i18n.ts": "ff64bf138ee239f55416c2acf069b26f4d1898d3",
+    "webapp/channels/src/components/intl_provider/index.tsx": "2eba8faa672349006da0845b22ac43b7b77264e6",
+    "webapp/channels/src/components/intl_provider/intl_provider.tsx": "9f8ec2b3c2990b8bbaf2d49eb453922bd1262317"
+  }
+}

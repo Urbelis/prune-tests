@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { scanTests, verifyFault, toolDefinitions, ToolInputError } from './mcp-handlers.mjs'
+import { reviewStryker, scanTests, verifyFault, toolDefinitions, ToolInputError } from './mcp-handlers.mjs'
 import { createToolServer } from './mcp-server.mjs'
 import { runScanner } from './scan.mjs'
 
@@ -14,7 +14,7 @@ if (process.argv[2] === 'scan') {
   }
 } else {
   const server = createToolServer({
-    toolDefinitions, scanTests, verifyFault, ToolInputError,
+    toolDefinitions, scanTests, verifyFault, reviewStryker, ToolInputError,
     allowLocalPaths: true,
     pythonDir: dirname(realpathSync(process.argv[1])),
   })
