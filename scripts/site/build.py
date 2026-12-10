@@ -92,8 +92,8 @@ def render_entry(case, scale):
         percent, original, pruned, pairs = (escape(attrs[field]) for field in timing_fields)
         rate = f"{percent}%"
         spoken_rate = f", {percent} percent less median runtime"
-        timing = f'''<p class="lb-timing"><strong>{rate}</strong> less time</p>
-          <p class="lb-method">Median of {pairs} paired local runs<br>{original} s → {pruned} s</p>'''
+        timing = f'''<p class="lb-timing"><strong>{original} s → {pruned} s</strong></p>
+          <p class="lb-method">Median of {pairs} paired local runs</p>'''
     scope = f'<p class="lb-scope">{escape(attrs["data-scope"])}</p>' if attrs.get("data-scope") else ""
     proof = f'<p class="lb-proof">{escape(attrs["data-proof"])}</p>' if attrs.get("data-proof") else ""
     return f'''<details class="lb-entry" name="ranked-projects">
@@ -103,12 +103,11 @@ def render_entry(case, scale):
           <span class="lb-rate">{rate}</span>
         </summary>
         <aside class="lb-card" id="score-{escape(attrs["id"])}" aria-label="{name} case study">
-          <div class="lb-card-top"><span class="lb-chip-line"></span>Case study</div>
           <h3>{name}</h3>{scope}
           {counts}
           {timing}
           {proof}
-          <a class="lb-card-link" tabindex="0" href="{escape(case.report)}">Read the case study <span aria-hidden="true">↗</span></a>
+          <a class="lb-card-link" tabindex="0" href="{escape(case.report)}">Case study <span aria-hidden="true">↗</span></a>
         </aside>
       </details>'''
 
@@ -119,19 +118,19 @@ def render_leaderboard(cases):
     if ranked:
         scale = ((ranked[0].cuts + 9) // 10) * 10
         rows = "\n      ".join(render_entry(case, scale) for case in ranked)
-        missing = " A dash means no paired timing was published." if any("data-time-saved" not in case.attributes for case in ranked) else ""
+        missing = " A dash means no paired timing." if any("data-time-saved" not in case.attributes for case in ranked) else ""
         section = f'''<div class="lb-split">
     <div class="lb-chart">
-      <div class="lb-chart-head lb-grid"><span>Select a project</span><span>Tests pruned</span><span>Time saved<sup>*</sup></span></div>
+      <div class="lb-chart-head lb-grid"><span>Project</span><span>Tests pruned</span><span>Median time saved</span></div>
       <div class="lb-projects" role="group" aria-label="Projects by tests pruned">
       {rows}
       </div>
-      <p class="lb-footnote">Projects qualify with at least {MINIMUM_CUTS} tests pruned. <br>* Time saved compares median runtime for the tested files.{missing}</p>
+      <p class="lb-footnote">Minimum {MINIMUM_CUTS} cuts per project. Timings cover the tested files.{missing}</p>
     </div>
   </div>'''
     noun = "project" if len(ranked) == 1 else "projects"
     return f'''<div class="lb-board shell">
-  <header class="lb-heading"><h2>Pruning leaderboard</h2><p><strong>{sum(case.cuts for case in ranked)}</strong> tests pruned across <strong>{len(ranked)}</strong> ranked {noun}</p></header>
+  <header class="lb-heading"><h2>Pruning leaderboard</h2><p><strong>{sum(case.cuts for case in ranked)}</strong> cuts across <strong>{len(ranked)}</strong> {noun}</p></header>
   {section}
 </div>'''
 
