@@ -77,7 +77,7 @@
           <div class="lb-chart">
             <div class="lb-chart-head lb-grid"><span>Project</span><span>Tests pruned</span><span>Median time saved</span></div>
             <div class="lb-projects" role="group" aria-label="Projects by tests pruned">
-            <details class="lb-entry" name="ranked-projects">
+            <details class="lb-entry" name="ranked-projects" open>
               <summary class="lb-row lb-grid" aria-label="Swagger UI, 28 tests pruned, 26.4 percent less median runtime">
                 <span class="lb-project">Swagger UI</span>
                 <span class="lb-plot"><i class="lb-fill" style="width:93.3333%"></i><b>28</b></span>
@@ -85,13 +85,23 @@
               </summary>
               <aside class="lb-card" id="score-swagger-ui" aria-label="Swagger UI case study">
                 <h3>Swagger UI</h3><p class="lb-scope">Deep-linking browser tests</p>
-                <div class="lb-run">
-                  <div><span>Before</span><strong>96</strong></div><b aria-hidden="true">→</b>
-                  <div><span>After</span><strong>68</strong></div><span class="lb-run-unit">tests</span>
+                <figure class="pyr-pair" role="img" aria-label="Swagger UI: 96 passing tests before, 68 after. Each tile is one test. 28 pruned.">
+                <div class="pyr-drawing" style="--max-columns:14">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>96</b></div>
                 </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>68</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>28 tests pruned</figcaption>
+              </figure>
                 <p class="lb-timing"><strong>57.42 s → 42.28 s</strong></p>
                 <p class="lb-method">Median of 4 paired local runs</p>
-                <p class="lb-proof">The suite caught all seven injected bugs, including a tag link that opened the wrong page.</p>
+                <p class="lb-proof">Caught all 7 injected bugs, including a broken tag link.</p>
                 <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/swagger-ui">Case study <span aria-hidden="true">↗</span></a>
               </aside>
             </details>
@@ -103,13 +113,23 @@
               </summary>
               <aside class="lb-card" id="score-sass-loader" aria-label="Sass Loader case study">
                 <h3>Sass Loader</h3><p class="lb-scope">Sass options integration tests</p>
-                <div class="lb-run">
-                  <div><span>Before</span><strong>120</strong></div><b aria-hidden="true">→</b>
-                  <div><span>After</span><strong>96</strong></div><span class="lb-run-unit">tests</span>
+                <figure class="pyr-pair" role="img" aria-label="Sass Loader: 120 passing tests before, 96 after. Each tile is one test. 24 pruned.">
+                <div class="pyr-drawing" style="--max-columns:15">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>120</b></div>
                 </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>96</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>24 tests pruned</figcaption>
+              </figure>
                 <p class="lb-timing"><strong>5.002 s → 4.113 s</strong></p>
                 <p class="lb-method">Median of 8 paired local runs</p>
-                <p class="lb-proof">The scanner found four identical tests. The one we kept caught unexpected CSS compression in all eight configurations.</p>
+                <p class="lb-proof">All 8 configurations still caught unwanted CSS compression.</p>
                 <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/sass-loader">Case study <span aria-hidden="true">↗</span></a>
               </aside>
             </details>
@@ -121,13 +141,23 @@
               </summary>
               <aside class="lb-card" id="score-webpack-cli" aria-label="webpack CLI case study">
                 <h3>webpack CLI</h3><p class="lb-scope">Help, version, and info commands</p>
-                <div class="lb-run">
-                  <div><span>Before</span><strong>105</strong></div><b aria-hidden="true">→</b>
-                  <div><span>After</span><strong>100</strong></div><span class="lb-run-unit">tests</span>
+                <figure class="pyr-pair" role="img" aria-label="webpack CLI: 105 passing tests before, 100 after. Each tile is one test. 5 pruned.">
+                <div class="pyr-drawing" style="--max-columns:14">
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>Before</span><b>105</b></div>
                 </div>
+                  <span class="pyr-arrow" aria-hidden="true">→</span>
+                  <div class="pyr-column">
+                  <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                  <div class="pyr-caption"><span>After</span><b>100</b></div>
+                </div>
+                </div>
+                <figcaption class="pyr-legend"><i aria-hidden="true"></i>5 tests pruned</figcaption>
+              </figure>
                 <p class="lb-timing"><strong>25.77 s → 24.29 s</strong></p>
                 <p class="lb-method">Median of 8 paired local runs</p>
-                <p class="lb-proof">The suite caught all five injected bugs. One test passed on the “webpack” heading alone. The test we kept caught the missing webpack entry.</p>
+                <p class="lb-proof">Caught all 5 injected bugs, including a missing webpack package entry.</p>
                 <a class="lb-card-link" tabindex="0" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/webpack-cli">Case study <span aria-hidden="true">↗</span></a>
               </aside>
             </details>
@@ -143,7 +173,7 @@
         data-project="Swagger UI"
         data-before="96"
         data-scope="Deep-linking browser tests"
-        data-proof="The suite caught all seven injected bugs, including a tag link that opened the wrong page."
+        data-proof="Caught all 7 injected bugs, including a broken tag link."
         data-time-saved="26.4"
         data-time-before="57.42"
         data-time-after="42.28"
@@ -176,7 +206,7 @@
         data-project="Sass Loader"
         data-before="120"
         data-scope="Sass options integration tests"
-        data-proof="The scanner found four identical tests. The one we kept caught unexpected CSS compression in all eight configurations."
+        data-proof="All 8 configurations still caught unwanted CSS compression."
         data-time-saved="17.8"
         data-time-before="5.002"
         data-time-after="4.113"
@@ -217,7 +247,7 @@
         data-project="webpack CLI"
         data-before="105"
         data-scope="Help, version, and info commands"
-        data-proof="The suite caught all five injected bugs. One test passed on the “webpack” heading alone. The test we kept caught the missing webpack entry."
+        data-proof="Caught all 5 injected bugs, including a missing webpack package entry."
         data-time-saved="5.8"
         data-time-before="25.77"
         data-time-after="24.29"

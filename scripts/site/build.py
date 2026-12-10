@@ -2,6 +2,7 @@ import re
 from dataclasses import dataclass
 from html import escape
 from html.parser import HTMLParser
+from math import isqrt
 from pathlib import Path
 from shutil import copyfile
 from textwrap import indent
@@ -68,7 +69,42 @@ class Showcase(HTMLParser):
                 self.container = None
 
 
-def render_entry(case, scale):
+def pyramid_rows(count):
+    height = (isqrt(8 * count + 1) - 1) // 2
+    extra = count - height * (height + 1) // 2
+    return [width + (width > height - extra) for width in range(1, height + 1)]
+
+
+def pyramid_column(label, count, rows, kept_rows):
+    courses = []
+    for width, kept in zip(rows, kept_rows, strict=True):
+        left = (width - kept) // 2
+        cut = '<i class="pyr-cut"></i>'
+        tiles = cut * left + '<i></i>' * kept + cut * (width - kept - left)
+        courses.append(f'<div class="pyr-course">{tiles}</div>')
+    return f'''<div class="pyr-column">
+            <div class="pyr-stack" aria-hidden="true">{"".join(courses)}</div>
+            <div class="pyr-caption"><span>{label}</span><b>{count}</b></div>
+          </div>'''
+
+
+def render_pyramids(name, before, cuts):
+    after = before - cuts
+    original = pyramid_rows(before)
+    remaining = pyramid_rows(after)
+    # Align retained rows with the base of the original stack.
+    aligned = [0] * (len(original) - len(remaining)) + remaining
+    return f'''<figure class="pyr-pair" role="img" aria-label="{name}: {before} passing tests before, {after} after. Each tile is one test. {cuts} pruned.">
+          <div class="pyr-drawing" style="--max-columns:{original[-1]}">
+            {pyramid_column("Before", before, original, aligned)}
+            <span class="pyr-arrow" aria-hidden="true">→</span>
+            {pyramid_column("After", after, remaining, remaining)}
+          </div>
+          <figcaption class="pyr-legend"><i aria-hidden="true"></i>{cuts} tests pruned</figcaption>
+        </figure>'''
+
+
+def render_entry(case, scale, expanded):
     if not case.name or not case.report:
         raise ValueError(f'Give ranked case "{case.attributes["id"]}" a data-project name and a link to its public report.')
     attrs = case.attributes
@@ -78,10 +114,7 @@ def render_entry(case, scale):
     if before is not None:
         if not before.isdecimal() or int(before) < case.cuts:
             raise ValueError(f'Set data-before on "{case.name}" to the original number of tests.')
-        counts = f'''<div class="lb-run">
-            <div><span>Before</span><strong>{int(before)}</strong></div><b aria-hidden="true">→</b>
-            <div><span>After</span><strong>{int(before) - case.cuts}</strong></div><span class="lb-run-unit">tests</span>
-          </div>'''
+        counts = render_pyramids(name, int(before), case.cuts)
     rate = "–"
     timing = ""
     spoken_rate = ""
@@ -96,7 +129,7 @@ def render_entry(case, scale):
           <p class="lb-method">Median of {pairs} paired local runs</p>'''
     scope = f'<p class="lb-scope">{escape(attrs["data-scope"])}</p>' if attrs.get("data-scope") else ""
     proof = f'<p class="lb-proof">{escape(attrs["data-proof"])}</p>' if attrs.get("data-proof") else ""
-    return f'''<details class="lb-entry" name="ranked-projects">
+    return f'''<details class="lb-entry" name="ranked-projects"{" open" if expanded else ""}>
         <summary class="lb-row lb-grid" aria-label="{name}, {case.cuts} tests pruned{spoken_rate}">
           <span class="lb-project">{name}</span>
           <span class="lb-plot"><i class="lb-fill" style="width:{100 * case.cuts / scale:.4f}%"></i><b>{case.cuts}</b></span>
@@ -117,7 +150,7 @@ def render_leaderboard(cases):
     section = f'<p>No projects have reached the {MINIMUM_CUTS}-test minimum yet.</p>'
     if ranked:
         scale = ((ranked[0].cuts + 9) // 10) * 10
-        rows = "\n      ".join(render_entry(case, scale) for case in ranked)
+        rows = "\n      ".join(render_entry(case, scale, case is ranked[0]) for case in ranked)
         missing = " A dash means no paired timing." if any("data-time-saved" not in case.attributes for case in ranked) else ""
         section = f'''<div class="lb-split">
     <div class="lb-chart">
