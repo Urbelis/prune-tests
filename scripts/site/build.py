@@ -108,7 +108,7 @@ def render_entry(case, scale):
           {counts}
           {timing}
           {proof}
-          <a class="lb-card-link" href="{escape(case.report)}">Read the case study <span aria-hidden="true">↗</span></a>
+          <a class="lb-card-link" tabindex="0" href="{escape(case.report)}">Read the case study <span aria-hidden="true">↗</span></a>
         </aside>
       </details>'''
 
