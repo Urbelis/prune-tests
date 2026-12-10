@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
-  "buildCommand": "mkdir -p public && cp PRIVACY.md TERMS.md public/",
+  "buildCommand": "python3 scripts/site/build.py",
   "outputDirectory": "public",
   "functions": {
     "api/mcp.js": { "maxDuration": 30 },

@@ -1,0 +1,106 @@
+{
+  "repository": "excalidraw/excalidraw",
+  "testAndProductCommit": "02fbf77ded170d9405ca7c4b94f30c4652d8278a",
+  "runner": "Vitest 3.0.6",
+  "environment": "Node with Vitest globals enabled.",
+  "spec": "packages/excalidraw/tests/pointerBatcher.test.ts",
+  "scope": "Full pointer batcher file on healthy code. One focused case at a time for each fault.",
+  "change": "Move the original first-movement input and both immediate assertions into the reset test. Preserve the ten-pixel move and twenty-millisecond interval.",
+  "faults": {
+    "deferred-first-move": "Delay sending the first cursor movement.",
+    "wrong-first-sample": "Record the first x coordinate one pixel to the right.",
+    "flush-on-reset": "Send the pending sample during reset."
+  },
+  "runs": [
+    {
+      "phase": "baseline-healthy",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "phase": "revised-healthy",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "phase": "baseline-deferred-first-move",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 14,
+      "failedAssertions": [
+        {
+          "test": "sends the first move right away",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "phase": "revised-deferred-first-move",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 13,
+      "failedAssertions": [
+        {
+          "test": "sends the first move immediately and drops pending samples on reset",
+          "line": 268
+        }
+      ]
+    },
+    {
+      "phase": "baseline-wrong-first-sample",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 14,
+      "failedAssertions": [
+        {
+          "test": "sends the first move right away",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "phase": "revised-wrong-first-sample",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 13,
+      "failedAssertions": [
+        {
+          "test": "sends the first move immediately and drops pending samples on reset",
+          "line": 269
+        }
+      ]
+    },
+    {
+      "phase": "baseline-flush-on-reset",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 14,
+      "failedAssertions": [
+        {
+          "test": "drops pending samples on reset",
+          "line": 279
+        }
+      ]
+    },
+    {
+      "phase": "revised-flush-on-reset",
+      "passed": 0,
+      "failed": 1,
+      "skipped": 13,
+      "failedAssertions": [
+        {
+          "test": "sends the first move immediately and drops pending samples on reset",
+          "line": 276
+        }
+      ]
+    },
+    {
+      "phase": "restored-healthy",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    }
+  ]
+}
