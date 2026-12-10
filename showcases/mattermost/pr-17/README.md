@@ -14,9 +14,11 @@ Prune Tests scanned seven generated Mattermost browser tests and reported zero a
 
 We repeated the authoring interactions in a fresh e2e MCP session on Mattermost Team Edition 11.1.1. Its `test_lines` tool reproduced the 22 action and assertion lines used for the seven cases. We used the original spec byte for byte for both scanners. [Fresh MCP output](evidence/fresh-mcp-test-lines.txt) · [Original generated lines](../evidence/mcp-test-lines.txt)
 
-The base and PR scanners each indexed seven tests and ten assertions. Both returned zero automatic candidates, zero warnings, and zero parse diagnostics. We repeated the comparison with twelve pinned Mattermost files, including the actual React forms and their English messages. Both results stayed the same. The scanner labels the e2e.com runner `unknown`. Its new automatic trace requires Playwright test syntax. [Four CLI scans and input hashes](evidence/scans.json) · [Scanner rule](https://github.com/Urbelis/prune-tests/blob/eff193814a57b23eba2060423d0b5799e918b8cf/scripts/scan.mjs#L419-L423)
+The base and PR scanners each indexed seven tests and ten assertions. Both returned zero automatic candidates, zero warnings, and zero parse diagnostics. We repeated the comparison with twelve pinned Mattermost files, including the actual React forms and their English messages. Both results stayed the same. Both revisions labeled the e2e.com runner `unknown`. The automatic trace in PR #17 required Playwright test syntax. [Four CLI scans and input hashes](evidence/scans.json) · [Scanner rule](https://github.com/Urbelis/prune-tests/blob/eff193814a57b23eba2060423d0b5799e918b8cf/scripts/scan.mjs#L419-L423)
 
 The local plugin on PR #17 returned the spec file and its seven-test count through `scan_tests`. The base plugin rejected the same inventory request. We also ran a separate Playwright control. There the PR scanner flagged a local React error and returned no finding for a server-decided error. [Plugin replies](evidence/mcp.json) · [Control inputs and results](evidence/control.json)
+
+Prune Tests 0.5.0 flags all six local assertions when the scan includes their Mattermost source files. The four checks for sign-in and navigation remain in the browser. [See the later benchmark and source traces](../../../benchmarks/pruning/results/original-fixtures/README.md)
 
 ## What the agent found in the source
 

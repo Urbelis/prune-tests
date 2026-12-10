@@ -96,11 +96,13 @@ These are times for the selected tests on healthy Appsmith. Both versions used t
 
 ## Mattermost showcase
 
-A coding agent used e2e to generate seven Mattermost browser tests with ten assertions. The Prune Tests scanner indexed all seven tests and reported zero pruning candidates and zero warnings, even with the relevant Mattermost source. [Scanner results](showcases/mattermost/pr-17/evidence/scans.json)
+A coding agent used e2e to generate seven Mattermost browser tests with ten assertions. In the original experiment, Prune Tests 0.4.1 and the scanner from PR #17 indexed all seven tests and reported zero pruning candidates or warnings, even with the relevant Mattermost source. [Scanner results](showcases/mattermost/pr-17/evidence/scans.json)
 
 The agent followed the review instructions from PR #17 and traced the assertions to the code that controls the UI. It moved six checks into five component tests. They cover both missing-field messages at login, the revealed password’s field type and button label, the editable recovery email field, and the warning after an empty reset request. Two browser tests still cover signing in to Town Square and navigating to password recovery and back.
 
 The original browser tests and the replacement component tests caught the same six faults. Across four paired local runs, median time for the full suite fell from 7.27 to 4.30 seconds. [Read the Mattermost case study](showcases/mattermost/pr-17/README.md) · [Watch the 39-second walkthrough](showcases/mattermost/pr-17/walkthrough.webm)
+
+Prune Tests 0.5.0 flags all six assertions for component review when the scan includes the relevant Mattermost source files. [See the later scanner results](benchmarks/pruning/results/original-fixtures/README.md)
 
 ## Audit a repository
 
