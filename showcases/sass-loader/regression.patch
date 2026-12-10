@@ -1,0 +1,13 @@
+diff --git a/src/utils.js b/src/utils.js
+index 4daac8d..28d47c1 100644
+--- a/src/utils.js
++++ b/src/utils.js
+@@ -304,7 +304,7 @@ async function getSassOptions(
+   sassOptions.url = url.pathToFileURL(resourcePath);
+ 
+   // opt.outputStyle
+-  if (!sassOptions.style && isProductionLikeMode(loaderContext)) {
++  if (!sassOptions.style) {
+     sassOptions.style = "compressed";
+   }
+ 

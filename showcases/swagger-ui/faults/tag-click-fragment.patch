@@ -1,0 +1,11 @@
+--- a/src/core/plugins/deep-linking/layout.ts
++++ b/src/core/plugins/deep-linking/layout.ts
+@@ -128,7 +128,7 @@
+           )
+         )
+       } else if (urlHashArray.length === 1) {
+-        setHash(createDeepLinkPath(`/${encodeURIComponent(type)}`))
++        setHash(createDeepLinkPath(`/changed/${encodeURIComponent(type)}`))
+       }
+     } catch (e) {
+       // This functionality is not mission-critical, so if something goes wrong,

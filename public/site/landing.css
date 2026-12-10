@@ -73,6 +73,8 @@ h2 { font-size: clamp(2.55rem, 4.2vw, 4.05rem); line-height: 1.04; letter-spacin
 .batch-case p:not(.case-count) { max-width: 34rem; color: var(--body); }
 .batch-case p + p:not(.case-count) { margin-top: .65rem; }
 .batch-case figcaption { font-size: 1.14rem; font-weight: 600; }
+.scanner-setting { margin-block: .8rem; padding-block: .85rem; border-block: 1px solid var(--line); font: 1.15rem/1.45 var(--mono); }
+.scanner-setting code { font: inherit; }
 .batch-times { display: flex; flex-wrap: wrap; gap: .75rem 2.5rem; margin-block: 1rem; }
 .batch-times dt { color: var(--body); }
 .batch-times dd { font: 400 clamp(2.4rem, 3.8vw, 3.5rem)/1.15 var(--display); }
@@ -90,6 +92,7 @@ h2 { font-size: clamp(2.55rem, 4.2vw, 4.05rem); line-height: 1.04; letter-spacin
 .bar { display: block; height: 100%; }
 .before-bar { width: 100%; background: #ebbd7f; }
 .after-bar { width: 66.72%; background: #97cbad; }
+#swagger-ui .after-bar { width: 73.63%; }
 .saving { margin-top: 1.4rem; display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .6rem; }
 .saving strong { font: 400 2.55rem/1 var(--display); }
 .chart-note { margin-top: .65rem; max-width: 32rem; font-size: .88rem; line-height: 1.5; }

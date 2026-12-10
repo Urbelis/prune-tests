@@ -1,0 +1,215 @@
+{
+  "upstreamSha": "bc841d784af64ccb1045847854a8073f174654cf",
+  "patchSha256": "d8cf2c9dcd5ae759ea0bd31df15fc1f808a364f6689c9dd5d1cdda491481968e",
+  "os": "Darwin 25.2.0 arm64",
+  "node": "v24.23.0",
+  "command": [
+    "node",
+    "--import",
+    "./test/setup-snapshots.js",
+    "--test",
+    "--test-force-exit",
+    "--test-reporter=tap",
+    "--experimental-test-module-mocks",
+    "test/sassOptions-option.test.js"
+  ],
+  "trials": [
+    {
+      "pair": 0,
+      "stage": "warmup",
+      "position": 1,
+      "version": "original",
+      "seconds": 5.750290792,
+      "passed": 120,
+      "report": "trials/0-1-original.tap"
+    },
+    {
+      "pair": 0,
+      "stage": "warmup",
+      "position": 2,
+      "version": "pruned",
+      "seconds": 4.160332917,
+      "passed": 96,
+      "report": "trials/0-2-pruned.tap"
+    },
+    {
+      "pair": 1,
+      "stage": "excluded",
+      "position": 1,
+      "version": "original",
+      "seconds": 4.953954416,
+      "passed": 120,
+      "report": "trials/1-1-original.tap"
+    },
+    {
+      "pair": 1,
+      "stage": "excluded",
+      "position": 2,
+      "version": "pruned",
+      "seconds": 4.124471917,
+      "passed": 96,
+      "report": "trials/1-2-pruned.tap"
+    },
+    {
+      "pair": 2,
+      "stage": "measured",
+      "position": 1,
+      "version": "pruned",
+      "seconds": 4.121538708,
+      "passed": 96,
+      "report": "trials/2-1-pruned.tap"
+    },
+    {
+      "pair": 2,
+      "stage": "measured",
+      "position": 2,
+      "version": "original",
+      "seconds": 4.989901125,
+      "passed": 120,
+      "report": "trials/2-2-original.tap"
+    },
+    {
+      "pair": 3,
+      "stage": "measured",
+      "position": 1,
+      "version": "original",
+      "seconds": 5.025258917,
+      "passed": 120,
+      "report": "trials/3-1-original.tap"
+    },
+    {
+      "pair": 3,
+      "stage": "measured",
+      "position": 2,
+      "version": "pruned",
+      "seconds": 4.059775167,
+      "passed": 96,
+      "report": "trials/3-2-pruned.tap"
+    },
+    {
+      "pair": 4,
+      "stage": "measured",
+      "position": 1,
+      "version": "pruned",
+      "seconds": 4.143495375,
+      "passed": 96,
+      "report": "trials/4-1-pruned.tap"
+    },
+    {
+      "pair": 4,
+      "stage": "measured",
+      "position": 2,
+      "version": "original",
+      "seconds": 5.193625959,
+      "passed": 120,
+      "report": "trials/4-2-original.tap"
+    },
+    {
+      "pair": 5,
+      "stage": "measured",
+      "position": 1,
+      "version": "original",
+      "seconds": 4.967602542,
+      "passed": 120,
+      "report": "trials/5-1-original.tap"
+    },
+    {
+      "pair": 5,
+      "stage": "measured",
+      "position": 2,
+      "version": "pruned",
+      "seconds": 4.112048958,
+      "passed": 96,
+      "report": "trials/5-2-pruned.tap"
+    },
+    {
+      "pair": 6,
+      "stage": "measured",
+      "position": 1,
+      "version": "pruned",
+      "seconds": 4.101912292,
+      "passed": 96,
+      "report": "trials/6-1-pruned.tap"
+    },
+    {
+      "pair": 6,
+      "stage": "measured",
+      "position": 2,
+      "version": "original",
+      "seconds": 4.996313875,
+      "passed": 120,
+      "report": "trials/6-2-original.tap"
+    },
+    {
+      "pair": 7,
+      "stage": "measured",
+      "position": 1,
+      "version": "original",
+      "seconds": 5.003320125,
+      "passed": 120,
+      "report": "trials/7-1-original.tap"
+    },
+    {
+      "pair": 7,
+      "stage": "measured",
+      "position": 2,
+      "version": "pruned",
+      "seconds": 4.14110575,
+      "passed": 96,
+      "report": "trials/7-2-pruned.tap"
+    },
+    {
+      "pair": 8,
+      "stage": "measured",
+      "position": 1,
+      "version": "pruned",
+      "seconds": 4.113687,
+      "passed": 96,
+      "report": "trials/8-1-pruned.tap"
+    },
+    {
+      "pair": 8,
+      "stage": "measured",
+      "position": 2,
+      "version": "original",
+      "seconds": 5.000542417,
+      "passed": 120,
+      "report": "trials/8-2-original.tap"
+    },
+    {
+      "pair": 9,
+      "stage": "measured",
+      "position": 1,
+      "version": "original",
+      "seconds": 5.150401917,
+      "passed": 120,
+      "report": "trials/9-1-original.tap"
+    },
+    {
+      "pair": 9,
+      "stage": "measured",
+      "position": 2,
+      "version": "pruned",
+      "seconds": 4.108488291,
+      "passed": 96,
+      "report": "trials/9-2-pruned.tap"
+    }
+  ],
+  "originalMedian": 5.001931271,
+  "prunedMedian": 4.112867979,
+  "secondsSaved": 0.8890632920000003,
+  "percentReduction": 17.77440040319179,
+  "pairedSecondsSaved": [
+    0.8683624170000002,
+    0.9654837500000006,
+    1.0501305840000006,
+    0.8555535839999999,
+    0.8944015830000005,
+    0.8622143749999998,
+    0.8868554170000005,
+    1.0419136260000004
+  ],
+  "pairsFaster": 8,
+  "excludedReason": "The first pair was excluded before the timing results were analyzed because an unrelated build stopped near the first warmup. Pair 9 repeated the same original-first order. The eight measured pairs retain four starts per version.",
+  "reportArchive": "timing-reports.zip"
+}

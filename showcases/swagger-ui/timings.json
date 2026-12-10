@@ -1,0 +1,52 @@
+{
+  "clock": "Playwright command wall time in seconds, with native servers already running",
+  "project": "chromium",
+  "workers": 1,
+  "retries": 0,
+  "originalPassedPerRun": 96,
+  "reducedPassedPerRun": 68,
+  "skippedPerRun": 2,
+  "rows": [
+    {
+      "pair": 1,
+      "order": [
+        "original",
+        "reduced"
+      ],
+      "original": 57.04236004099948,
+      "reduced": 42.27817262499593
+    },
+    {
+      "pair": 2,
+      "order": [
+        "reduced",
+        "original"
+      ],
+      "reduced": 42.440530499996385,
+      "original": 57.71687983299489
+    },
+    {
+      "pair": 3,
+      "order": [
+        "original",
+        "reduced"
+      ],
+      "original": 57.363629875006154,
+      "reduced": 42.28034183301497
+    },
+    {
+      "pair": 4,
+      "order": [
+        "reduced",
+        "original"
+      ],
+      "reduced": 41.9677787500259,
+      "original": 57.478264708974166
+    }
+  ],
+  "originalMedianSeconds": 57.42094729199016,
+  "reducedMedianSeconds": 42.27925722900545,
+  "secondsSavedByMedian": 15.141690062984708,
+  "percentChangeInMedians": 26.369627770137594,
+  "fasterPairs": 4
+}

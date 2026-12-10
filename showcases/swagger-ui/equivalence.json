@@ -1,0 +1,109 @@
+{
+  "before": {
+    "operationDeeplinkTestFactory": {
+      "cases": 7,
+      "assertions": [
+        "await expect(anchor).toHaveAttribute(\"href\", correctHref)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page.locator(`${elementToGet}.is-open`)).toBeAttached()",
+        "await expect(page.locator(`.opblock-tag-section.is-open`)).toHaveCount(1)",
+        "await expect(page.locator(`.opblock.is-open`)).toHaveCount(1)",
+        "await expect(page.locator(elementToGet)).toHaveId(correctElementId)"
+      ],
+      "actions": [
+        "await anchor.click()",
+        "await page.locator(elementToGet).click()",
+        "await page.reload()",
+        "const anchor = page.locator(elementToGet).locator(\"a\")"
+      ],
+      "navigations": [
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)",
+        "await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)",
+        "await page.goto(baseUrl)",
+        "await page.goto(baseUrl)",
+        "await page.goto(baseUrl)"
+      ]
+    },
+    "tagDeeplinkTestFactory": {
+      "cases": 6,
+      "assertions": [
+        "await expect(\n      page.locator(`${elementToGet}[data-is-open=\"true\"]`)\n    ).toBeAttached()",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page.locator(`.opblock-tag-section.is-open`)).toHaveCount(1)",
+        "await expect(page.locator(elementToGet)).toHaveId(correctElementId)",
+        "await expect(page.locator(elementToGet).locator(\"a\")).toHaveAttribute(\n      \"href\",\n      correctHref\n    )"
+      ],
+      "actions": [
+        "await page.locator(`[id=\"${correctElementId}\"]`).click()",
+        "await page.locator(elementToGet).click()",
+        "await page.reload()"
+      ],
+      "navigations": [
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)",
+        "await page.goto(baseUrl)",
+        "await page.goto(baseUrl)",
+        "await page.goto(baseUrl)"
+      ]
+    }
+  },
+  "after": {
+    "operationDeeplinkTestFactory": {
+      "cases": 5,
+      "assertions": [
+        "await expect(anchor).toHaveAttribute(\"href\", correctHref)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page.locator(`${elementToGet}.is-open`)).toBeAttached()",
+        "await expect(page.locator(`.opblock-tag-section.is-open`)).toHaveCount(1)",
+        "await expect(page.locator(`.opblock.is-open`)).toHaveCount(1)",
+        "await expect(page.locator(elementToGet)).toHaveId(correctElementId)"
+      ],
+      "actions": [
+        "await anchor.click()",
+        "await page.locator(elementToGet).click()",
+        "await page.reload()",
+        "const anchor = page.locator(elementToGet).locator(\"a\")"
+      ],
+      "navigations": [
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)",
+        "await page.goto(baseUrl)",
+        "await page.goto(baseUrl)"
+      ]
+    },
+    "tagDeeplinkTestFactory": {
+      "cases": 4,
+      "assertions": [
+        "await expect(\n      page.locator(`${elementToGet}[data-is-open=\"true\"]`)\n    ).toBeAttached()",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page).toHaveURL((url) => new URL(url).hash === correctFragment)",
+        "await expect(page.locator(`.opblock-tag-section.is-open`)).toHaveCount(1)",
+        "await expect(page.locator(elementToGet)).toHaveId(correctElementId)",
+        "await expect(page.locator(elementToGet).locator(\"a\")).toHaveAttribute(\n      \"href\",\n      correctHref\n    )"
+      ],
+      "actions": [
+        "await page.locator(`[id=\"${correctElementId}\"]`).click()",
+        "await page.locator(elementToGet).click()",
+        "await page.reload()"
+      ],
+      "navigations": [
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}${correctFragment}`)",
+        "await page.goto(`${baseUrl}&docExpansion=none${correctFragment}`)",
+        "await page.goto(baseUrl)"
+      ]
+    }
+  },
+  "source": "https://github.com/swagger-api/swagger-ui/blob/3ff8bf610f65834bae5df80c2d15c555b229314d/test/e2e-playwright/features/deep-linking.spec.ts",
+  "baselineDeclarations": 17,
+  "review": "The scanner indexed both factory declarations. Manual comparison identified the repeated renders."
+}

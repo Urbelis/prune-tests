@@ -1,0 +1,11 @@
+--- a/src/core/components/operation-tag.jsx
++++ b/src/core/components/operation-tag.jsx
+@@ -79,7 +79,7 @@
+         <DeepLink
+           enabled={deepLinking}
+           isShown={showTag}
+-          path={createDeepLinkPath(tag)}
++          path={createDeepLinkPath(tag) + "-changed"}
+           text={tag} />
+         {!tagDescription ? <small></small> :
+           <small>
