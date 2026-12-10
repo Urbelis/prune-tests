@@ -1,0 +1,367 @@
+diff --git a/test/help/__snapshots__/help.test.js.snap.devServer5.webpack5 b/test/help/__snapshots__/help.test.js.snap.devServer5.webpack5
+index 8a7700c..1d16b43 100644
+--- a/test/help/__snapshots__/help.test.js.snap.devServer5.webpack5
++++ b/test/help/__snapshots__/help.test.js.snap.devServer5.webpack5
+@@ -2613,66 +2613,6 @@ CLI documentation:      https://webpack.js.org/api/cli/
+ Made with ♥ by the webpack team"
+ `;
+ 
+-exports[`help should show help information using command syntax: stderr 1`] = `""`;
+-
+-exports[`help should show help information using command syntax: stdout 1`] = `
+-"
+-⬡ webpack
+-────────────────────────────────────────────────────────────────────────
+-The build tool for modern web applications.
+-
+-Usage: webpack [entries...] [options] | webpack [command] [options]
+-
+-Options
+-────────────────────────────────────────────────────────────────────────
+-  -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+-  --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+-  -m, --merge                            Merge two or more configurations using 'webpack-merge'.
+-  --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+-  --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
+-  --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
+-  --progress [value]                     Print compilation progress during build.
+-  -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
+-  --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
+-  --disable-interpret                    Disable interpret for loading the config file.
+-  -d, --devtool <value>                  A developer tool to enhance debugging (false | eval | [inline-|hidden-|eval-][nosources-][cheap-[module-]]source-map).
+-  --no-devtool                           Negative 'devtool' option.
+-  --entry <value...>                     A module that is loaded upon startup. Only the last one is exported.
+-  -e, --extends <value...>               Path to the configuration to be extended (only works when using webpack-cli).
+-  --mode <value>                         Enable production optimizations or development hints.
+-  --name <value>                         Name of the configuration. Used when loading multiple configurations.
+-  -o, --output-path <value>              The output directory as **absolute path** (required).
+-  --stats [value]                        Stats options object or preset name.
+-  -t, --target <value...>                Specific environment, runtime, or syntax. Environment to build for. An array of environments to build for all of them when possible.
+-  -w, --watch                            Enter watch mode, which rebuilds on file change.
+-  --watch-options-stdin                  Stop watching when stdin stream has ended.
+-
+-Global options
+-────────────────────────────────────────────────────────────────────────
+-  --color                                Enable colors on console.
+-  --no-color                             Disable colors on console.
+-  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  -h, --help [verbose]                   Display help for commands and options.
+-
+-Commands
+-────────────────────────────────────────────────────────────────────────
+-  build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
+-  complete [shell]                       Generate shell completion scripts.
+-  configtest|t [config-path]             Validate a webpack configuration.
+-  help|h [command] [option]              Display help for commands and options.
+-  info|i [options]                       Outputs information about your system.
+-  serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
+-  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  watch|w [entries...] [options]         Run webpack and watch for files changes.
+-
+-────────────────────────────────────────────────────────────────────────
+-ℹ Run 'webpack --help=verbose' to see all available commands and options.
+-
+-Webpack documentation:  https://webpack.js.org/
+-CLI documentation:      https://webpack.js.org/api/cli/
+-Made with ♥ by the webpack team"
+-`;
+-
+ exports[`help should show help information using the "--help" option with the "verbose" value #2: stderr 1`] = `""`;
+ 
+ exports[`help should show help information using the "--help" option with the "verbose" value #2: stdout 1`] = `
+@@ -2703,66 +2643,6 @@ CLI documentation:      https://webpack.js.org/api/cli/
+ Made with ♥ by the webpack team"
+ `;
+ 
+-exports[`help should show help information using the "--help" option: stderr 1`] = `""`;
+-
+-exports[`help should show help information using the "--help" option: stdout 1`] = `
+-"
+-⬡ webpack
+-────────────────────────────────────────────────────────────────────────
+-The build tool for modern web applications.
+-
+-Usage: webpack [entries...] [options] | webpack [command] [options]
+-
+-Options
+-────────────────────────────────────────────────────────────────────────
+-  -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+-  --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+-  -m, --merge                            Merge two or more configurations using 'webpack-merge'.
+-  --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+-  --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
+-  --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
+-  --progress [value]                     Print compilation progress during build.
+-  -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
+-  --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
+-  --disable-interpret                    Disable interpret for loading the config file.
+-  -d, --devtool <value>                  A developer tool to enhance debugging (false | eval | [inline-|hidden-|eval-][nosources-][cheap-[module-]]source-map).
+-  --no-devtool                           Negative 'devtool' option.
+-  --entry <value...>                     A module that is loaded upon startup. Only the last one is exported.
+-  -e, --extends <value...>               Path to the configuration to be extended (only works when using webpack-cli).
+-  --mode <value>                         Enable production optimizations or development hints.
+-  --name <value>                         Name of the configuration. Used when loading multiple configurations.
+-  -o, --output-path <value>              The output directory as **absolute path** (required).
+-  --stats [value]                        Stats options object or preset name.
+-  -t, --target <value...>                Specific environment, runtime, or syntax. Environment to build for. An array of environments to build for all of them when possible.
+-  -w, --watch                            Enter watch mode, which rebuilds on file change.
+-  --watch-options-stdin                  Stop watching when stdin stream has ended.
+-
+-Global options
+-────────────────────────────────────────────────────────────────────────
+-  --color                                Enable colors on console.
+-  --no-color                             Disable colors on console.
+-  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  -h, --help [verbose]                   Display help for commands and options.
+-
+-Commands
+-────────────────────────────────────────────────────────────────────────
+-  build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
+-  complete [shell]                       Generate shell completion scripts.
+-  configtest|t [config-path]             Validate a webpack configuration.
+-  help|h [command] [option]              Display help for commands and options.
+-  info|i [options]                       Outputs information about your system.
+-  serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
+-  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  watch|w [entries...] [options]         Run webpack and watch for files changes.
+-
+-────────────────────────────────────────────────────────────────────────
+-ℹ Run 'webpack --help=verbose' to see all available commands and options.
+-
+-Webpack documentation:  https://webpack.js.org/
+-CLI documentation:      https://webpack.js.org/api/cli/
+-Made with ♥ by the webpack team"
+-`;
+-
+ exports[`help should show help information using the "help --cache-type" option when using serve: stderr 1`] = `""`;
+ 
+ exports[`help should show help information using the "help --cache-type" option when using serve: stdout 1`] = `
+diff --git a/test/help/__snapshots__/help.test.js.snap.devServer6.webpack5 b/test/help/__snapshots__/help.test.js.snap.devServer6.webpack5
+index 67b12f9..1f026c4 100644
+--- a/test/help/__snapshots__/help.test.js.snap.devServer6.webpack5
++++ b/test/help/__snapshots__/help.test.js.snap.devServer6.webpack5
+@@ -2653,66 +2653,6 @@ CLI documentation:      https://webpack.js.org/api/cli/
+ Made with ♥ by the webpack team"
+ `;
+ 
+-exports[`help should show help information using command syntax: stderr 1`] = `""`;
+-
+-exports[`help should show help information using command syntax: stdout 1`] = `
+-"
+-⬡ webpack
+-────────────────────────────────────────────────────────────────────────
+-The build tool for modern web applications.
+-
+-Usage: webpack [entries...] [options] | webpack [command] [options]
+-
+-Options
+-────────────────────────────────────────────────────────────────────────
+-  -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+-  --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+-  -m, --merge                            Merge two or more configurations using 'webpack-merge'.
+-  --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+-  --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
+-  --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
+-  --progress [value]                     Print compilation progress during build.
+-  -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
+-  --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
+-  --disable-interpret                    Disable interpret for loading the config file.
+-  -d, --devtool <value>                  A developer tool to enhance debugging (false | eval | [inline-|hidden-|eval-][nosources-][cheap-[module-]]source-map).
+-  --no-devtool                           Negative 'devtool' option.
+-  --entry <value...>                     A module that is loaded upon startup. Only the last one is exported.
+-  -e, --extends <value...>               Path to the configuration to be extended (only works when using webpack-cli).
+-  --mode <value>                         Enable production optimizations or development hints.
+-  --name <value>                         Name of the configuration. Used when loading multiple configurations.
+-  -o, --output-path <value>              The output directory as **absolute path** (required).
+-  --stats [value]                        Stats options object or preset name.
+-  -t, --target <value...>                Specific environment, runtime, or syntax. Environment to build for. An array of environments to build for all of them when possible.
+-  -w, --watch                            Enter watch mode, which rebuilds on file change.
+-  --watch-options-stdin                  Stop watching when stdin stream has ended.
+-
+-Global options
+-────────────────────────────────────────────────────────────────────────
+-  --color                                Enable colors on console.
+-  --no-color                             Disable colors on console.
+-  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  -h, --help [verbose]                   Display help for commands and options.
+-
+-Commands
+-────────────────────────────────────────────────────────────────────────
+-  build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
+-  complete [shell]                       Generate shell completion scripts.
+-  configtest|t [config-path]             Validate a webpack configuration.
+-  help|h [command] [option]              Display help for commands and options.
+-  info|i [options]                       Outputs information about your system.
+-  serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
+-  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  watch|w [entries...] [options]         Run webpack and watch for files changes.
+-
+-────────────────────────────────────────────────────────────────────────
+-ℹ Run 'webpack --help=verbose' to see all available commands and options.
+-
+-Webpack documentation:  https://webpack.js.org/
+-CLI documentation:      https://webpack.js.org/api/cli/
+-Made with ♥ by the webpack team"
+-`;
+-
+ exports[`help should show help information using the "--help" option with the "verbose" value #2: stderr 1`] = `""`;
+ 
+ exports[`help should show help information using the "--help" option with the "verbose" value #2: stdout 1`] = `
+@@ -2743,66 +2683,6 @@ CLI documentation:      https://webpack.js.org/api/cli/
+ Made with ♥ by the webpack team"
+ `;
+ 
+-exports[`help should show help information using the "--help" option: stderr 1`] = `""`;
+-
+-exports[`help should show help information using the "--help" option: stdout 1`] = `
+-"
+-⬡ webpack
+-────────────────────────────────────────────────────────────────────────
+-The build tool for modern web applications.
+-
+-Usage: webpack [entries...] [options] | webpack [command] [options]
+-
+-Options
+-────────────────────────────────────────────────────────────────────────
+-  -c, --config <pathToConfigFile...>     Provide path to one or more webpack configuration files to process, e.g. "./webpack.config.js".
+-  --config-name <name...>                Name(s) of particular configuration(s) to use if configuration file exports an array of multiple configurations.
+-  -m, --merge                            Merge two or more configurations using 'webpack-merge'.
+-  --env <value...>                       Environment variables passed to the configuration when it is a function, e.g. "myvar" or "myvar=myval".
+-  --config-node-env <value>              Sets process.env.NODE_ENV to the specified value for access within the configuration.
+-  --analyze                              It invokes webpack-bundle-analyzer plugin to get bundle information.
+-  --progress [value]                     Print compilation progress during build.
+-  -j, --json [pathToJsonFile]            Prints result as JSON or store it in a file.
+-  --fail-on-warnings                     Stop webpack-cli process with non-zero exit code on warnings from webpack.
+-  --disable-interpret                    Disable interpret for loading the config file.
+-  -d, --devtool <value>                  A developer tool to enhance debugging (false | eval | [inline-|hidden-|eval-][nosources-][cheap-[module-]]source-map).
+-  --no-devtool                           Negative 'devtool' option.
+-  --entry <value...>                     A module that is loaded upon startup. Only the last one is exported.
+-  -e, --extends <value...>               Path to the configuration to be extended (only works when using webpack-cli).
+-  --mode <value>                         Enable production optimizations or development hints.
+-  --name <value>                         Name of the configuration. Used when loading multiple configurations.
+-  -o, --output-path <value>              The output directory as **absolute path** (required).
+-  --stats [value]                        Stats options object or preset name.
+-  -t, --target <value...>                Specific environment, runtime, or syntax. Environment to build for. An array of environments to build for all of them when possible.
+-  -w, --watch                            Enter watch mode, which rebuilds on file change.
+-  --watch-options-stdin                  Stop watching when stdin stream has ended.
+-
+-Global options
+-────────────────────────────────────────────────────────────────────────
+-  --color                                Enable colors on console.
+-  --no-color                             Disable colors on console.
+-  -v, --version                          Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  -h, --help [verbose]                   Display help for commands and options.
+-
+-Commands
+-────────────────────────────────────────────────────────────────────────
+-  build|bundle|b [entries...] [options]  Run webpack (default command, can be omitted).
+-  complete [shell]                       Generate shell completion scripts.
+-  configtest|t [config-path]             Validate a webpack configuration.
+-  help|h [command] [option]              Display help for commands and options.
+-  info|i [options]                       Outputs information about your system.
+-  serve|server|s [entries...] [options]  Run the webpack dev server and watch for source file changes while serving.
+-  version|v [options]                    Output the version number of 'webpack', 'webpack-cli' and 'webpack-dev-server' and other packages.
+-  watch|w [entries...] [options]         Run webpack and watch for files changes.
+-
+-────────────────────────────────────────────────────────────────────────
+-ℹ Run 'webpack --help=verbose' to see all available commands and options.
+-
+-Webpack documentation:  https://webpack.js.org/
+-CLI documentation:      https://webpack.js.org/api/cli/
+-Made with ♥ by the webpack team"
+-`;
+-
+ exports[`help should show help information using the "help --cache-type" option when using serve: stderr 1`] = `""`;
+ 
+ exports[`help should show help information using the "help --cache-type" option when using serve: stdout 1`] = `
+diff --git a/test/help/help.test.js b/test/help/help.test.js
+index 282f8de..088a1de 100644
+--- a/test/help/help.test.js
++++ b/test/help/help.test.js
+@@ -7,14 +7,6 @@ const { normalizeStderr, normalizeStdout, run } = require("../utils/test-utils")
+ const nodeOptions = [`--import=${pathToFileURL(path.resolve(__dirname, "./set-blocking.js"))}`];
+ 
+ describe("help", () => {
+-  it('should show help information using the "--help" option', async () => {
+-    const { exitCode, stderr, stdout } = await run(__dirname, ["--help"]);
+-
+-    expect(exitCode).toBe(0);
+-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
+-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+-  });
+-
+   it('should show help information using the "--help" option with the "verbose" value', async () => {
+     const { exitCode, stderr, stdout } = await run(__dirname, ["--help", "verbose"], {
+       nodeOptions,
+@@ -40,14 +32,6 @@ describe("help", () => {
+     ).toMatchSnapshot("stdout");
+   });
+ 
+-  it("should show help information using command syntax", async () => {
+-    const { exitCode, stderr, stdout } = await run(__dirname, ["help"]);
+-
+-    expect(exitCode).toBe(0);
+-    expect(normalizeStderr(stderr)).toMatchSnapshot("stderr");
+-    expect(normalizeStdout(stdout)).toMatchSnapshot("stdout");
+-  });
+-
+   it('should show the same information using the "--help" option and command syntax', async () => {
+     const {
+       exitCode: exitCodeFromOption,
+diff --git a/test/info/basic.test.js b/test/info/basic.test.js
+index 7756f81..dc79d03 100644
+--- a/test/info/basic.test.js
++++ b/test/info/basic.test.js
+@@ -2,18 +2,6 @@ const { join } = require("node:path");
+ const { cleanStderr, run } = require("../utils/test-utils");
+ 
+ describe("basic usage", () => {
+-  it("should work", async () => {
+-    const { exitCode, stdout, stderr } = await run(__dirname, ["info"]);
+-
+-    expect(exitCode).toBe(0);
+-    expect(cleanStderr(stderr)).toBeFalsy();
+-    expect(stdout).toContain("System:");
+-    expect(stdout).toContain("Node");
+-    expect(stdout).toContain("npm");
+-    expect(stdout).toContain("Yarn");
+-    expect(stdout).toContain("pnpm");
+-  });
+-
+   it("should work and gets more info in project root", async () => {
+     const { exitCode, stderr, stdout } = await run(join(__dirname, "../../"), ["info"]);
+ 
+diff --git a/test/version/basic.test.js b/test/version/basic.test.js
+index a89e129..c368c30 100644
+--- a/test/version/basic.test.js
++++ b/test/version/basic.test.js
+@@ -2,14 +2,6 @@ const { join } = require("node:path");
+ const { cleanStderr, run } = require("../utils/test-utils");
+ 
+ describe("basic usage", () => {
+-  it("should work", async () => {
+-    const { exitCode, stdout, stderr } = await run(join(__dirname, "../../"), ["version"]);
+-
+-    expect(exitCode).toBe(0);
+-    expect(cleanStderr(stderr)).toBeFalsy();
+-    expect(stdout).toContain("webpack");
+-  });
+-
+   it("should work with v alias", async () => {
+     const { exitCode, stdout, stderr } = await run(join(__dirname, "../../"), ["v"]);
+ 
+@@ -34,14 +26,6 @@ describe("basic usage", () => {
+     expect(stdout).toContain("webpack:");
+   });
+ 
+-  it("should work and gets more info in project root", async () => {
+-    const { exitCode, stderr, stdout } = await run(join(__dirname, "../../"), ["version"]);
+-
+-    expect(exitCode).toBe(0);
+-    expect(cleanStderr(stderr)).toBeFalsy();
+-    expect(stdout).toContain("webpack:");
+-  });
+-
+   it("shows an appropriate warning on supplying unknown args", async () => {
+     const { exitCode, stderr, stdout } = await run(join(__dirname, "../../"), [
+       "version",

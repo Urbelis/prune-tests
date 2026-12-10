@@ -1,0 +1,279 @@
+{
+  "package": "webpack-cli",
+  "sha": "7de630d80967e4a835b17fe5b899741c05451181",
+  "date": "2026-12-10",
+  "runner": "Upstream Jest 30.5.2, one worker; both healthy reports cover all six files.",
+  "baseline": {
+    "passed": 105,
+    "failed": 0,
+    "skippedByNameFilter": 0,
+    "reportsFile": "native-before.json",
+    "snapshotsMatched": 163,
+    "passedSuites": 6
+  },
+  "restoredAfterCut": {
+    "passed": 100,
+    "failed": 0,
+    "skippedByNameFilter": 0,
+    "reportsFile": "native-after.json",
+    "snapshotsMatched": 159,
+    "passedSuites": 6
+  },
+  "faults": [
+    {
+      "id": "help-option",
+      "change": "Drop the Usage line from --help only.",
+      "sourcePatch": "faults/help-option.patch",
+      "original": {
+        "passed": 1,
+        "failed": 2,
+        "skippedByNameFilter": 78,
+        "reportsFile": "before-help-option.json",
+        "cases": [
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show help information using the \"--help\" option",
+            "status": "failed",
+            "matcher": "toMatchSnapshot",
+            "assertionLine": 15
+          },
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show help information using command syntax",
+            "status": "passed"
+          },
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show the same information using the \"--help\" option and command syntax",
+            "status": "failed",
+            "matcher": "toBe",
+            "assertionLine": 67
+          }
+        ]
+      },
+      "pruned": {
+        "passed": 0,
+        "failed": 1,
+        "skippedByNameFilter": 78,
+        "reportsFile": "after-help-option.json",
+        "cases": [
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show the same information using the \"--help\" option and command syntax",
+            "status": "failed",
+            "matcher": "toBe",
+            "assertionLine": 51
+          }
+        ]
+      },
+      "pruneTestsMatcherCheck": {
+        "exit": 0,
+        "message": "The restored case passed. The fault case failed at the specified matcher and location."
+      }
+    },
+    {
+      "id": "help-command",
+      "change": "Drop the Usage line from the help command only.",
+      "sourcePatch": "faults/help-command.patch",
+      "original": {
+        "passed": 1,
+        "failed": 2,
+        "skippedByNameFilter": 78,
+        "reportsFile": "before-help-command.json",
+        "cases": [
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show help information using the \"--help\" option",
+            "status": "passed"
+          },
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show help information using command syntax",
+            "status": "failed",
+            "matcher": "toMatchSnapshot",
+            "assertionLine": 48
+          },
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show the same information using the \"--help\" option and command syntax",
+            "status": "failed",
+            "matcher": "toBe",
+            "assertionLine": 67
+          }
+        ]
+      },
+      "pruned": {
+        "passed": 0,
+        "failed": 1,
+        "skippedByNameFilter": 78,
+        "reportsFile": "after-help-command.json",
+        "cases": [
+          {
+            "suite": "test/help/help.test.js",
+            "name": "help should show the same information using the \"--help\" option and command syntax",
+            "status": "failed",
+            "matcher": "toBe",
+            "assertionLine": 51
+          }
+        ]
+      },
+      "pruneTestsMatcherCheck": {
+        "exit": 0,
+        "message": "The restored case passed. The fault case failed at the specified matcher and location."
+      }
+    },
+    {
+      "id": "version-output",
+      "change": "Omit the default package table from version output.",
+      "sourcePatch": "faults/version-output.patch",
+      "original": {
+        "passed": 1,
+        "failed": 2,
+        "skippedByNameFilter": 8,
+        "reportsFile": "before-version-output.json",
+        "cases": [
+          {
+            "suite": "test/version/basic.test.js",
+            "name": "basic usage should work",
+            "status": "passed"
+          },
+          {
+            "suite": "test/version/basic.test.js",
+            "name": "basic usage should work and gets more info in project root",
+            "status": "failed",
+            "matcher": "toContain",
+            "assertionLine": 42
+          },
+          {
+            "suite": "test/version/output.test.js",
+            "name": "'-o, --output <value>' usage gets info text by default",
+            "status": "failed",
+            "matcher": "toContain",
+            "assertionLine": 12
+          }
+        ]
+      },
+      "pruned": {
+        "passed": 0,
+        "failed": 1,
+        "skippedByNameFilter": 8,
+        "reportsFile": "after-version-output.json",
+        "cases": [
+          {
+            "suite": "test/version/output.test.js",
+            "name": "'-o, --output <value>' usage gets info text by default",
+            "status": "failed",
+            "matcher": "toContain",
+            "assertionLine": 12
+          }
+        ]
+      },
+      "pruneTestsMatcherCheck": {
+        "exit": 1,
+        "message": "check failed: failure has no native Jest matcher result with the specified name"
+      }
+    },
+    {
+      "id": "version-stream",
+      "change": "Send version output to stderr.",
+      "sourcePatch": "faults/version-stream.patch",
+      "original": {
+        "passed": 0,
+        "failed": 3,
+        "skippedByNameFilter": 8,
+        "reportsFile": "before-version-stream.json",
+        "cases": [
+          {
+            "suite": "test/version/basic.test.js",
+            "name": "basic usage should work",
+            "status": "failed",
+            "matcher": "toBeFalsy",
+            "assertionLine": 9
+          },
+          {
+            "suite": "test/version/basic.test.js",
+            "name": "basic usage should work and gets more info in project root",
+            "status": "failed",
+            "matcher": "toBeFalsy",
+            "assertionLine": 41
+          },
+          {
+            "suite": "test/version/output.test.js",
+            "name": "'-o, --output <value>' usage gets info text by default",
+            "status": "failed",
+            "matcher": "toBeFalsy",
+            "assertionLine": 11
+          }
+        ]
+      },
+      "pruned": {
+        "passed": 0,
+        "failed": 1,
+        "skippedByNameFilter": 8,
+        "reportsFile": "after-version-stream.json",
+        "cases": [
+          {
+            "suite": "test/version/output.test.js",
+            "name": "'-o, --output <value>' usage gets info text by default",
+            "status": "failed",
+            "matcher": "toBeFalsy",
+            "assertionLine": 11
+          }
+        ]
+      },
+      "pruneTestsMatcherCheck": {
+        "exit": 1,
+        "message": "check failed: failure has no native Jest matcher result with the specified name"
+      }
+    },
+    {
+      "id": "info-system",
+      "change": "Omit System details from the info report.",
+      "sourcePatch": "faults/info-system.patch",
+      "original": {
+        "passed": 0,
+        "failed": 2,
+        "skippedByNameFilter": 11,
+        "reportsFile": "before-info-system.json",
+        "cases": [
+          {
+            "suite": "test/info/output.test.js",
+            "name": "'-o, --output <value>' usage gets info text by default",
+            "status": "failed",
+            "matcher": "toContain",
+            "assertionLine": 11
+          },
+          {
+            "suite": "test/info/basic.test.js",
+            "name": "basic usage should work",
+            "status": "failed",
+            "matcher": "toContain",
+            "assertionLine": 10
+          }
+        ]
+      },
+      "pruned": {
+        "passed": 0,
+        "failed": 1,
+        "skippedByNameFilter": 11,
+        "reportsFile": "after-info-system.json",
+        "cases": [
+          {
+            "suite": "test/info/output.test.js",
+            "name": "'-o, --output <value>' usage gets info text by default",
+            "status": "failed",
+            "matcher": "toContain",
+            "assertionLine": 11
+          }
+        ]
+      },
+      "pruneTestsMatcherCheck": {
+        "exit": 1,
+        "message": "check failed: failure has no native Jest matcher result with the specified name"
+      }
+    }
+  ],
+  "cutPlanCheck": "Checked 5 planned cut(s) against 105 before and 100 after case(s).",
+  "archive": "jest-reports.zip",
+  "normalization": "Local checkout, evidence, and home path prefixes were replaced. Machine-specific values in the Binaries and Browsers sections were omitted from the two info fault reports. The reports retain their original case identities, statuses, failure diagnostics, source lines, and timings."
+}
