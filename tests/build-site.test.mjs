@@ -51,6 +51,9 @@ function rankedRows(html) {
     const project = summary.match(/<span class="lb-project">([^<]+)/)?.[1]
     const count = summary.match(/<b>(\d+)<\/b>/)?.[1]
     assert.ok(project && count, 'Show a visible project name and count in each summary.')
+    const rate = summary.match(/<span class="lb-rate">([\d.]+%|–)/)?.[1]
+    const visibleText = summary.replace(/<[^>]+>/g, ' ').trim().replace(/\s+/g, ' ')
+    assert.equal(visibleText, [project, count, rate].join(' '), 'Keep each row to its three column values.')
     return [project, Number(count)]
   })
 }
@@ -70,6 +73,8 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
     .map((item) => [item['data-project'], item.count])
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'))
   assert.deepEqual(rankedRows(output), expected)
+  const belowRows = scoreboard(output).split('</details>').at(-1).replace(/<[^>]+>/g, '').trim()
+  assert.equal(belowRows, '', 'Keep explanatory footnotes out of the populated chart.')
   for (const [id, name, count] of [
     ['vinted', 'Vinted', 406], ['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24],
     ['fastify', 'Fastify', 8], ['joi', 'Joi', 7], ['recharts', 'Recharts', 5],
