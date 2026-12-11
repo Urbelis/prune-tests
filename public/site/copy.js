@@ -42,16 +42,14 @@ for (const button of document.querySelectorAll('[data-copy-prompt]')) {
       return;
     }
 
-    if (manual) manual.hidden = true;
-    if (preview) preview.textContent = 'Paste into your agent';
-    button.dataset.copied = '';
-    label.textContent = 'Copied';
-    status.textContent = 'Prompt copied. Paste it into your coding agent.';
+    if (preview) {
+      manual.hidden = true;
+      preview.textContent = 'Paste into your agent';
+      label.textContent = 'Copied';
+      button.dataset.copied = '';
+    }
+    status.textContent = preview ? 'Prompt copied. Paste it into your coding agent.' : 'Copied.';
     clearTimeout(reset);
-    reset = setTimeout(() => {
-      clearTimeout(reset);
-      resetFeedback();
-      status.textContent = '';
-    }, 2700);
+    reset = setTimeout(resetFeedback, 2700);
   });
 }
