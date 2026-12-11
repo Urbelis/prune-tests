@@ -63,6 +63,9 @@ test('the landing page shows both test mixes before the animation loads', () => 
   const figure = html.match(/<figure\b[^>]*id="test-mix"[^>]*>([\s\S]*?)<\/figure>/)?.[1]
   assert.ok(figure)
   assert.doesNotMatch(figure, /<figcaption\b/)
+  const playback = figure.match(/<button\b[^>]*class="mix-playback"[^>]*>/)?.[0]
+  assert.ok(playback && playback.includes('aria-label="Pause animation"'))
+  assert.match(playback, /\bhidden\b/, 'Show the playback control only when the animation can run.')
   assert.match(figure, /<table\b[^>]*aria-label="Tests by level before and after"/)
   const headers = [...figure.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map(match => match[1])
   assert.deepEqual(headers, ['Test level', 'Before', 'After'])
