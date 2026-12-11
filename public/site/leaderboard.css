@@ -73,6 +73,7 @@
 .lb-entry[open] .lb-fill, .lb-row:has(.lb-radio:checked) .lb-fill { background: #245c47; }
 .lb-plot b { font: 600 .9rem/1 var(--mono); white-space: nowrap; }
 .lb-rate { color: #3e584a; font: 500 .84rem/1.2 var(--mono); }
+.lb-rate small { display: block; font-size: .73rem; }
 .lb-footnote { max-width: 42rem; margin: .95rem .85rem 0; color: #536557; font-size: .82rem; line-height: 1.47; }
 .lb-card { --pyr-kept: #b6d2b2; --pyr-cut: #efb877; padding: clamp(1.4rem, 2.45vw, 2.25rem); color: #f6f7eb; background: #183e33; border-radius: .55rem; }
 .lb-entry .lb-card { max-width: 42rem; margin: .25rem 0 .65rem; }
@@ -95,6 +96,23 @@
   padding: .35rem .05rem .42rem;
   border-bottom: 1px solid #698476;
 }
+.pyr-runtime {
+  width: min(100%, 7.8rem);
+  aspect-ratio: 1.65;
+  margin: .85rem auto .3rem;
+  background: var(--pyr-cut);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.pyr-runtime::after {
+  content: "";
+  display: block;
+  height: 100%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--pyr-kept);
+  transform: scale(var(--scale));
+  transform-origin: bottom center;
+}
+.lb-method + .lb-card-link { margin-top: .8rem; }
 .pyr-course { display: flex; justify-content: center; }
 .pyr-course i {
   display: block;
@@ -154,7 +172,7 @@
   .lb-footnote { margin: .7rem .3rem 0; }
 }
 @media (forced-colors: active) {
-  .pyr-course i, .pyr-legend i { forced-color-adjust: none; }
+  .pyr-runtime, .pyr-course i, .pyr-legend i { forced-color-adjust: none; }
   .lb-fill { background: CanvasText; forced-color-adjust: none; }
   .lb-entry[open] .lb-project, .lb-row:has(.lb-radio:checked) .lb-project { text-decoration: underline; }
 }

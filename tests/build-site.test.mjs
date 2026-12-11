@@ -64,20 +64,31 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
     return { ...attributes, count: Number(attributes['data-pruned']) }
   }).filter((item) => item.count > 0)
   const total = articles.reduce((sum, item) => sum + item.count, 0)
-  assert.ok(total >= 87)
+  assert.ok(total >= 493)
   assert.ok(output.includes(`<span id="pruned-count">${total}</span>`))
   const expected = articles.filter((item) => item.count >= 3)
     .map((item) => [item['data-project'], item.count])
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'en'))
   assert.deepEqual(rankedRows(output), expected)
   for (const [id, name, count] of [
-    ['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24],
+    ['vinted', 'Vinted', 406], ['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24],
     ['fastify', 'Fastify', 8], ['joi', 'Joi', 7], ['recharts', 'Recharts', 5],
     ['webpack-cli', 'webpack CLI', 5], ['ramda', 'Ramda', 4],
   ]) {
     assert.ok(expected.some(([project, cuts]) => project === name && cuts === count))
     assert.ok(scoreboard(output).includes(`href="${evidence}${id}"`))
   }
+})
+
+test('an indexed runtime uses its own suite name and scale without requiring suite counts', (t) => {
+  const example = article('example', 'Example', 50).replace('<article ',
+    '<article data-runtime-index="Jest" data-time-saved="19" data-pairs="4" ')
+  const board = scoreboard(builder(t)(page(example)))
+  assert.match(board, /50 tests pruned, 19 percent less median runtime for the full Jest suite/)
+  assert.match(board, /Before<\/span><b>100%<\/b>/)
+  assert.match(board, /After<\/span><b>81%<\/b>/)
+  assert.match(board, /--scale:0\.900000/)
+  assert.doesNotMatch(board, /Each tile is one test/)
 })
 
 test('each pyramid has one tile per passing test and highlights only the cuts', (t) => {
