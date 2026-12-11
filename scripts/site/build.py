@@ -129,7 +129,6 @@ def render_entry(case, scale, expanded):
     attrs = case.attributes
     name = escape(case.name)
     scope = escape(attrs.get("data-scope", ""))
-    breakdown = escape(attrs.get("data-cut-breakdown", ""))
     before = attrs.get("data-before")
     counts = ""
     if before is not None:
@@ -148,7 +147,7 @@ def render_entry(case, scale, expanded):
             raise ValueError("The percentage saved must be between 0 and 100.")
         if not suite or not re.fullmatch(r"[1-9][0-9]*", pairs):
             raise ValueError("Give the timed suite a name and a positive number of paired runs.")
-        rate = f'{percent}%<small>{suite}</small>'
+        rate = f"{percent}%"
         spoken_rate = f", {percent} percent less median runtime for the full {suite} suite"
         timing = f'''<p class="lb-timing"><strong>{percent}% less time</strong> for the full {suite} suite</p>
           <p class="lb-method">Median of {pairs} paired runs</p>'''
@@ -161,12 +160,10 @@ def render_entry(case, scale, expanded):
         timing = f'''<p class="lb-timing"><strong>{original} s → {pruned} s</strong></p>
           <p class="lb-method">Median of {pairs} paired local runs</p>'''
     scope_line = f'<p class="lb-scope">{scope}</p>' if scope else ""
-    detail = f'<small>{breakdown}</small>' if breakdown else ""
-    spoken_detail = f", {breakdown}" if breakdown else ""
     proof = f'<p class="lb-proof">{escape(attrs["data-proof"])}</p>' if attrs.get("data-proof") else ""
     return f'''<details class="lb-entry" name="ranked-projects"{" open" if expanded else ""}>
-        <summary class="lb-row lb-grid" aria-label="{name}, {case.cuts} tests pruned{spoken_detail}{spoken_rate}">
-          <span class="lb-project">{name}{detail}</span>
+        <summary class="lb-row lb-grid" aria-label="{name}, {case.cuts} tests pruned{spoken_rate}">
+          <span class="lb-project">{name}</span>
           <span class="lb-plot"><i class="lb-fill" style="width:{100 * case.cuts / scale:.4f}%"></i><b>{case.cuts}</b></span>
           <span class="lb-rate">{rate}</span>
         </summary>
@@ -186,14 +183,12 @@ def render_leaderboard(cases):
     if ranked:
         scale = ((ranked[0].cuts + 9) // 10) * 10
         rows = "\n      ".join(render_entry(case, scale, case is ranked[0]) for case in ranked)
-        missing = " A dash means no paired timing." if any("data-time-saved" not in case.attributes for case in ranked) else ""
         section = f'''<div class="lb-split">
     <div class="lb-chart">
       <div class="lb-chart-head lb-grid"><span>Project</span><span>Tests pruned</span><span>Median time saved</span></div>
       <div class="lb-projects" role="group" aria-label="Projects by tests pruned">
       {rows}
       </div>
-      <p class="lb-footnote">Minimum {MINIMUM_CUTS} cuts per project. Timings cover the tested files.{missing}</p>
     </div>
   </div>'''
     noun = "project" if len(ranked) == 1 else "projects"
