@@ -58,6 +58,15 @@ function rankedRows(html) {
   })
 }
 
+test('the homepage and README share the same first-scan prompt', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  const prompt = html.match(/<code id="install-prompt">([\s\S]+?)<\/code>/)?.[1]
+  assert.ok(prompt)
+  assert.match(prompt.split('\n')[0], /scan this repo/i, 'The one-line preview should tell readers what runs.')
+  assert.ok(readme.includes(['```text', prompt, '```'].join('\n')), 'Keep both onboarding prompts in sync.')
+})
+
 test('the landing page shows both test mixes before the animation loads', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   const figure = html.match(/<figure\b[^>]*id="test-mix"[^>]*>([\s\S]*?)<\/figure>/)?.[1]

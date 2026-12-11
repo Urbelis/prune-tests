@@ -541,8 +541,11 @@
         <h2 id="install-title">Get Prune Tests</h2>
         <p>Paste into Codex, Claude Code, or another agent that supports skills.</p>
         <div class="prompt-box">
-          <pre><code id="install-prompt">Install the Prune Tests skill from https://github.com/Urbelis/prune-tests
-Follow INSTALL.md and check that the scanner runs.</code></pre>
+          <pre><code id="install-prompt">Install Prune Tests and scan this repo for duplicate tests.
+Record the current Git root. Follow INSTALL.md at https://github.com/Urbelis/prune-tests to install the skill.
+Use the installed scanner to index the original Git root and query the candidates as described in SKILL.md.
+Review the strongest matches. Show both test names and file:line locations, what they both check, and which test could stay.
+If none look redundant, say so. Leave the tests unchanged.</code></pre>
           <div class="copy-controls">
             <button type="button" id="copy-prompt" data-copy-prompt hidden>Copy prompt</button>
             <span id="copy-status" role="status"></span>
