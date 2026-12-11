@@ -411,6 +411,7 @@ function candidate(row) {
       abbreviated: true, pattern: evidence.pattern,
       higherLine: evidence.higherLine, lowerLine: evidence.lowerLine,
       setupLine: evidence.setupLine, assertionLine: evidence.assertionLine,
+      ...(evidence.scope ? { scope: evidence.scope, assertion: evidence.assertion } : {}),
       ...(evidence.trace ? { trace: evidence.trace } : {}),
     }
     return {

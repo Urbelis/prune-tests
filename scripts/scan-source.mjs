@@ -319,6 +319,7 @@ export function parseSource(filename, text, deadline) {
       variedCalls,
       layerReviews: fn && !inactive && eager ? layerReviews(fn, layerBindings, expectations, tests, source) : [],
       interactions,
+      placement: fn && !inactive && eager ? { registration: node, fn } : undefined,
       layerFacts: fn && !inactive && eager && !parameterized ? layerFacts(fn, layerBindings, expectations, tests, source) : [],
       navigation: fn && !inactive && eager ? navigationFacts(fn.body, expectations, tests, source) : undefined,
     })
