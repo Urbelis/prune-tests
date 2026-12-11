@@ -2,7 +2,8 @@ import re
 from dataclasses import dataclass
 from html import escape
 from html.parser import HTMLParser
-from math import isqrt, sqrt
+from itertools import islice
+from math import isqrt
 from pathlib import Path
 from shutil import copyfile
 from textwrap import indent
@@ -75,51 +76,50 @@ def pyramid_rows(count):
     return [width + (width > height - extra) for width in range(1, height + 1)]
 
 
-def pyramid_column(label, count, rows, kept_rows):
+def pyramid_tiles(count, unit, cut=False):
+    full, remainder = divmod(count, unit)
+    kind = ' class="pyr-cut"' if cut else ""
+    tiles = [f'<i{kind}></i>'] * full
+    if remainder:
+        hidden = 100 * (unit - remainder) / unit
+        tiles.append(f'<i{kind} style="clip-path:inset(0 {hidden:g}% 0 0)"></i>')
+    return tiles
+
+
+def pyramid_column(label, count, rows, kept_rows, kept_tiles, cut_tiles=()):
     courses = []
+    retained, removed = iter(kept_tiles), iter(cut_tiles)
     for width, kept in zip(rows, kept_rows, strict=True):
         left = (width - kept) // 2
-        cut = '<i class="pyr-cut"></i>'
-        tiles = cut * left + '<i></i>' * kept + cut * (width - kept - left)
-        courses.append(f'<div class="pyr-course">{tiles}</div>')
+        tiles = [*islice(removed, left), *islice(retained, kept), *islice(removed, width - kept - left)]
+        courses.append(f'<div class="pyr-course">{"".join(tiles)}</div>')
     return f'''<div class="pyr-column">
             <div class="pyr-stack" aria-hidden="true">{"".join(courses)}</div>
-            <div class="pyr-caption"><span>{label}</span><b>{count}</b></div>
+            <div class="pyr-caption"><span>{label}</span><b>{count:,}</b></div>
           </div>'''
 
 
-def render_pyramids(name, before, cuts):
+def render_pyramids(name, before, cuts, scope):
     after = before - cuts
-    original = pyramid_rows(before)
-    remaining = pyramid_rows(after)
+    unit = 1
+    while before > 500 * unit:
+        unit *= 5
+    kept_tiles = pyramid_tiles(after, unit)
+    cut_tiles = pyramid_tiles(cuts, unit, cut=True)
+    original = pyramid_rows(len(kept_tiles) + len(cut_tiles))
+    remaining = pyramid_rows(len(kept_tiles))
     # Align retained rows with the base of the original stack.
     aligned = [0] * (len(original) - len(remaining)) + remaining
-    return f'''<figure class="pyr-pair" role="img" aria-label="{name}: {before} passing tests before, {after} after. Each tile is one test. {cuts} pruned.">
+    unit_label = "Each tile is one test." if unit == 1 else f"Each full tile is {unit} tests."
+    legend_unit = f" · {unit} tests per full tile" if unit > 1 else ""
+    subject = f"{name}, {scope}" if scope else name
+    return f'''<figure class="pyr-pair" role="img" aria-label="{subject}. {before:,} tests before, {after:,} after. {unit_label} {cuts} pruned.">
           <div class="pyr-drawing" style="--max-columns:{original[-1]}">
-            {pyramid_column("Before", before, original, aligned)}
+            {pyramid_column("Before", before, original, aligned, kept_tiles, cut_tiles)}
             <span class="pyr-arrow" aria-hidden="true">→</span>
-            {pyramid_column("After", after, remaining, remaining)}
+            {pyramid_column("After", after, remaining, remaining, kept_tiles)}
           </div>
-          <figcaption class="pyr-legend"><i aria-hidden="true"></i>{cuts} tests pruned</figcaption>
-        </figure>'''
-
-
-def render_runtime_pyramids(suite, percent):
-    remaining = 100 - float(percent)
-    if not 0 <= remaining <= 100:
-        raise ValueError("The runtime saving must be between 0 and 100 percent.")
-    columns = []
-    for label, share in (("Before", 100), ("After", remaining)):
-        # Scale both dimensions so the triangle's area represents relative runtime.
-        columns.append(f'''<div class="pyr-column">
-          <div class="pyr-runtime" style="--scale:{sqrt(share / 100):.6f}"></div>
-          <div class="pyr-caption"><span>{label}</span><b>{share:g}%</b></div>
-        </div>''')
-    return f'''<figure class="pyr-pair" role="img" aria-label="Full {suite} runtime: {remaining:g}% of the original after pruning.">
-          <figcaption class="lb-scope">Full {suite} runtime</figcaption>
-          <div class="pyr-drawing" aria-hidden="true">
-            {columns[0]}<span class="pyr-arrow">→</span>{columns[1]}
-          </div>
+          <figcaption class="pyr-legend"><i aria-hidden="true"></i>{cuts} tests pruned{legend_unit}</figcaption>
         </figure>'''
 
 
@@ -128,26 +128,30 @@ def render_entry(case, scale, expanded):
         raise ValueError(f'Give ranked case "{case.attributes["id"]}" a data-project name and a link to its public report.')
     attrs = case.attributes
     name = escape(case.name)
+    scope = escape(attrs.get("data-scope", ""))
+    breakdown = escape(attrs.get("data-cut-breakdown", ""))
     before = attrs.get("data-before")
     counts = ""
     if before is not None:
         if not before.isdecimal() or int(before) < case.cuts:
             raise ValueError(f'Set data-before on "{case.name}" to the original number of tests.')
-        counts = render_pyramids(name, int(before), case.cuts)
+        counts = render_pyramids(name, int(before), case.cuts, scope)
     rate = "–"
     timing = ""
     spoken_rate = ", no paired timing"
     timing_fields = ["data-" + field for field in ("time-saved", "time-before", "time-after", "pairs")]
-    if "data-runtime-index" in attrs:
-        suite = escape(attrs["data-runtime-index"])
+    if "data-timed-suite" in attrs:
+        suite = escape(attrs["data-timed-suite"])
         percent = attrs.get("data-time-saved", "")
         pairs = attrs.get("data-pairs", "")
-        if not suite or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", percent) or not re.fullmatch(r"[1-9][0-9]*", pairs):
-            raise ValueError("An indexed runtime needs a suite, percentage saved, and paired run count.")
-        counts = render_runtime_pyramids(suite, percent)
+        if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", percent) or float(percent) > 100:
+            raise ValueError("The percentage saved must be between 0 and 100.")
+        if not suite or not re.fullmatch(r"[1-9][0-9]*", pairs):
+            raise ValueError("Give the timed suite a name and a positive number of paired runs.")
         rate = f'{percent}%<small>{suite}</small>'
         spoken_rate = f", {percent} percent less median runtime for the full {suite} suite"
-        timing = f'<p class="lb-method">Median of {pairs} paired runs</p>'
+        timing = f'''<p class="lb-timing"><strong>{percent}% less time</strong> for the full {suite} suite</p>
+          <p class="lb-method">Median of {pairs} paired runs</p>'''
     elif any(field in attrs for field in timing_fields):
         if not all(attrs.get(field) for field in timing_fields):
             raise ValueError(f'Include the median times, percentage saved, and number of pairs for "{case.name}".')
@@ -156,16 +160,18 @@ def render_entry(case, scale, expanded):
         spoken_rate = f", {percent} percent less median runtime"
         timing = f'''<p class="lb-timing"><strong>{original} s → {pruned} s</strong></p>
           <p class="lb-method">Median of {pairs} paired local runs</p>'''
-    scope = f'<p class="lb-scope">{escape(attrs["data-scope"])}</p>' if attrs.get("data-scope") else ""
+    scope_line = f'<p class="lb-scope">{scope}</p>' if scope else ""
+    detail = f'<small>{breakdown}</small>' if breakdown else ""
+    spoken_detail = f", {breakdown}" if breakdown else ""
     proof = f'<p class="lb-proof">{escape(attrs["data-proof"])}</p>' if attrs.get("data-proof") else ""
     return f'''<details class="lb-entry" name="ranked-projects"{" open" if expanded else ""}>
-        <summary class="lb-row lb-grid" aria-label="{name}, {case.cuts} tests pruned{spoken_rate}">
-          <span class="lb-project">{name}</span>
+        <summary class="lb-row lb-grid" aria-label="{name}, {case.cuts} tests pruned{spoken_detail}{spoken_rate}">
+          <span class="lb-project">{name}{detail}</span>
           <span class="lb-plot"><i class="lb-fill" style="width:{100 * case.cuts / scale:.4f}%"></i><b>{case.cuts}</b></span>
           <span class="lb-rate">{rate}</span>
         </summary>
         <aside class="lb-card" id="score-{escape(attrs["id"])}" aria-label="{name} case study">
-          <h3>{name}</h3>{scope}
+          <h3>{name}</h3>{scope_line}
           {counts}
           {timing}
           {proof}
