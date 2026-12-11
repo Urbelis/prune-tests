@@ -12,6 +12,13 @@ export function property(node, key) {
   if (entry && ts.isShorthandPropertyAssignment(entry) && !entry.objectAssignmentInitializer) return entry.name
 }
 export const renderId = node => literal(attr(node, 'testId') ?? attr(node, 'data-testid'))
+export function idTemplate(node) {
+  const expression = attr(node, 'testId') ?? attr(node, 'data-testid')
+  if (!expression || !ts.isTemplateExpression(expression) || expression.templateSpans.length !== 1) return
+  const [span] = expression.templateSpans
+  if (!expression.head.text && !span.literal.text) return
+  return { prefix: expression.head.text, suffix: span.literal.text, input: span.expression }
+}
 export const ref = node => {
   const source = node.getSourceFile()
   return { path: source.fileName, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1 }
@@ -37,8 +44,9 @@ export function callOf(node) {
 
 /** @param {(value: ts.Expression | undefined) => unknown} [evaluate]
  * @param {(value: ts.Expression | undefined) => boolean} [synchronous]
+ * @param {(left: ts.Expression | undefined, right: ts.Expression | undefined) => boolean} [sameDestination]
  */
-export function executed(node, isStep, visit, evaluate = () => undefined, synchronous = () => false) {
+export function executed(node, isStep, visit, evaluate = () => undefined, synchronous = () => false, sameDestination = () => true) {
   // Only visit operations whose promise is awaited or returned by this scope.
   for (const statement of body(node)) {
     if (ts.isIfStatement(statement)) {
@@ -46,7 +54,7 @@ export function executed(node, isStep, visit, evaluate = () => undefined, synchr
       if (typeof test === 'boolean') {
         const branch = test ? statement.thenStatement : statement.elseStatement
         if (branch) {
-          const quit = executed({ body: branch }, isStep, visit, evaluate, synchronous)
+          const quit = executed({ body: branch }, isStep, visit, evaluate, synchronous, sameDestination)
           if (quit) return true
         }
         continue
@@ -58,7 +66,8 @@ export function executed(node, isStep, visit, evaluate = () => undefined, synchr
         return expression && ts.isAwaitExpression(expression) ? callOf(expression.expression) : undefined
       })
       const [first, second] = branches
-      if (first?.name === 'goto' && second?.name === 'goto' && first.owner?.getText() === second.owner?.getText()) visit(first)
+      if (first?.name === 'goto' && second?.name === 'goto' && first.owner?.getText() === second.owner?.getText() &&
+          sameDestination(first.args[0], second.args[0])) visit(first)
       continue
     }
     const expression = ts.isExpressionStatement(statement) || ts.isReturnStatement(statement)
@@ -72,7 +81,7 @@ export function executed(node, isStep, visit, evaluate = () => undefined, synchr
       if (!call) continue
       if (isStep(call)) {
         const step = callable(call.args[1])
-        if (step) executed(step, isStep, visit, evaluate, synchronous)
+        if (step) executed(step, isStep, visit, evaluate, synchronous, sameDestination)
       } else visit(call)
     }
     if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement)) return true
@@ -80,7 +89,7 @@ export function executed(node, isStep, visit, evaluate = () => undefined, synchr
 }
 
 export function browserSource(read, resolve, guard, importers = () => []) {
-  const sources = new Map(), bindings = new WeakMap(), selectors = new Map()
+  const sources = new Map(), bindings = new WeakMap(), selectors = new Map(), templates = new Map()
   function source(path) {
     if (sources.has(path)) return sources.get(path)
     guard()
@@ -100,7 +109,8 @@ export function browserSource(read, resolve, guard, importers = () => []) {
     for (const statement of ast.statements) {
       const exported = statement.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)
       const isDefault = statement.modifiers?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword)
-      if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) {
+      if (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) ||
+          ts.isEnumDeclaration(statement) && !statement.modifiers?.some(m => m.kind === ts.SyntaxKind.DeclareKeyword)) {
         const name = identifier(statement.name)
         if (name) values.set(name, statement)
         if (exported) exports.set(isDefault ? 'default' : name, statement)
@@ -154,7 +164,10 @@ export function browserSource(read, resolve, guard, importers = () => []) {
     if (!node || depth <= 0) return
     if (ts.isPropertyAccessExpression(node)) {
       if (!followProperty) return node
-      const field = property(value(node.expression, depth - 1), node.name.text)
+      const owner = value(node.expression, depth - 1)
+      const field = owner && ts.isEnumDeclaration(owner)
+        ? owner.members.find(member => (identifier(member.name) ?? literal(member.name)) === node.name.text)?.initializer
+        : property(owner, node.name.text)
       return field && value(field, depth - 1)
     }
     if (!ts.isIdentifier(node)) return node
@@ -252,14 +265,24 @@ export function browserSource(read, resolve, guard, importers = () => []) {
     if (!/\.[jt]sx$/i.test(ast.fileName) || !/(?:testId|data-testid)\s*=/.test(ast.text)) return
     for (const tag of within(ast, jsxTag)) {
       const id = renderId(tag)
-      if (typeof id !== 'string') continue
-      if (!selectors.has(id)) selectors.set(id, [])
-      selectors.get(id).push(ref(tag))
+      const template = typeof id !== 'string' && idTemplate(tag)
+      if (typeof id !== 'string' && !template) continue
+      const entries = template ? templates : selectors
+      const key = template ? JSON.stringify([template.prefix, template.suffix]) : id
+      if (!entries.has(key)) entries.set(key, [])
+      entries.get(key).push(ref(tag))
     }
   }
   function renderedElements(id) {
     return (selectors.get(id) ?? []).flatMap(location =>
       within(source(location.path), jsxTag).filter(node => renderId(node) === id && ref(node).line === location.line))
   }
-  return { source, value, fixtureClasses, renderIds, selectors, renderedElements, jsxCallers, isExpect }
+  function renderedTemplates(prefix, suffix) {
+    return (templates.get(JSON.stringify([prefix, suffix])) ?? []).flatMap(location =>
+      within(source(location.path), jsxTag).filter(node => {
+        const template = idTemplate(node)
+        return template?.prefix === prefix && template.suffix === suffix && ref(node).line === location.line
+      }))
+  }
+  return { source, value, fixtureClasses, renderIds, selectors, renderedElements, renderedTemplates, jsxCallers, isExpect }
 }

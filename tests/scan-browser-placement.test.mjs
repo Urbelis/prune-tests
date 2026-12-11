@@ -114,6 +114,89 @@ test('retains the independent SDK observation and counts imported case inputs', 
     assert.deepEqual(reviews({ 'events.spec.ts': eventTest }, { 'report.ts': source, 'variants.ts': variants }), [])
 })
 
+const variantReport = `import { expect, scenario } from './fixture'
+import { Status } from './values'
+export default class Report {
+  private readonly low = this.page.getByTestId('cost-band-low-value')
+  private readonly high = this.page.getByTestId('cost-band-high-value')
+  private readonly labels = { [Status.Low]: this.low, [Status.High]: this.high }
+  constructor(private readonly page) {}
+  async open() { await this.page.goto('/reports') }
+  async compare(user) {
+    if (typeof user === 'number') { await this.page.goto(\`/comparison/\${user}\`) }
+    else { await this.page.goto(\`/comparison/\${user.id}\`) }
+  }
+  async shows(band) {
+    await scenario.step('cost band', async () => {
+      await expect(this.labels[band]!).toBeVisible()
+    })
+  }
+}`
+const variantSpec = `import { scenario as test } from './fixture'
+import { Status } from './values'
+const examples = [{ band: Status.Low }, { band: Status.High }]
+examples.forEach(row => {
+  const { band: value } = row
+  test(\`renders cost band \${value}\`, async ({ report, page }) => {
+    await seedReport(value)
+    await report.open()
+    await report.shows(value)
+    await report.compare(user)
+    await report.shows(value)
+  })
+})`
+const variantSources = {
+  'values.ts': "export { Status } from './enums'",
+  'enums.ts': "export enum Status { Low = 'low', High = 'high' }",
+  'report.ts': variantReport,
+  'Band.tsx': 'export default function Band({ cost, compact }) { return <span data-testid={`cost-band-${cost.band}-value`}>{cost.title}</span> }',
+  'Reports.tsx': "import Band from './Band'; export const Reports = ({ invoice }) => <Band cost={invoice} compact />",
+  'Comparison.tsx': "import Band from './Band'; export const Comparison = ({ invoice }) => <Band cost={invoice} compact={false} />",
+}
+
+test('cites both visibility checks for every resolved input in a shared renderer', () => {
+  const [row] = reviews({ 'variant.spec.ts': variantSpec }, variantSources)
+  assert.equal(row.evidence.pattern, 'repeated-variant-render')
+  assert.deepEqual(row.evidence.variants, ['low', 'high'])
+  assert.equal(row.evidence.caseInput, 'band')
+  assert.equal(row.evidence.rendererInput, 'cost.band')
+  assert.deepEqual(row.evidence.contexts.map(context => [context.prop, context.value]).sort(), [['compact', false], ['compact', true]])
+  assert.deepEqual(row.evidence.variantAssertions.map(({ variant, assertions }) =>
+    [variant, assertions.map(assertion => [assertion.line, assertion.selector.label])]), [
+    ['low', [[9, 'cost-band-low-value'], [11, 'cost-band-low-value']]],
+    ['high', [[9, 'cost-band-high-value'], [11, 'cost-band-high-value']]],
+  ])
+  assert.equal(row.toLayer, 'component')
+  assert.equal(row.reviewOnly, true)
+  const inline = variantSpec.replace('forEach(row => {\n  const { band: value } = row', 'forEach(({ band: value }) => {')
+  assert.equal(reviews({ 'variant.spec.ts': inline }, variantSources)[0].evidence.pattern, 'repeated-variant-render')
+})
+
+test('requires a complete variant trace and leaves separate browser journeys alone', () => {
+  for (const spec of [
+    variantSpec.replace('band: Status.High', 'band: nextBand()'),
+    variantSpec.replace('band: Status.High', 'band: Status.Low'),
+    variantSpec.replace('band: Status.High', 'band: Status.High, ...override'),
+    variantSpec.replace('await report.compare(user)', 'await report.open()'),
+    variantSpec.replace('await report.compare(user)', 'await report.compare(user); await page.goBack()'),
+    variantSpec.replace('await report.compare(user)', 'await page.getByRole(role).click(); await report.compare(user)'),
+    variantSpec.replace('await report.compare(user)', "await page.goto('/comparison')"),
+  ]) assert.deepEqual(reviews({ 'variant.spec.ts': spec }, variantSources), [])
+  for (const overrides of [
+    { 'enums.ts': "export enum Status { Low = 'low', High = 'missing' }",
+      'report.ts': variantReport.replace('[Status.High]', 'high') },
+    { 'report.ts': variantReport.replace('[Status.High]: this.high', '[unknown]: this.high, [Status.High]: this.high') },
+    { 'report.ts': variantReport.replace('this.labels[band]!', 'this.labels[band]!.filter({ hasText: user })') },
+    { 'report.ts': variantReport.replaceAll('/comparison/', '/reports?user=') },
+    { 'report.ts': variantReport.replace('/comparison/\${user.id}', '/elsewhere/\${user.id}') },
+    { 'Comparison.tsx': '' },
+    { 'Comparison.tsx': variantSources['Comparison.tsx'].replace('{false}', '{true}') },
+    { 'Band.tsx': variantSources['Band.tsx'].replace('cost.band', 'unknown.band') },
+    { 'Other.tsx': variantSources['Band.tsx'] },
+    { 'Other.tsx': 'export default function Other() { return <span data-testid="cost-band-low-value" /> }' },
+  ]) assert.deepEqual(reviews({ 'variant.spec.ts': variantSpec }, { ...variantSources, ...overrides }), [])
+})
+
 const field = `import { NUMBER } from './rules'
 export default function Field({ issue, setIssue }) {
   const failure = value => {

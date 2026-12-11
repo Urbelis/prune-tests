@@ -212,7 +212,7 @@ For other languages or custom test discovery, use complete runner inventories wi
 
 ### Browser assertions that can move
 
-A `layer-review` finding can point to an assertion inside a Playwright scenario. The scanner can follow tracked fixture helpers to mocked responses. It can trace a click to local render state, or tie a request-count check to a controlled network failure. It also checks rendered links, repeated hover checks, validation paths, and SDK event counts. Read the cited source and preserve the browser behavior that the focused test cannot exercise.
+A `layer-review` finding can point to an assertion inside a Playwright scenario. The scanner can follow tracked fixture helpers to mocked responses. It can trace a click to local render state, or tie a request-count check to a controlled network failure. It can also match repeated visibility checks for each case in a table to a shared React component used on two surfaces. Other findings cover rendered links, repeated hover checks, validation paths, and SDK event counts. Read the cited source and preserve the browser behavior that the focused test cannot exercise.
 
 ### Test quality warnings
 
