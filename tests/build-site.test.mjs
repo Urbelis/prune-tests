@@ -58,6 +58,20 @@ function rankedRows(html) {
   })
 }
 
+test('the landing page shows both test mixes before the animation loads', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+  const figure = html.match(/<figure\b[^>]*id="test-mix"[^>]*>([\s\S]*?)<\/figure>/)?.[1]
+  assert.ok(figure)
+  assert.doesNotMatch(figure, /<figcaption\b/)
+  assert.match(figure, /<table\b[^>]*aria-label="Tests by level before and after"/)
+  const headers = [...figure.matchAll(/<th scope="col"[^>]*>([^<]+)<\/th>/g)].map(match => match[1])
+  assert.deepEqual(headers, ['Test level', 'Before', 'After'])
+  const levels = [...figure.matchAll(/<th scope="row">([^<]+)<\/th>\s*<td>(\d+)<\/td>\s*<td>(\d+)<\/td>/g)]
+  assert.deepEqual(levels.map(([, label, before, after]) => [label, Number(before), Number(after)]), [
+    ['End-to-end', 24, 4], ['Integration', 8, 19], ['Unit', 12, 23],
+  ])
+})
+
 test('the checked-in homepage contains its ranking, count, and evidence links before JavaScript runs', (t) => {
   const source = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   const output = builder(t)(source)
