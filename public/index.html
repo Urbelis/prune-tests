@@ -36,7 +36,21 @@
         <h1 id="headline">Make your test suites faster and more reliable</h1>
         <p>Swagger UI’s deep-linking tests took <strong>26.4% less time</strong> and still caught all seven bugs we tried.</p>
         <div class="hero-actions">
-          <a class="button" href="#install">Start pruning</a>
+          <div class="hero-prompt-box">
+            <button type="button" class="hero-prompt" data-copy-prompt aria-label="Copy prompt" hidden>
+              <code class="prompt-preview" aria-hidden="true"></code>
+              <span class="prompt-action">
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="7" y="7" width="10" height="10" rx="2"/>
+                  <path d="M12.5 4.5v-.25A1.25 1.25 0 0 0 11.25 3h-7A1.25 1.25 0 0 0 3 4.25v7a1.25 1.25 0 0 0 1.25 1.25h.25"/>
+                </svg>
+                <span class="copy-label">Copy prompt</span>
+              </span>
+            </button>
+            <noscript><a class="text-link" href="#install">View setup prompt</a></noscript>
+            <span class="hero-copy-status" role="status"></span>
+            <pre class="manual-prompt" tabindex="0" aria-label="Full setup prompt" hidden></pre>
+          </div>
           <a class="text-link" href="#showcase"><span id="pruned-count">493</span> tests pruned overall</a>
         </div>
       </div>
@@ -530,7 +544,7 @@
           <pre><code id="install-prompt">Install the Prune Tests skill from https://github.com/Urbelis/prune-tests
 Follow INSTALL.md and check that the scanner runs.</code></pre>
           <div class="copy-controls">
-            <button type="button" id="copy-prompt" hidden>Copy prompt</button>
+            <button type="button" id="copy-prompt" data-copy-prompt hidden>Copy prompt</button>
             <span id="copy-status" role="status"></span>
           </div>
         </div>
