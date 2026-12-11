@@ -2,14 +2,6 @@ import ts from 'typescript'
 import { attr, identifier, jsxTag, literal } from './trace-client-jsx.mjs'
 import { body, callable, callOf, ref, within } from './scan-browser-source.mjs'
 
-function renders(graph, id) {
-  return (graph.selectors.get(id) ?? []).flatMap(location => {
-    const source = graph.source(location.path)
-    return within(source, jsxTag).filter(node => ref(node).line === location.line &&
-      literal(attr(node, 'testId') ?? attr(node, 'data-testid')) === id)
-  })
-}
-
 // Interpret only a fixed, anchored digit range. Do not execute a repository regex.
 function digitRange(node, value) {
   if (!node || !ts.isRegularExpressionLiteral(node)) return
@@ -51,7 +43,7 @@ export function traceBrowserValidation(graph, fill, click, assertion) {
   if (typeof fill.value !== 'string' || fill.subject.kind !== 'getByTestId' || click.subject.kind !== 'getByTestId' ||
     assertion.subject.kind !== 'locator' || !assertion.subject.label.includes(`[data-testid="${fieldId}"]`) ||
     !/\bvalidation\b/.test(assertion.subject.label)) return
-  let buttons = renders(graph, click.subject.label)
+  let buttons = graph.renderedElements(click.subject.label)
   const fixture = click.fixture === fill.fixture && click.fixture?.replace(/(?:Page|Screen|View)$/, '')
     .replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
   const useScope = buttons.length > 1 && fixture
@@ -61,7 +53,7 @@ export function traceBrowserValidation(graph, fill, click, assertion) {
   const view = enclosing(submit)
   if (!submit || !view) return
   const components = new Map(within(view.body, jsxTag).map(tag => [graph.value(tag.tagName), tag]))
-  const fields = renders(graph, fieldId).map(input => ({ input, field: enclosing(input) }))
+  const fields = graph.renderedElements(fieldId).map(input => ({ input, field: enclosing(input) }))
     .filter(({ input, field }) => field && components.has(field) && attr(input, 'validation'))
   if (fields.length !== 1) return
   const [{ input, field }] = fields

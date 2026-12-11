@@ -132,33 +132,11 @@ test('packs sheets', async ({ packing }) => {
   await packing.preview.assertDimensions(LENGTH * 3, 10);
 });`
 
-test('two changed arithmetic expectations separated by a UI action nominate a rule review', () => {
-  const [row] = reviews(arithmetic)
-  assert.deepEqual([row.fromLayer, row.toLayer, row.reviewOnly], ['e2e', 'unit', true])
-  assert.equal(row.evidence.pattern, 'repeated-numeric-rule')
-  assert.deepEqual(
-    row.evidence.examples.map((x) => [x.calculatedExpectation, x.otherExpectation]),
-    [
-      [12, 8],
-      [18, 10],
-    ],
+test('arithmetic in browser expectations gives no evidence about where production calculates a result', () => {
+  assert.deepEqual(reviews(arithmetic), [])
+  const service = arithmetic.replace('async ({ packing })', 'async ({ packing, page })').replaceAll(
+    'await packing.form.clickAdd();', `await packing.form.clickAdd();
+    await page.waitForResponse('**/totals');`,
   )
-  assert.equal(row.lower, undefined)
-})
-
-test('a missing action, identical outcome, plain counts, timer, or unchecked request do not nominate a numeric rule', () => {
-  for (const fixture of [
-    arithmetic.replaceAll('clickAdd', 'waitForTimeout'),
-    arithmetic.replaceAll('clickAdd', 'sendRequest'),
-    arithmetic.replace('LENGTH * 3, 10', 'LENGTH * 3, 8'),
-    arithmetic.replace('LENGTH * 3', 'LENGTH * 2'),
-    arithmetic.replace('LENGTH * 3', 'unknown * 3'),
-    arithmetic.replaceAll('assertDimensions', 'callEndpoint'),
-    arithmetic.replaceAll(/LENGTH \* \d+, /g, ''),
-    arithmetic.replace(
-      'await packing.preview.assertDimensions(LENGTH * 3',
-      'packing.preview.assertDimensions(LENGTH * 3',
-    ),
-  ])
-    assert.equal(reviews(fixture).length, 0, fixture)
+  assert.deepEqual(reviews(service), [])
 })

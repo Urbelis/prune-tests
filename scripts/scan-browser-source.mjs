@@ -6,9 +6,12 @@ export const callable = node => node && (ts.isArrowFunction(node) || ts.isFuncti
 export const body = node => node?.body && (ts.isBlock(node.body) ? node.body.statements : [node.body]) || []
 export function property(node, key) {
   if (!node || !ts.isObjectLiteralExpression(node)) return
-  const entry = node.properties.find(p => ts.isPropertyAssignment(p) && (identifier(p.name) ?? literal(p.name)) === key)
-  return entry && ts.isPropertyAssignment(entry) ? entry.initializer : undefined
+  const entry = node.properties.find(p =>
+    (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) && (identifier(p.name) ?? literal(p.name)) === key)
+  if (entry && ts.isPropertyAssignment(entry)) return entry.initializer
+  if (entry && ts.isShorthandPropertyAssignment(entry) && !entry.objectAssignmentInitializer) return entry.name
 }
+export const renderId = node => literal(attr(node, 'testId') ?? attr(node, 'data-testid'))
 export const ref = node => {
   const source = node.getSourceFile()
   return { path: source.fileName, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1 }
@@ -32,10 +35,23 @@ export function callOf(node) {
   if (name) return { node, name, owner: member?.expression, args: node.arguments }
 }
 
-export function executed(node, isStep, visit) {
+/** @param {(value: ts.Expression | undefined) => unknown} [evaluate]
+ * @param {(value: ts.Expression | undefined) => boolean} [synchronous]
+ */
+export function executed(node, isStep, visit, evaluate = () => undefined, synchronous = () => false) {
   // Only visit operations whose promise is awaited or returned by this scope.
   for (const statement of body(node)) {
-    if (ts.isIfStatement(statement) && statement.elseStatement) {
+    if (ts.isIfStatement(statement)) {
+      const test = evaluate(statement.expression)
+      if (typeof test === 'boolean') {
+        const branch = test ? statement.thenStatement : statement.elseStatement
+        if (branch) {
+          const quit = executed({ body: branch }, isStep, visit, evaluate, synchronous)
+          if (quit) return true
+        }
+        continue
+      }
+      if (!statement.elseStatement) continue
       const branches = [statement.thenStatement, statement.elseStatement].map(branch => {
         const stmt = ts.isBlock(branch) && branch.statements.length === 1 ? branch.statements[0] : branch
         const expression = ts.isExpressionStatement(stmt) && stmt.expression
@@ -50,20 +66,20 @@ export function executed(node, isStep, visit) {
     const awaited = expression && ts.isAwaitExpression(expression)
     const initializers = ts.isVariableStatement(statement)
       ? statement.declarationList.declarations.map(d => d.initializer).filter(e => e && ts.isAwaitExpression(e))
-      : awaited || ts.isReturnStatement(statement) || statement === node.body ? [expression] : []
+      : awaited || ts.isReturnStatement(statement) || statement === node.body || synchronous(expression) ? [expression] : []
     for (const expr of initializers) {
       const call = callOf(expr && ts.isAwaitExpression(expr) ? expr.expression : expr)
       if (!call) continue
       if (isStep(call)) {
         const step = callable(call.args[1])
-        if (step) executed(step, isStep, visit)
+        if (step) executed(step, isStep, visit, evaluate, synchronous)
       } else visit(call)
     }
-    if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement)) break
+    if (ts.isReturnStatement(statement) || ts.isThrowStatement(statement)) return true
   }
 }
 
-export function browserSource(read, resolve, guard) {
+export function browserSource(read, resolve, guard, importers = () => []) {
   const sources = new Map(), bindings = new WeakMap(), selectors = new Map()
   function source(path) {
     if (sources.has(path)) return sources.get(path)
@@ -133,10 +149,11 @@ export function browserSource(read, resolve, guard) {
     const { values, imports } = top(ast), entry = imports.get(name)
     return entry ? exposed(target(ast, entry.module), entry.name, depth - 1) : values.get(name)
   }
-  function value(node, depth = 8) {
+  function value(node, depth = 8, followProperty = true) {
     node = unwrap(node)
     if (!node || depth <= 0) return
     if (ts.isPropertyAccessExpression(node)) {
+      if (!followProperty) return node
       const field = property(value(node.expression, depth - 1), node.name.text)
       return field && value(field, depth - 1)
     }
@@ -151,12 +168,12 @@ export function browserSource(read, resolve, guard) {
         for (const decl of stmt.declarationList.declarations) {
           if (identifier(decl.name) !== name) continue
           if (decl.end > node.pos || !(stmt.declarationList.flags & ts.NodeFlags.Const)) return
-          return value(decl.initializer, depth - 1)
+          return value(decl.initializer, depth - 1, followProperty)
         }
       }
     }
     const found = global(node.getSourceFile(), name, depth)
-    return identifier(found) ? value(found, depth - 1) : found
+    return identifier(found) ? value(found, depth - 1, followProperty) : found
   }
   function fixtureClasses(node) {
     const fixture = new Map()
@@ -212,14 +229,37 @@ export function browserSource(read, resolve, guard) {
       stmt.exportClause && ts.isNamedExports(stmt.exportClause) && stmt.exportClause.elements.some(e =>
         !e.isTypeOnly && e.name.text === 'expect' && (e.propertyName ?? e.name).text === 'expect')))
   }
+  const callers = new WeakMap()
+  function jsxCallers(component) {
+    guard()
+    if (!callers.has(component)) {
+      const files = new Set([component.getSourceFile().fileName])
+      const name = identifier(component.name ?? component.parent?.name)
+      for (let depth = 0, frontier = [...files]; depth < 4 && frontier.length; depth++) {
+        const next = new Set(frontier.flatMap(importers).filter(path => !files.has(path) &&
+          (!name || read(path)?.includes(name))))
+        if (files.size + next.size > 64) break
+        next.forEach(path => files.add(path))
+        frontier = [...next]
+      }
+      const hits = [...files].filter(path => /\.[jt]sx$/i.test(path)).flatMap(path =>
+        within(source(path), jsxTag).filter(node => value(node.tagName) === component))
+      callers.set(component, hits)
+    }
+    return callers.get(component)
+  }
   function renderIds(ast) {
     if (!/\.[jt]sx$/i.test(ast.fileName) || !/(?:testId|data-testid)\s*=/.test(ast.text)) return
     for (const tag of within(ast, jsxTag)) {
-      const id = literal(attr(tag, 'testId') ?? attr(tag, 'data-testid'))
+      const id = renderId(tag)
       if (typeof id !== 'string') continue
       if (!selectors.has(id)) selectors.set(id, [])
       selectors.get(id).push(ref(tag))
     }
   }
-  return { source, value, fixtureClasses, renderIds, selectors, isExpect }
+  function renderedElements(id) {
+    return (selectors.get(id) ?? []).flatMap(location =>
+      within(source(location.path), jsxTag).filter(node => renderId(node) === id && ref(node).line === location.line))
+  }
+  return { source, value, fixtureClasses, renderIds, selectors, renderedElements, jsxCallers, isExpect }
 }

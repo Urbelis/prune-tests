@@ -271,104 +271,6 @@ export function clientInteractions(fn, expectations, tests, source) {
   return observations
 }
 
-function propertyPath(node) {
-  const parts = []
-  while (ts.isPropertyAccessExpression(node) && parts.length < 6) {
-    parts.unshift(node.name.text)
-    node = node.expression
-  }
-  if (ts.isIdentifier(node)) return [node.text, ...parts]
-}
-
-function numeric(n, constants, depth = 0) {
-  if (!n || depth > 4) return
-  if (ts.isNumericLiteral(n)) return Number(n.text)
-  if (ts.isIdentifier(n)) return constants.get(n.text)
-  if (ts.isParenthesizedExpression(n)) return numeric(n.expression, constants, depth + 1)
-  if (!ts.isBinaryExpression(n)) return
-  const left = numeric(n.left, constants, depth + 1),
-    right = numeric(n.right, constants, depth + 1)
-  if (!Number.isFinite(left) || !Number.isFinite(right)) return
-  switch (n.operatorToken.kind) {
-    case ts.SyntaxKind.PlusToken:
-      return left + right
-    case ts.SyntaxKind.MinusToken:
-      return left - right
-    case ts.SyntaxKind.AsteriskToken:
-      return left * right
-    case ts.SyntaxKind.SlashToken:
-      return left / right
-  }
-}
-
-function repeatedNumericReview(fn, statements, source) {
-  const param = fn.parameters[0]?.name
-  if (!param || !ts.isObjectBindingPattern(param)) return
-  const fixtures = new Set(param.elements.map((e) => nameOf(e.name)).filter(Boolean))
-  const previous = new Map(),
-    interactions = new Map(),
-    constants = new Map()
-  // Only fold plain numeric constants. Do not execute code or load configuration.
-  const addConstants = (stmt) => {
-    if (!ts.isVariableStatement(stmt)) return
-    for (const d of stmt.declarationList.declarations)
-      if (ts.isIdentifier(d.name)) {
-        constants.delete(d.name.text)
-        if (
-          stmt.declarationList.flags & ts.NodeFlags.Const &&
-          d.initializer &&
-          ts.isNumericLiteral(d.initializer)
-        )
-          constants.set(d.name.text, Number(d.initializer.text))
-      }
-  }
-  if (source.statements.length < 200) for (const stmt of source.statements) addConstants(stmt)
-  for (const f of fixtures) constants.delete(f)
-  for (const stmt of statements) {
-    addConstants(stmt)
-    if (!awaitedStatement(stmt)) continue
-    const call = method(expression(stmt)),
-      path = call && propertyPath(call.owner)
-    if (!path || !fixtures.has(path[0])) continue
-    if (/^(?:click|fill|select|press|type)(?:[A-Z]|$)/.test(call.name))
-      interactions.set(path[0], line(source, call.node))
-    if (!/^assert[A-Z]/.test(call.name) || call.args.length !== 2 || !ts.isBinaryExpression(call.args[0]))
-      continue
-    const values = call.args.map((arg) => numeric(arg, constants))
-    if (!values.every(Number.isFinite) || values[0] === values[1]) continue
-    const operation = [...path, call.name].join('.'),
-      assertionLine = line(source, call.node)
-    const row = { calculatedExpectation: values[0], otherExpectation: values[1], assertionLine }
-    const prior = previous.get(operation),
-      actionLine = interactions.get(path[0])
-    if (
-      prior &&
-      actionLine > prior.assertionLine &&
-      actionLine < assertionLine &&
-      prior.calculatedExpectation !== values[0] &&
-      prior.otherExpectation !== values[1]
-    ) {
-      return {
-        fromLayer: 'e2e',
-        toLayer: 'unit',
-        reviewOnly: true,
-        evidence: {
-          pattern: 'repeated-numeric-rule',
-          operation,
-          setupLine: actionLine,
-          assertionLine,
-          examples: [prior, row],
-        },
-        preserve:
-          'Keep a browser check that the interaction updates the displayed result across the boundary.',
-        requirement:
-          'Trace both expectations to the calculation and confirm its inputs. Prove matching cases at the owning unit before removing any browser assertions.',
-      }
-    }
-    previous.set(operation, row)
-  }
-}
-
 function queryValueMatchesLabel(url, label) {
   const query = url.includes('?') ? url.split('?')[1] : url
   if (!query.includes('=')) return false
@@ -508,7 +410,6 @@ export function layerReviews(fn, imports, expectations, testNames, source) {
     return []
   const row =
     mockResponseReview(fn, statements, expectations, source) ??
-    repeatedNumericReview(fn, statements, source) ??
     renderedLinkReview(fn, statements, imports, expectations, source)
   return row ? [row] : []
 }

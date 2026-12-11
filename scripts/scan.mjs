@@ -330,9 +330,7 @@ export function buildSourceIndex(files) {
 function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   const deadline = bounded ? Date.now() + 5000 : Infinity
   const isFixtureTest = playwrightFixtureResolver(read, resolve)
-  const placements = browserPlacement(read, resolve, () => {
-    if (Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
-  })
+
   let pairBudget = 50000
   const layerCases = [],
     interactions = [],
@@ -347,6 +345,9 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     diagnostics = [],
     reverse = new Map(),
     named = new Set()
+  const placements = browserPlacement(read, resolve, () => {
+    if (Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+  }, file => [...(reverse.get(file) ?? [])].filter(path => implementationFiles.has(path)))
   let parsed = 0
   for (const filename of tracked.filter((p) => sourceFile.test(p))) {
     const content = read(filename)

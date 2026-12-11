@@ -1,7 +1,9 @@
 import ts from 'typescript'
-import { attr, identifier, jsxTag, literal } from './trace-client-jsx.mjs'
+import { attr, identifier, literal } from './trace-client-jsx.mjs'
 import { body, browserSource, callable, callOf, executed, property, ref, within } from './scan-browser-source.mjs'
 import { traceBrowserValidation } from './scan-browser-validation.mjs'
+import { dialogDismissal, traceLocalRender } from './scan-browser-ui-state.mjs'
+import { nonCompletingRoute, reviewMockedRequestCount, routeCounter } from './scan-browser-request-count.mjs'
 
 const targets = new Set(['getByTestId', 'getByText', 'getByRole', 'getByLabel', 'locator'])
 const checks = new Set(['toBeVisible', 'toBeHidden', 'toHaveText', 'toContainText', 'toHaveAttribute', 'toBeInTheDocument'])
@@ -32,18 +34,35 @@ function matchCall(call, isExpect) {
   }
 }
 
-function locate(node, owner, graph, depth = 6) {
+function locate(node, owner, graph, inputs, depth = 6) {
   if (depth <= 0) return
+  const read = node => graph.value(inputs.get(identifier(node)) ?? node)
+  const nested = node => locate(node, owner, graph, inputs, depth - 1)
   const query = callOf(node)
-  const label = literal(graph.value(query?.args[0]))
-  if (query?.name === 'filter') return locate(query.owner, owner, graph, depth - 1)
+  if (query && ['filter', 'first', 'last', 'nth'].includes(query.name)) return nested(query.owner)
+  const label = literal(read(query?.args[0]))
   if (query && targets.has(query.name) && typeof label === 'string') {
-    return { kind: query.name, label, ...(query.name === 'getByRole' ? { name: literal(property(query.args[1], 'name')) } : {}) }
+    const parent = nested(query.owner)
+    const ancestors = parent?.kind === 'getByTestId' ? [...(parent.ancestors ?? []), parent.label] : parent?.ancestors
+    return { kind: query.name, label, ...(query.name === 'getByRole' ? { name: literal(property(query.args[1], 'name')) } : {}),
+      ...(ancestors?.length ? { ancestors } : {}) }
   }
-  const [base, field, ...rest] = pathOf(node)
-  if (base === 'this' && field && !rest.length) return locate(namedMember(owner, field)?.initializer, owner, graph, depth - 1)
-  const resolved = identifier(node) && graph.value(node)
-  if (resolved) return locate(resolved, owner, graph, depth - 1)
+  const [base, field, ...rest] = pathOf(query?.owner ?? node)
+  if (base === 'this' && !query && field && !rest.length) return nested(namedMember(owner, field)?.initializer)
+  if (query && base === 'this' && !field) {
+    const locator = callable(namedMember(owner, query.name)?.initializer)
+    const param = identifier(locator?.parameters[0]?.name)
+    const expression = locator?.body
+    if (!param || !expression) return
+    const value = literal(read(query.args[0]))
+    if (value === undefined) return
+    const argument = inputs.get(identifier(query.args[0])) ?? query.args[0]
+    const selected = ts.isConditionalExpression(expression) && identifier(expression.condition) === param
+      ? value ? expression.whenTrue : expression.whenFalse : expression
+    return locate(selected, owner, graph, new Map([...inputs, [param, argument]]), depth - 1)
+  }
+  const resolved = identifier(node) && read(node)
+  if (resolved) return nested(resolved)
 }
 
 function routeEvidence(call, receiver, graph, routes, depth = 0, inputs = new Map(), installedAt = call.node) {
@@ -65,9 +84,10 @@ function routeEvidence(call, receiver, graph, routes, depth = 0, inputs = new Ma
     if (!handler || typeof pattern !== 'string' || pattern.length > 512) return
     const responder = identifier(handler.parameters[0]?.name)
     const replies = within(handler.body, ts.isCallExpression, true).map(callOf)
-      .filter(c => c && identifier(c.owner) === responder && ['fulfill', 'abort'].includes(c.name) &&
+      .filter(c => responder && c && identifier(c.owner) === responder && ['fulfill', 'abort'].includes(c.name) &&
         (ts.isAwaitExpression(c.node.parent) || ts.isReturnStatement(c.node.parent) || c.node === handler.body))
-    if (!responder || !replies.length) return
+    const pending = nonCompletingRoute(graph, handler)
+    if ((!responder || !replies.length) && !pending) return
     const methods = within(handler.body, ts.isBinaryExpression, true).flatMap(n => {
       if (callOf(n.left)?.name !== 'method') return []
       const method = literal(read(n.right))
@@ -75,13 +95,15 @@ function routeEvidence(call, receiver, graph, routes, depth = 0, inputs = new Ma
     })
     const fixtureInputNames = installedAt.arguments.slice(1).flatMap(arg =>
       within(arg, ts.isCallExpression, true).map(callOf).map(input => input?.name).filter(Boolean).slice(0, 12))
-    routes.push({ ...ref(call.node), setup: ref(installedAt), route: pattern, methods: [...new Set(methods)], fixtureInputNames,
-      responses: replies.slice(0, 4).map(reply => {
-        const options = reply.args[0], payload = property(options, 'json') ?? callOf(property(options, 'body'))?.args[0]
-        const data = read(payload)
-        const strings = data ? within(data, ts.isStringLiteral, true).map(s => s.text).filter(s => s.length >= 5).slice(0, 20) : []
-        return { ...ref(reply.node), operation: reply.name, status: literal(read(property(options, 'status'))), strings }
-      }) })
+    const counters = routeCounter(call, handler)
+    const responses = replies.slice(0, 4).map(reply => {
+      const options = reply.args[0], payload = property(options, 'json') ?? callOf(property(options, 'body'))?.args[0]
+      const data = read(payload)
+      const strings = data ? within(data, ts.isStringLiteral, true).map(s => s.text).filter(s => s.length >= 5).slice(0, 20) : []
+      return { ...ref(reply.node), operation: reply.name, status: literal(read(property(options, 'status'))), strings }
+    })
+    if (pending) responses.push({ ...ref(pending), operation: 'pending', status: undefined, strings: [] })
+    routes.push({ ...ref(call.node), setup: ref(installedAt), route: pattern, methods: [...new Set(methods)], fixtureInputNames, responses, counters })
     return
   }
   if (call.owner) return
@@ -139,8 +161,17 @@ function browserFacts(registration, fn, graph) {
   // Limit each trace to explicit fixture classes, named functions, and awaited calls.
   const trace = [], routes = []
   let budget = 220
+  function receiverPath(node, depth = 0) {
+    const parts = pathOf(node)
+    if (!parts.length || depth > 3 || parts[0] === 'this' || classes.has(parts[0])) return parts
+    let base = node
+    while (ts.isPropertyAccessExpression(base)) base = base.expression
+    const resolved = graph.value(base, 8, false)
+    const origin = resolved && receiverPath(resolved, depth + 1)
+    return origin?.length ? [...origin, ...parts.slice(1)] : parts
+  }
   function method(call, cls) {
-    const [root, ...fields] = pathOf(call.owner)
+    const [root, ...fields] = receiverPath(call.owner)
     let target = root === 'this' ? cls : classes.get(root)
     for (const field of fields) {
       const init = namedMember(target, field)?.initializer
@@ -149,6 +180,14 @@ function browserFacts(registration, fn, graph) {
     }
     const definition = callable(namedMember(target, call.name))
     if (definition) return { target, definition }
+  }
+  function run(fn, step, visit, inputs) {
+    const evaluate = expression => literal(graph.value(inputs.get(identifier(expression)) ?? expression))
+    const snapshot = expression => {
+      const observed = callOf(expression)
+      return observed?.name === 'toMatchSnapshot' && Boolean(matchCall(observed, name => graph.isExpect(observed.node, name)))
+    }
+    executed(fn, step, visit, evaluate, snapshot)
   }
   function visit(call, cls, root = call, depth = 0, inputs = new Map()) {
     if (depth > 5 || --budget <= 0) return
@@ -182,19 +221,22 @@ function browserFacts(registration, fn, graph) {
           for (const field of param.name.elements)
             if (identifier(field.name)) args.set(identifier(field.name), property(graph.value(arg), identifier(field.propertyName ?? field.name)))
       }
-      executed(entry.definition, origin, nested => visit(nested, entry.target, root, depth + 1, args))
+      run(entry.definition, origin, nested => visit(nested, entry.target, root, depth + 1, args), args)
       return
     }
     const isExpect = name => graph.isExpect(call.node, name)
     const polled = call.name === 'toPass' && matchCall(call, isExpect)
     const polling = callable(polled?.args?.[0])
     if (polling) {
-      executed(polling, isStep, nested => visit(nested, cls, root, depth + 1, inputs))
+      run(polling, isStep, nested => visit(nested, cls, root, depth + 1, inputs), inputs)
       return
     }
     const expectation = checks.has(call.name) && matchCall(call, isExpect)
-    const subject = locate(expectation ? expectation.args[0] : call.owner, cls, graph)
-    if (expectation && subject) {
+    const snap = call.name === 'toMatchSnapshot' && matchCall(call, isExpect)
+    const read = snap?.args?.[0]
+    const html = read && ts.isAwaitExpression(read) && callOf(read.expression)
+    const subject = locate(expectation ? expectation.args[0] : html?.name === 'innerHTML' ? html.owner : call.owner, cls, graph, inputs)
+    if ((expectation || html?.name === 'innerHTML') && subject) {
       trace.push({ op: 'assert', matcher: call.name, subject, call: root.node, leaf: call.node,
         expected: literal(graph.value(inputs.get(identifier(call.args[0])) ?? call.args[0])),
         hidden: call.name === 'toBeHidden' || ts.isPropertyAccessExpression(call.owner) && call.owner.name.text === 'not' ||
@@ -224,12 +266,16 @@ function browserFacts(registration, fn, graph) {
       }
     }
   }
-  executed(fn, isStep, call => visit(call))
+  run(fn, isStep, call => visit(call), new Map())
   if (budget <= 0) return
   return { trace, routes, registration, fn }
 }
 
-const assertionRef = entry => ({ ...ref(entry.call), implementation: ref(entry.leaf), selector: entry.subject, matcher: entry.matcher, ...(entry.hidden ? { hidden: true } : {}) })
+const assertionRef = entry => {
+  const { ancestors, ...selector } = entry.subject
+  return { ...ref(entry.call), implementation: ref(entry.leaf), selector, matcher: entry.matcher,
+    ...(entry.hidden ? { hidden: true } : {}) }
+}
 const draft = (pattern, toLayer, evidence, requirement, preserve) => ({
   fromLayer: 'e2e', toLayer, reviewOnly: true,
   evidence: { pattern, scope: 'assertion', ...evidence }, requirement, preserve,
@@ -253,7 +299,7 @@ function mockedUi(facts, assertions, browserBoundary) {
       return facts.trace.some(step => step.op === 'goto' && step.call.pos < assertion.call.pos &&
         related(step.value, route.route) && related(step.value, assertion.subject.label))
     })
-    if (routes.length) return draft('mocked-route-render', 'integration', { assertion: assertionRef(assertion), routes: routes.slice(0, 4).map(route => ({ ...route,
+    if (routes.length) return draft('mocked-route-render', 'integration', { assertion: assertionRef(assertion), routes: routes.slice(0, 4).map(({ counters, ...route }) => ({ ...route,
       responses: route.responses.map(({ strings, ...response }) => response) })) },
       'Confirm which intercepted response drives this assertion. Exercise the same response through the real request adapter.',
       'Keep navigation, real writes, and any request or native browser behavior outside this assertion.')
@@ -288,8 +334,8 @@ function eventReview(facts, graph) {
   'Keep a representative browser test that checks actual delivery through the SDK.')
 }
 
-export function browserPlacement(read, resolve, guard) {
-  const graph = browserSource(read, resolve, guard), found = [], repeats = new Map(), formChecks = []
+export function browserPlacement(read, resolve, guard, importers) {
+  const graph = browserSource(read, resolve, guard, importers), found = [], repeats = new Map(), formChecks = []
   function add(test, review) { found.push({ ...test, ...review }) }
   function index(test, registration, fn) {
     const facts = browserFacts(registration, fn, graph)
@@ -301,20 +347,25 @@ export function browserPlacement(read, resolve, guard) {
     const mock = mockedUi(facts, assertions, nativeBoundary)
     if (mock) add(test, mock)
     if (nativeBoundary) return
+    const counter = reviewMockedRequestCount(facts, graph)
+    if (counter) add(test, draft('mocked-request-count', 'integration', counter,
+      'Verify the cited request-count assertion against the same controlled network failure.',
+      'Keep the browser check that navigation and the real page work while the dependency fails.'))
     for (const assertion of assertions) {
+      const preceding = facts.trace.slice(0, facts.trace.indexOf(assertion))
       if (assertion.matcher === 'toBeVisible' && !assertion.hidden && assertion.subject.kind === 'locator' &&
           /\bvalidation\b/.test(assertion.subject.label)) {
-        const actions = facts.trace.filter(step => act.has(step.op) && step.call.pos < assertion.call.pos)
+        const actions = preceding.filter(step => act.has(step.op))
         const [fill, click] = actions.slice(-2)
         if (fill?.op === 'fill' && click?.op === 'click') formChecks.push({ test, fill, click, assertion })
       }
       const id = family(assertion.subject)
       if (!id) continue
-      const recent = facts.trace.filter(step => act.has(step.op) && step.call.pos <= assertion.call.pos).at(-1)
+      const recent = preceding.findLast(step => act.has(step.op))
       const locator = recent?.op === 'hover' && family(recent.subject)
       const key = `${id}#${assertion.matcher}`
       if (!repeats.has(key)) repeats.set(key, [])
-      repeats.get(key).push({ test, assertion, id, locator, facts, recent })
+      repeats.get(key).push({ test, assertion, id, locator, facts, recent, preceding })
     }
   }
   function rows() {
@@ -329,15 +380,15 @@ export function browserPlacement(read, resolve, guard) {
       'Keep an independent successful submit and any real service or persistence coverage.'))
     }
     const seen = new Set(found.map(row => `${row.path}:${row.cases[0].line}`))
+    const localReviews = new Map()
     for (const entries of repeats.values()) {
-      for (const { test, assertion, id, locator, facts, recent } of entries) {
+      for (const { test, assertion, id, locator, facts, recent, preceding } of entries) {
+        guard()
         const key = `${test.path}:${test.cases[0].line}`
         if (seen.has(key)) continue
         const renders = graph.selectors.get(id) ?? graph.selectors.get(assertion.subject.label)
         if (renders?.length !== 1) continue
-        const product = graph.source(renders[0].path)
-        const element = within(product, jsxTag).find(n => ref(n).line === renders[0].line &&
-          [id, assertion.subject.label].includes(literal(attr(n, 'testId') ?? attr(n, 'data-testid'))))
+        const element = graph.renderedElements(graph.selectors.has(id) ? id : assertion.subject.label)[0]
         const staticLink = element && attr(element, 'href') && !recent &&
           facts.trace.filter(step => step.op === 'goto').length === 1 &&
           !facts.trace.some(step => step.op === 'reload' || step.op === 'waitForResponse')
@@ -347,7 +398,22 @@ export function browserPlacement(read, resolve, guard) {
           facts.trace.filter(step => step.op === 'goto').length === 1 &&
           ts.findAncestor(element.parent, node => ts.isConditionalExpression(node) ||
             ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken)
-        if (!staticLink && !conditional && !peers?.length) continue
+        if (!staticLink && !conditional && !peers?.length) {
+          if (!recent) continue
+          const position = preceding.indexOf(recent)
+          if (preceding.slice(position + 1).some(step => movement.has(step.op))) continue
+          const before = preceding.slice(0, position).some(step => step.op === 'assert' && !step.hidden && family(step.subject) === id)
+          const dismissal = before && dialogDismissal(graph, assertion, recent, id)
+          const interaction = dismissal || traceLocalRender(graph, assertion, recent, id)
+          if (!interaction || preceding.length < (localReviews.get(key)?.position ?? -1)) continue
+          localReviews.set(key, { test, position: preceding.length,
+            review: draft(dismissal ? 'dialog-dismissal' : 'local-render-transition', 'component', {
+              assertion: assertionRef(assertion), action: ref(recent.call), ...interaction,
+            }, dismissal ? 'Exercise the dialog action and its close callback with a seeded error or result.' :
+              'Exercise this control with equivalent data and assert the resulting rendered state.',
+            'Keep live request outcomes, browser navigation, and the wiring that supplies data to this component.') })
+          continue
+        }
         seen.add(key)
         add(test, draft(staticLink ? 'rendered-link-check' : conditional ? 'conditional-render-check' : 'shared-rendered-check', 'component', {
           assertion: assertionRef(assertion), render: renders[0],
@@ -356,6 +422,7 @@ export function browserPlacement(read, resolve, guard) {
         'Keep distinct route, service, and user-state wiring in the browser or at its owning boundary.'))
       }
     }
+    for (const [key, { test, review }] of localReviews) if (!seen.has(key)) add(test, review)
     return found
   }
   return { index, rows, renderIds: graph.renderIds }

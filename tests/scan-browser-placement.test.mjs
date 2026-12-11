@@ -159,3 +159,144 @@ test('distinguishes rejection before submit from validation returned by the API'
   assert.deepEqual(validate(accepted, view.replace('<Field issue={issue}', '<Other issue={issue}')), [])
   assert.deepEqual(validate(accepted, view, field.replace('NUMBER.test', 'unchecked.test')), [])
 })
+
+const dialog = `export default function InfoDialog({ visible }) {
+  return <Dialog show={visible} testId="info-dialog" />
+}`
+const panel = `import { useState } from 'react'
+import InfoDialog from './InfoDialog'
+export function Panel() {
+  const [visible, setVisible] = useState(false)
+  const open = () => setVisible(true)
+  return <section data-testid="public-panel"><button type="button" data-testid="info-link" onClick={open} />
+    <InfoDialog visible={visible} />
+  </section>
+}`
+
+test('resolves a scoped click to state in the right component and its imported dialog', () => {
+  const browser = `await tab.goto('/settings');
+  await tab.getByTestId('public-panel').getByTestId('info-link').click();
+  await expect(tab.getByTestId('info-dialog')).toBeVisible()`
+  const other = panel.replace('function Panel()', 'function Other()').replace('public-panel', 'private-panel')
+  const files = { 'InfoDialog.tsx': dialog, 'Panel.tsx': panel, 'Other.tsx': other }
+  const [row] = reviews({ 'browser.spec.ts': spec(browser) }, files)
+  assert.equal(row.evidence.pattern, 'local-render-transition')
+  assert.deepEqual(row.evidence.controlScope, ['public-panel'])
+  assert.equal(row.evidence.handler.path, 'Panel.tsx')
+  assert.equal(row.evidence.render.path, 'InfoDialog.tsx')
+  for (const [body, app] of [
+    [browser.replace('public-panel', 'unknown-panel'), files],
+    [browser.replace('await expect', "await tab.goto('/confirmation'); await expect"), files],
+    [browser, { ...files, 'Panel.tsx': panel.replace('setVisible(true)', 'fetch("/subscribe")') }],
+    [browser, { ...files, 'InfoDialog.tsx': dialog.replace('show={visible}', 'show={!visible}') }],
+  ]) assert.deepEqual(reviews({ 'browser.spec.ts': spec(body) }, app), [])
+})
+
+const link = `import { useState } from 'react'
+export function Warning({ href }) {
+  const [target, setTarget] = useState()
+  const intercept = (event, url) => { event.preventDefault(); setTarget(url) }
+  return <><a href={href} onClick={event => intercept(event, href)}>Learn more</a>
+    <Dialog testId="link-warning" show={!!target} />
+  </>
+}`
+
+test('finds an intercepted link only when that link supplies the dialog state', () => {
+  const browser = `await tab.getByRole('link', { name: 'Learn more' }).click();
+  await expect(tab.getByTestId('link-warning')).toBeVisible()`
+  const run = text => reviews({ 'browser.spec.ts': spec(browser) }, { 'Warning.tsx': text })
+  assert.equal(run(link)[0].evidence.pattern, 'local-render-transition')
+  assert.deepEqual(run(link.replace('event.preventDefault();', '')), [])
+  assert.deepEqual(run(link.replace('intercept(event, href)', 'intercept(event, other)')), [])
+})
+
+test('finds conditional visibility through a fixture method with shorthand options', () => {
+  const browser = `await report.open(); await report.invoice({ visible: false })`
+  const page = pageObject.replace('async invoice()', 'async invoice({ visible })')
+    .replace("toContainText('Total: 42')", 'toBeVisible({ visible })')
+  const app = 'export function Report({ enabled }) { return <>{!!enabled && <b data-testid="invoice-summary">Report</b>}</> }'
+  const files = { 'report.ts': page, 'Report.tsx': app }
+  assert.equal(reviews({ 'invoice.spec.ts': spec(browser) }, files)[0].evidence.pattern, 'conditional-render-check')
+  assert.deepEqual(reviews({ 'invoice.spec.ts': spec(browser.replace('false', 'true')) }, files), [])
+})
+
+test('finds a DOM snapshot after a local expansion with the button nested in the same scope', () => {
+  const browser = `await tab.getByTestId('content--content').getByTestId('expand').click();
+    expect(await tab.getByTestId('content--content').innerHTML()).toMatchSnapshot()`
+  const app = `import { useState } from 'react'
+  export function Expandable() {
+    const [expanded, setExpanded] = useState(false)
+    const toggle = () => setExpanded(old => !old)
+    return <Card testId="content"><button type="button" onClick={toggle}><span data-testid="expand">More</span></button>
+      {expanded ? 'Full text' : 'Excerpt'}</Card>
+  }`
+  const specs = { 'content.spec.ts': spec(browser) }
+  const [row] = reviews(specs, { 'Expandable.tsx': app })
+  assert.equal(row.evidence.assertion.matcher, 'toMatchSnapshot')
+  assert.equal(row.evidence.pattern, 'local-render-transition')
+  assert.deepEqual(reviews(specs, { 'Expandable.tsx': app.replace("{expanded ? 'Full text' : 'Excerpt'}", 'Fixed text') }), [])
+})
+
+test('separates dismissal from the live operation that made the dialog visible', () => {
+  const browser = `await tab.getByTestId('purchase').click();
+  await tab.waitForResponse('**/payment');
+  await expect(tab.getByTestId('failure')).toBeVisible();
+  await tab.getByTestId('dismiss').click();
+  await expect(tab.getByTestId('failure')).toBeHidden()`
+  const app = `export function FailureNotice({ visible, close }) {
+    return <Dialog testId="failure" show={visible} actions={[{ testId: 'dismiss', callback: close }]} />
+  }
+  export function Purchase({ error, clear, refresh }) {
+    const close = () => { clear(); refresh() }
+    return <FailureNotice visible={error} close={close} />
+  }`
+  const [row] = reviews({ 'payment.spec.ts': spec(browser) }, { 'Purchase.tsx': app })
+  assert.equal(row.evidence.pattern, 'dialog-dismissal')
+  assert.equal(row.evidence.assertion.matcher, 'toBeHidden')
+  assert.match(row.preserve, /live request outcomes/)
+  assert.deepEqual(reviews({ 'payment.spec.ts': spec(browser.replace('toBeVisible()', 'toBeHidden()')) }, { 'Purchase.tsx': app }), [])
+})
+
+const failingRoute = `export async function failStub(page) {
+  let count = 0
+  await page.route('**/api/widget', async reply => {
+    count += 1
+    return reply.fulfill({ status: 500 })
+  })
+  return { calls: () => count }
+}`
+const assertRetry = `import { expect } from './fixture'
+export async function inspect({ getCount }) {
+  const last = await sample(getCount)
+  expect(last).toBeLessThanOrEqual(4)
+}
+async function sample(getCount) {
+  let previous = getCount()
+  await expect.poll(() => {
+    const current = getCount()
+    if (previous !== current) previous = current
+    return previous
+  }).toBeGreaterThan(0)
+  return previous
+}`
+
+test('ties a sampled request count to the awaited stub and leaves page usability in the browser', () => {
+  const browser = `const failed = await failStub(tab);
+  await tab.goto('/dashboard'); await tab.goto('/inbox');
+  await inspect({ getCount: () => failed.calls() })`
+  const imports = "import { failStub } from './network'\nimport { inspect } from './request-count'"
+  const specs = { 'resilience.spec.ts': spec(browser, imports) }
+  const run = (network, requestCount) => reviews(specs, { 'network.ts': network, 'request-count.ts': requestCount })
+  const [row] = run(failingRoute, assertRetry)
+  assert.equal(row.evidence.pattern, 'mocked-request-count')
+  assert.equal(row.evidence.assertion.path, 'request-count.ts')
+  assert.equal(row.evidence.matcher, 'toBeLessThanOrEqual')
+  assert.equal(row.evidence.expected, 4)
+  assert.equal(row.evidence.sample.path, 'request-count.ts')
+  assert.equal(row.evidence.route.route, '**/api/widget')
+  const hanging = failingRoute.replace('return reply.fulfill({ status: 500 })', 'await new Promise(() => {})')
+  assert.equal(run(hanging, assertRetry)[0].evidence.responses[0].operation, 'pending')
+  assert.deepEqual(run(failingRoute.replace('status: 500', 'status: 200'), assertRetry), [])
+  assert.deepEqual(run(failingRoute, assertRetry.replace('previous = current', 'previous = 99')), [])
+  assert.deepEqual(run(failingRoute.replace('count += 1', 'let count = 0; count += 1'), assertRetry), [])
+})
