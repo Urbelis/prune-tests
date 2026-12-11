@@ -10,6 +10,7 @@ import { pyramidReport } from './pyramid-cli.mjs'
 import ts from 'typescript'
 import { layerCandidates } from './scan-layers.mjs'
 import { parseSource } from './scan-source.mjs'
+import { browserPlacement } from './scan-browser-placement.mjs'
 import { partialComponentImports } from './scan-component-import.mjs'
 import { messageLookup } from './scan-message-catalog.mjs'
 import { runStryker } from './stryker-cli.mjs'
@@ -329,6 +330,7 @@ export function buildSourceIndex(files) {
 function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   const deadline = bounded ? Date.now() + 5000 : Infinity
   const isFixtureTest = playwrightFixtureResolver(read, resolve)
+
   let pairBudget = 50000
   const layerCases = [],
     interactions = [],
@@ -343,6 +345,9 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     diagnostics = [],
     reverse = new Map(),
     named = new Set()
+  const placements = browserPlacement(read, resolve, () => {
+    if (Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
+  }, file => [...(reverse.get(file) ?? [])].filter(path => implementationFiles.has(path)))
   let parsed = 0
   for (const filename of tracked.filter((p) => sourceFile.test(p))) {
     const content = read(filename)
@@ -379,6 +384,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     if (!isNamed && !result.cases.length && !importedRunners.size &&
         !/(?:^|\/)(?:__tests__|__mocks__|__fixtures__|fixtures|node_modules|tests?|e2e|stories|\.storybook)(?:\/|$)|\.(?:stories|story|spec|test|cy|d)\.[^.]+$/i.test(filename)) {
       implementationFiles.add(filename)
+      placements.renderIds(result.source)
       if (/<(?:input|textarea|button|form)\b/.test(content)) components.push(filename)
     }
     if (!isNamed && !result.cases.length && !importedRunners.size) continue
@@ -414,6 +420,8 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       ])
     )
     for (const c of result.cases) {
+      if ((runner === 'playwright' || warningRunners.has('playwright')) && c.placement)
+        placements.index({ path: filename, runner: 'playwright', cases: [caseRef(c)] }, c.placement.registration, c.placement.fn)
       if (c.e2eTest || runner === 'playwright') {
         for (const interaction of c.interactions)
           interactions.push({ path: filename, runner: c.e2eTest ? 'e2e' : runner, cases: [caseRef(c)], interaction })
@@ -494,6 +502,8 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
       })
     }
   }
+  for (const review of placements.rows())
+    candidates.push({ ...review, kind: 'layer-review', strength: 1 })
   const sources = sourceReader(read, resolve)
   const navigation = navigationCandidates(tests, helpers, reverse, named, bounded)
   for (const row of navigation) {

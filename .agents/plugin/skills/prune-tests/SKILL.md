@@ -42,6 +42,8 @@ For each frontend E2E assertion, trace what determines the result and cite the s
 
 A `client-interaction` finding includes the control, handler, state update, and render locations. Use `scan_tests` with `view: "inventory"` to find browser suites without automatic findings. Trace their assertions in the selected source files. If a dependency is unresolved, inspect the missing source or rerun the interaction with the relevant response withheld. Require evidence that the asserted behavior still works before proposing the move.
 
+When a browser finding cites one assertion, inspect the cited mock, render, validation, or event code. Retain the surrounding flow until its distinct behavior has coverage. A service response can supply an error after the client accepts an input. For a repeated analytics event, keep a browser check of actual SDK delivery.
+
 When a Jest project has a StrykerJS report or the user requests mutation testing, use Stryker's Jest runner and JSON reporter with `disableBail: true` and `incremental: false`. Save a fresh baseline. Review groups whose tests killed the same nonempty set of mutants. Read the source and assertions. Keep both tests if a relevant fault or input distinguishes them.
 
 To verify a proposed cut, remove only that test in a temporary checkout. Run healthy Jest and Stryker again with the same targets and settings. Compare the reports using the exact test paths and full names. If verification passes, replay the returned mutant from the baseline report on the reduced suite. If several tests kill that mutant, run the named survivor on its own for the fault check. Confirm the expected assertion fails, restore the source, and rerun the healthy suite. Recommend the cut only when these checks pass.

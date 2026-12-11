@@ -55,7 +55,8 @@ export function reactStateBindings(owner, source, includeDynamic = false) {
         ts.isPropertyAccessExpression(fn) && ts.isIdentifier(fn.expression) && namespaces.has(binding(fn.expression.text, fn.expression)) && fn.name.text === 'useState'
       const [state, setter] = decl.name.elements
       if (!isHook || decl.name.elements.length !== 2 || !ts.isBindingElement(state) || !ts.isBindingElement(setter) ||
-          !ts.isIdentifier(state.name) || !ts.isIdentifier(setter.name) || init.arguments.length !== 1) continue
+          !ts.isIdentifier(state.name) || !ts.isIdentifier(setter.name) ||
+          init.arguments.length > 1 || (!includeDynamic && init.arguments.length === 0)) continue
       const initial = literal(init.arguments[0])
       if (initial !== undefined || includeDynamic) states.push({name: state.name.text, setter: setter.name.text, binding: setter.name, initial})
     }
