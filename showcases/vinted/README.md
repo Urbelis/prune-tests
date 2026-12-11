@@ -9,3 +9,7 @@ Prune Tests helped cut **406 tests** at Vinted, including **404 Jest tests** and
 | Second local Playwright replay | 18.64% | 8 |
 
 The full Jest suite passed before and after pruning in every pair. The Playwright replays measured the two browser changes separately. Test outcomes differed between the full browser runs, so a suite-wide Playwright saving remains unconfirmed.
+
+## Static browser review
+
+We compared both scanner versions against the same 44 manually reviewed Playwright cases. Each case had an assertion that could move to a component or integration test. The scanner went from flagging 2 of those cases to flagging all 44. The updated scanner passed all 7 control checks. The review used source code alone.
