@@ -98,33 +98,70 @@
     stage.dataset.pose = time === 0 ? 'before' : time === 1 ? 'after' : 'moving'
   }
 
+  const holdMs = 2000
+  const travelMs = 2900
+  const legMs = holdMs + travelMs
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const playback = stage.closest('figure').querySelector('.mix-playback')
+  let inView = false
+  let paused = false
+  let elapsedMs = reduced.matches ? legMs : 0
+  let startedAt = null
   let frame
-  function settle() {
-    cancelAnimationFrame(frame)
-    render(1)
+  let holdTimer
+
+  function tick() {
+    const position = (elapsedMs + performance.now() - startedAt) % (2 * legMs)
+    const withinLeg = position % legMs
+    const progress = clamp((withinLeg - holdMs) / travelMs)
+    render(position < legMs ? progress : 1 - progress)
+    if (withinLeg < holdMs) {
+      holdTimer = setTimeout(tick, holdMs - withinLeg)
+    } else {
+      frame = requestAnimationFrame(tick)
+    }
+  }
+
+  function syncPlayback() {
+    const shouldRun = inView && !document.hidden && !paused && !reduced.matches
+    if (shouldRun && startedAt === null) {
+      startedAt = performance.now()
+      tick()
+    } else if (!shouldRun && startedAt !== null) {
+      elapsedMs += performance.now() - startedAt
+      startedAt = null
+      cancelAnimationFrame(frame)
+      clearTimeout(holdTimer)
+    }
+  }
+
+  playback.addEventListener('click', () => {
+    paused = !paused
+    playback.classList.toggle('is-paused', paused)
+    playback.title = paused ? 'Resume animation' : 'Pause animation'
+    playback.setAttribute('aria-label', playback.title)
+    syncPlayback()
+  })
+
+  function applyMotionPreference() {
+    playback.hidden = reduced.matches
+    if (reduced.matches) {
+      syncPlayback()
+      elapsedMs = legMs
+      render(1)
+    } else {
+      syncPlayback()
+    }
   }
 
   stage.classList.add('is-drawn')
   render(reduced.matches ? 1 : 0)
-  if (reduced.matches) return
-
+  playback.hidden = reduced.matches
   const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return
-    observer.disconnect()
-    const start = performance.now() + 1000
-    function tick(now) {
-      const time = clamp((now - start) / 2900)
-      if (time > 0) render(time)
-      if (time < 1) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
+    inView = entry.intersectionRatio >= .4
+    syncPlayback()
   }, {threshold: .4})
   observer.observe(stage)
-  reduced.addEventListener('change', event => {
-    if (event.matches) {
-      observer.disconnect()
-      settle()
-    }
-  })
+  document.addEventListener('visibilitychange', syncPlayback)
+  reduced.addEventListener('change', applyMotionPreference)
 })()

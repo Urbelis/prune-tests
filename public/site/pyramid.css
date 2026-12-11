@@ -49,7 +49,31 @@
 .is-drawn .mix-counts tbody th { grid-column: 1 / -1; margin-bottom: .25rem; font-size: clamp(.78rem, 1.2vw, .92rem); }
 .is-drawn .mix-counts td { font-size: clamp(1.05rem, 2.1vw, 1.7rem); letter-spacing: -.045em; }
 .is-drawn .mix-counts td:first-of-type { color: #536b5e; }
-.mix-benchmark { padding: .67rem 1.15rem; border-top: 1px solid #c5cfbf; font-size: .85rem; }
+.mix-benchmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .35rem 1.15rem;
+  min-height: 2.7rem;
+  border-top: 1px solid #c5cfbf;
+  font-size: .85rem;
+}
+.mix-playback {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: .43rem;
+  border: 0;
+  border-radius: .25rem;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+.mix-playback:hover { background: #e2eadc; }
+.mix-playback svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.mix-playback .mix-play-icon, .mix-playback.is-paused .mix-pause-icon { display: none; }
+.mix-playback.is-paused .mix-play-icon { display: inline; }
 @media (max-width: 420px) {
   .mix-benchmark { padding-inline: .8rem; }
   .mix-stage { padding: .4rem .8rem .35rem .25rem; }
