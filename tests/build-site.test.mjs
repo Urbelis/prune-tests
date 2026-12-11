@@ -48,7 +48,7 @@ function rankedRows(html) {
     assert.match(attributes, /\bclass="[^"]*\blb-entry\b[^"]*"/)
     const summary = body.match(/<summary\b[^>]*>([\s\S]*?)<\/summary>/)?.[1]
     assert.ok(summary, 'Each project needs a native summary that works without JavaScript.')
-    const project = summary.match(/<span class="lb-project">([^<]+)<\/span>/)?.[1]
+    const project = summary.match(/<span class="lb-project">([^<]+)/)?.[1]
     const count = summary.match(/<b>(\d+)<\/b>/)?.[1]
     assert.ok(project && count, 'Show a visible project name and count in each summary.')
     return [project, Number(count)]
@@ -80,15 +80,32 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
   }
 })
 
-test('an indexed runtime uses its own suite name and scale without requiring suite counts', (t) => {
-  const example = article('example', 'Example', 50).replace('<article ',
-    '<article data-runtime-index="Jest" data-time-saved="19" data-pairs="4" ')
-  const board = scoreboard(builder(t)(page(example)))
-  assert.match(board, /50 tests pruned, 19 percent less median runtime for the full Jest suite/)
-  assert.match(board, /Before<\/span><b>100%<\/b>/)
-  assert.match(board, /After<\/span><b>81%<\/b>/)
-  assert.match(board, /--scale:0\.900000/)
-  assert.doesNotMatch(board, /Each tile is one test/)
+test('Vinted and Swagger UI use the same test-count pyramids, including partial tiles', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+  for (const [id, before, cuts, unit] of [['vinted', 4595, 406, 25], ['swagger-ui', 96, 28, 1]]) {
+    const card = scoreboard(html).split(`id="score-${id}"`)[1].split('</aside>')[0]
+    const columns = [...card.matchAll(/class="pyr-stack"[^>]*>([\s\S]*?)class="pyr-caption"><span>(Before|After)<\/span><b>([\d,]+)<\/b>/g)]
+    const amounts = columns.map(([, stack, label, caption]) => {
+      let total = 0
+      let removed = 0
+      for (const [tile] of stack.matchAll(/<i\b[^>]*>/g)) {
+        const hidden = Number(tile.match(/inset\(0 ([\d.]+)%/)?.[1] ?? 0)
+        const tests = (100 - hidden) * unit / 100
+        total += tests
+        if (tile.includes('class="pyr-cut"')) removed += tests
+      }
+      return [label, caption, total, removed]
+    })
+    assert.deepEqual(amounts, [
+      ['Before', before.toLocaleString('en-US'), before, cuts],
+      ['After', (before - cuts).toLocaleString('en-US'), before - cuts, 0],
+    ])
+  }
+  const vinted = scoreboard(html).split('id="score-vinted"')[1].split('</aside>')[0]
+  assert.match(vinted, /25 tests per full tile/)
+  assert.match(vinted, /Registered tests in files with cuts/)
+  assert.match(vinted, /2\.98% less time<\/strong> for the full Jest suite/)
+  assert.match(vinted, /Two local Playwright replays took 3\.49% and 18\.64% less time/)
 })
 
 test('each pyramid has one tile per passing test and highlights only the cuts', (t) => {
