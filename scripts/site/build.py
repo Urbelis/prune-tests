@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from html import escape
 from html.parser import HTMLParser
-from math import isqrt
+from math import isqrt, sqrt
 from pathlib import Path
 from shutil import copyfile
 from textwrap import indent
@@ -104,6 +104,25 @@ def render_pyramids(name, before, cuts):
         </figure>'''
 
 
+def render_runtime_pyramids(suite, percent):
+    remaining = 100 - float(percent)
+    if not 0 <= remaining <= 100:
+        raise ValueError("The runtime saving must be between 0 and 100 percent.")
+    columns = []
+    for label, share in (("Before", 100), ("After", remaining)):
+        # Scale both dimensions so the triangle's area represents relative runtime.
+        columns.append(f'''<div class="pyr-column">
+          <div class="pyr-runtime" style="--scale:{sqrt(share / 100):.6f}"></div>
+          <div class="pyr-caption"><span>{label}</span><b>{share:g}%</b></div>
+        </div>''')
+    return f'''<figure class="pyr-pair" role="img" aria-label="Full {suite} runtime: {remaining:g}% of the original after pruning.">
+          <figcaption class="lb-scope">Full {suite} runtime</figcaption>
+          <div class="pyr-drawing" aria-hidden="true">
+            {columns[0]}<span class="pyr-arrow">→</span>{columns[1]}
+          </div>
+        </figure>'''
+
+
 def render_entry(case, scale, expanded):
     if not case.name or not case.report:
         raise ValueError(f'Give ranked case "{case.attributes["id"]}" a data-project name and a link to its public report.')
@@ -119,7 +138,17 @@ def render_entry(case, scale, expanded):
     timing = ""
     spoken_rate = ", no paired timing"
     timing_fields = ["data-" + field for field in ("time-saved", "time-before", "time-after", "pairs")]
-    if any(field in attrs for field in timing_fields):
+    if "data-runtime-index" in attrs:
+        suite = escape(attrs["data-runtime-index"])
+        percent = attrs.get("data-time-saved", "")
+        pairs = attrs.get("data-pairs", "")
+        if not suite or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", percent) or not re.fullmatch(r"[1-9][0-9]*", pairs):
+            raise ValueError("An indexed runtime needs a suite, percentage saved, and paired run count.")
+        counts = render_runtime_pyramids(suite, percent)
+        rate = f'{percent}%<small>{suite}</small>'
+        spoken_rate = f", {percent} percent less median runtime for the full {suite} suite"
+        timing = f'<p class="lb-method">Median of {pairs} paired runs</p>'
+    elif any(field in attrs for field in timing_fields):
         if not all(attrs.get(field) for field in timing_fields):
             raise ValueError(f'Include the median times, percentage saved, and number of pairs for "{case.name}".')
         percent, original, pruned, pairs = (escape(attrs[field]) for field in timing_fields)
