@@ -44,8 +44,11 @@ Here, add `await` before `expect` so Jest waits for the result and the test cont
 Paste this into Codex, Claude Code, or another agent that supports skills.
 
 ```text
-Install the Prune Tests skill from https://github.com/Urbelis/prune-tests
-Follow INSTALL.md and check that the scanner runs.
+Install Prune Tests and scan this repo for duplicate tests.
+Record the current Git root. Follow INSTALL.md at https://github.com/Urbelis/prune-tests to install the skill.
+Use the installed scanner to index the original Git root and query the candidates as described in SKILL.md.
+Review the strongest matches. Show both test names and file:line locations, what they both check, and which test could stay.
+If none look redundant, say so. Leave the tests unchanged.
 ```
 
 [Full installation instructions](INSTALL.md)
