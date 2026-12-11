@@ -40,34 +40,31 @@
           <a class="text-link" href="#showcase"><span id="pruned-count">493</span> tests pruned overall</a>
         </div>
       </div>
-      <figure class="pt-pyramid" aria-labelledby="pyramid-title">
-        <figcaption class="pt-pyramid-head">
-          <span class="pt-pyramid-title" id="pyramid-title">Example test suite</span>
-          <fieldset class="pt-pyramid-switch">
-            <legend class="pt-pyramid-hidden">Compare test counts</legend>
-            <label><input class="pt-pyramid-hidden" type="radio" name="pyramid-state" value="before"><span>Before</span></label>
-            <label><input class="pt-pyramid-hidden" type="radio" name="pyramid-state" value="after" checked><span>After</span></label>
-          </fieldset>
-        </figcaption>
-        <div class="pt-pyramid-stage">
-          <img class="pt-pyramid-after" src="/site/pyramid-after.webp" width="1000" height="600" alt="">
-          <img class="pt-pyramid-before" src="/site/pyramid-before.webp" width="1000" height="600" alt="">
-          <dl class="pt-pyramid-readings">
-            <div class="pt-pyramid-reading pt-pyramid-e2e">
-              <dt>End-to-end</dt>
-              <dd><span class="pt-pyramid-before">24</span><span class="pt-pyramid-after">4</span></dd>
-            </div>
-            <div class="pt-pyramid-reading pt-pyramid-integration">
-              <dt>Integration</dt><dd>12</dd>
-            </div>
-            <div class="pt-pyramid-reading pt-pyramid-unit">
-              <dt>Unit</dt>
-              <dd><span class="pt-pyramid-before">12</span><span class="pt-pyramid-after">16</span></dd>
-            </div>
-          </dl>
+      <figure class="test-mix" id="test-mix">
+        <div class="mix-stage">
+          <svg class="mix-drawing" viewBox="0 0 310 348" aria-hidden="true" focusable="false">
+            <defs>
+              <g id="mix-tile">
+                <path d="M-19 0 0 8 19 0v3L0 11l-19-8Z" fill="color-mix(in srgb, currentColor 68%, #183b30)"/>
+                <path d="M-19 0 0-8 19 0 0 8Z" fill="currentColor"/>
+              </g>
+            </defs>
+            <path d="M155 30V317" class="mix-spine"/>
+            <g class="mix-trays"></g>
+            <g class="mix-tiles"></g>
+          </svg>
+          <table class="mix-counts" aria-label="Tests by level before and after">
+            <thead><tr><th scope="col" class="mix-level-heading">Test level</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">End-to-end</th><td>24</td><td>4</td></tr>
+              <tr><th scope="row">Integration</th><td>8</td><td>19</td></tr>
+              <tr><th scope="row">Unit</th><td>12</td><td>23</td></tr>
+            </tbody>
+          </table>
         </div>
-        <p class="pt-pyramid-note"><span class="pt-pyramid-before"><strong>48 tests</strong> total</span><span class="pt-pyramid-after">32 tests total. <a class="text-link" href="#appsmith-timing"><strong>40% off one Appsmith test run</strong>*</a></span></p>
+        <p class="mix-benchmark"><a class="text-link" href="#appsmith-timing">40% off one Appsmith test run <span aria-hidden="true">↗</span></a></p>
       </figure>
+      <script src="/site/test-mix.js" defer></script>
     </section>
     <section id="showcase" aria-label="Verified test cuts">
       <!-- leaderboard:start -->
@@ -112,8 +109,8 @@
                 <span class="lb-rate">26.4%</span>
               </summary>
               <aside class="lb-card" id="score-swagger-ui" aria-label="Swagger UI case study">
-                <h3>Swagger UI</h3><p class="lb-scope">Deep-linking browser tests</p>
-                <figure class="pyr-pair" role="img" aria-label="Swagger UI, Deep-linking browser tests. 96 tests before, 68 after. Each tile is one test. 28 pruned.">
+                <h3>Swagger UI</h3><p class="lb-scope">End-to-end tests for deep links</p>
+                <figure class="pyr-pair" role="img" aria-label="Swagger UI, End-to-end tests for deep links. 96 tests before, 68 after. Each tile is one test. 28 pruned.">
                 <div class="pyr-drawing" style="--max-columns:14">
                   <div class="pyr-column">
                   <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div></div>
@@ -140,8 +137,8 @@
                 <span class="lb-rate">17.8%</span>
               </summary>
               <aside class="lb-card" id="score-sass-loader" aria-label="Sass Loader case study">
-                <h3>Sass Loader</h3><p class="lb-scope">Sass options integration tests</p>
-                <figure class="pyr-pair" role="img" aria-label="Sass Loader, Sass options integration tests. 120 tests before, 96 after. Each tile is one test. 24 pruned.">
+                <h3>Sass Loader</h3><p class="lb-scope">Integration tests for Sass options</p>
+                <figure class="pyr-pair" role="img" aria-label="Sass Loader, Integration tests for Sass options. 120 tests before, 96 after. Each tile is one test. 24 pruned.">
                 <div class="pyr-drawing" style="--max-columns:15">
                   <div class="pyr-column">
                   <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i class="pyr-cut"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div></div>
@@ -220,8 +217,8 @@
                 <span class="lb-rate">8.1%</span>
               </summary>
               <aside class="lb-card" id="score-recharts" aria-label="Recharts case study">
-                <h3>Recharts</h3><p class="lb-scope">Five chart animation test files</p>
-                <figure class="pyr-pair" role="img" aria-label="Recharts, Five chart animation test files. 110 tests before, 105 after. Each tile is one test. 5 pruned.">
+                <h3>Recharts</h3><p class="lb-scope">Integration tests for chart animations</p>
+                <figure class="pyr-pair" role="img" aria-label="Recharts, Integration tests for chart animations. 110 tests before, 105 after. Each tile is one test. 5 pruned.">
                 <div class="pyr-drawing" style="--max-columns:15">
                   <div class="pyr-column">
                   <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i></div><div class="pyr-course"><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div></div>
@@ -248,8 +245,8 @@
                 <span class="lb-rate">5.8%</span>
               </summary>
               <aside class="lb-card" id="score-webpack-cli" aria-label="webpack CLI case study">
-                <h3>webpack CLI</h3><p class="lb-scope">Help, version, and info commands</p>
-                <figure class="pyr-pair" role="img" aria-label="webpack CLI, Help, version, and info commands. 105 tests before, 100 after. Each tile is one test. 5 pruned.">
+                <h3>webpack CLI</h3><p class="lb-scope">Integration tests for help, version, and info</p>
+                <figure class="pyr-pair" role="img" aria-label="webpack CLI, Integration tests for help, version, and info. 105 tests before, 100 after. Each tile is one test. 5 pruned.">
                 <div class="pyr-drawing" style="--max-columns:14">
                   <div class="pyr-column">
                   <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -276,8 +273,8 @@
                 <span class="lb-rate">–</span>
               </summary>
               <aside class="lb-card" id="score-ramda" aria-label="Ramda case study">
-                <h3>Ramda</h3><p class="lb-scope">Clone, curry, indexOf, and sum tests</p>
-                <figure class="pyr-pair" role="img" aria-label="Ramda, Clone, curry, indexOf, and sum tests. 65 tests before, 61 after. Each tile is one test. 4 pruned.">
+                <h3>Ramda</h3><p class="lb-scope">Unit tests for clone, curry, indexOf, and sum</p>
+                <figure class="pyr-pair" role="img" aria-label="Ramda, Unit tests for clone, curry, indexOf, and sum. 65 tests before, 61 after. Each tile is one test. 4 pruned.">
                 <div class="pyr-drawing" style="--max-columns:11">
                   <div class="pyr-column">
                   <div class="pyr-stack" aria-hidden="true"><div class="pyr-course"><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i class="pyr-cut"></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyr-course"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -321,7 +318,7 @@
       <article id="swagger-ui" data-pruned="28" class="case" aria-labelledby="swagger-title"
         data-project="Swagger UI"
         data-before="96"
-        data-scope="Deep-linking browser tests"
+        data-scope="End-to-end tests for deep links"
         data-proof="Caught all 7 injected bugs, including a broken tag link."
         data-time-saved="26.4"
         data-time-before="57.42"
@@ -354,7 +351,7 @@
       <article id="sass-loader" data-pruned="24" class="shell case-grid batch-case" aria-labelledby="sass-title"
         data-project="Sass Loader"
         data-before="120"
-        data-scope="Sass options integration tests"
+        data-scope="Integration tests for Sass options"
         data-proof="All 8 configurations still caught unwanted CSS compression."
         data-time-saved="17.8"
         data-time-before="5.002"
@@ -376,7 +373,7 @@
       </article>
       <div class="shell case-grid">
         <article id="recharts" data-pruned="5" aria-labelledby="recharts-title"
-          data-project="Recharts" data-before="110" data-scope="Five chart animation test files"
+          data-project="Recharts" data-before="110" data-scope="Integration tests for chart animations"
           data-proof="All five retained tests caught chart shapes that stayed visible after a click to hide them."
           data-time-saved="8.1" data-time-before="3.706" data-time-after="3.407" data-pairs="8">
           <h2 id="recharts-title">Recharts</h2>
@@ -401,7 +398,7 @@
           <a class="text-link" href="https://github.com/Urbelis/prune-tests/tree/main/showcases/joi">Schema tests and results</a>
         </article>
         <article id="ramda" data-pruned="4" aria-labelledby="ramda-title"
-          data-project="Ramda" data-before="65" data-scope="Clone, curry, indexOf, and sum tests"
+          data-project="Ramda" data-before="65" data-scope="Unit tests for clone, curry, indexOf, and sum"
           data-proof="The remaining tests caught five regressions, including a curried function that ran one argument too early.">
           <h2 id="ramda-title">Ramda</h2>
           <p class="case-count">65 tests to 61</p>
@@ -430,7 +427,7 @@
       <article id="webpack-cli" data-pruned="5" class="shell case-grid batch-case" aria-labelledby="webpack-title"
         data-project="webpack CLI"
         data-before="105"
-        data-scope="Help, version, and info commands"
+        data-scope="Integration tests for help, version, and info"
         data-proof="Caught all 5 injected bugs, including a missing webpack package entry."
         data-time-saved="5.8"
         data-time-before="25.77"
