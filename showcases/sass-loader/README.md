@@ -1,6 +1,16 @@
-# Sass Loader ran the same compiler check four times
+# Sass Loader URL coverage
 
-Prune Tests found four test definitions with the same body in Sass Loader. Each ran eight times. Keeping one definition cut 24 cases from the complete Sass options test file, from 120 passing cases to 96. Across eight paired local runs, median time fell from 5.002 seconds to 4.113 seconds, a 17.8% reduction. [Scanner findings](scanner.json) · [Test patch](cuts.patch) · [Timing data](timings.json)
+The December 12 review restored coverage for a caller-supplied URL. The original test passed empty options, so it could not catch the loader using the wrong URL to resolve a relative import. The leaderboard excludes the 24 removals from the earlier trial. [Showcase review](../README.md)
+
+## Replay with a conflicting URL
+
+The revised test passes a URL in a different directory and uses a stylesheet with a relative import. It disables webpack's importer so Sass resolves the import using the URL that the loader supplies. The test compares the compiled CSS with direct Sass output, and keeps the warning and error snapshots. [Test patch](url-coverage.patch)
+
+We changed the loader to accept the caller's URL. All eight original URL cases passed on the changed loader. All eight revised cases failed when Sass could not resolve the import. After we restored the loader, all 120 tests in the file passed. The indentation and line-ending cases stay pending a decision on how to cover those options. [URL handling](https://github.com/webpack/sass-loader/blob/bc841d784af64ccb1045847854a8073f174654cf/src/utils.js#L302-L309)
+
+## Earlier timing experiment
+
+Prune Tests found four test definitions with the same body. Each ran eight times. In the earlier experiment, keeping one definition took the file from 120 passing cases to 96. Across eight local pairs, median time fell from 5.002 seconds to 4.113 seconds, a 17.8% reduction. That patch was tested for default CSS compression. The revised URL test covers an additional behavior and uses the full set of 120 cases. [Scanner findings](scanner.json) · [Earlier patch](cuts.patch) · [Timing data](timings.json)
 
 ## What the scanner found
 

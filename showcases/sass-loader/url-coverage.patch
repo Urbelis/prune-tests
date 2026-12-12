@@ -1,0 +1,27 @@
+diff --git a/test/sassOptions-option.test.js b/test/sassOptions-option.test.js
+index bfa2910..029768a 100644
+--- a/test/sassOptions-option.test.js
++++ b/test/sassOptions-option.test.js
+@@ -1,7 +1,7 @@
+ import assert from "node:assert";
+ import path from "node:path";
+ import { describe, it } from "node:test";
+-import { fileURLToPath } from "node:url";
++import { fileURLToPath, pathToFileURL } from "node:url";
+
+ import {
+   close,
+@@ -120,7 +120,12 @@ describe("sassOptions option", () => {
+         const options = {
+           implementation,
+           api,
+-          sassOptions: {},
++          webpackImporter: false,
++          sassOptions: {
++            url: pathToFileURL(
++              path.join(__dirname, "missing", `input.${syntax}`),
++            ),
++          },
+         };
+         const compiler = getCompiler(testId, { loader: { options } });
+         const stats = await compile(compiler);
