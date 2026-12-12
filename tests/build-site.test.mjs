@@ -93,7 +93,7 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
     return { ...attributes, count: Number(attributes['data-pruned']) }
   }).filter((item) => item.count > 0)
   const total = articles.reduce((sum, item) => sum + item.count, 0)
-  assert.ok(total >= 493)
+  assert.ok(total >= 469)
   assert.ok(output.includes(`<span id="pruned-count">${total}</span>`))
   const expected = articles.filter((item) => item.count >= 3)
     .map((item) => [item['data-project'], item.count])
@@ -102,13 +102,15 @@ test('the checked-in homepage contains its ranking, count, and evidence links be
   const belowRows = scoreboard(output).split('</details>').at(-1).replace(/<[^>]+>/g, '').trim()
   assert.equal(belowRows, '', 'Keep explanatory footnotes out of the populated chart.')
   for (const [id, name, count] of [
-    ['vinted', 'Vinted', 406], ['swagger-ui', 'Swagger UI', 28], ['sass-loader', 'Sass Loader', 24],
+    ['vinted', 'Vinted', 406], ['swagger-ui', 'Swagger UI', 28],
     ['fastify', 'Fastify', 8], ['joi', 'Joi', 7], ['recharts', 'Recharts', 5],
     ['webpack-cli', 'webpack CLI', 5], ['ramda', 'Ramda', 4],
   ]) {
     assert.ok(expected.some(([project, cuts]) => project === name && cuts === count))
     assert.ok(scoreboard(output).includes(`href="${evidence}${id}"`))
   }
+  assert.ok(!expected.some(([project]) => project === 'Sass Loader'))
+  assert.match(output, /<section id="sass-loader"[^>]*>[\s\S]*?URL coverage restored/)
 })
 
 test('Vinted and Swagger UI use the same test-count pyramids, including partial tiles', () => {
