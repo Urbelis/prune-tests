@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prune-tests",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Review duplicate JavaScript and TypeScript tests and find service rules tested through a web browser.",
   "author": {
     "name": "Urbelis",
@@ -13,7 +13,7 @@
     "com.openai": {
       "publication": {
         "countries": [],
-        "release_notes": "Prune Tests now traces browser assertions to React components and lists what to verify when source files are missing. It compares StrykerJS reports to check whether the remaining Jest tests still detect each mutation. It also shows how the test pyramid changes after a cut."
+        "release_notes": "Prune Tests now follows Playwright fixtures and page objects to the code behind an assertion. It flags checks of mocked responses, client-side validation, rendered state, and SDK request counts. Each finding points to the assertion and explains what the browser test still needs to cover."
       },
       "interface": {
         "displayName": "Prune Tests",
