@@ -67,6 +67,23 @@ test('the homepage and README share the same first-scan prompt', () => {
   assert.ok(readme.includes(['```text', prompt, '```'].join('\n')), 'Keep both onboarding prompts in sync.')
 })
 
+test('the homepage offers a large image card before JavaScript runs', () => {
+  const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+  const head = html.split('</head>')[0]
+  const meta = Object.fromEntries([...head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
+    .map(([, key, value]) => [key, value]))
+  assert.equal(meta['twitter:card'], 'summary_large_image')
+  assert.equal(meta['twitter:image'], meta['og:image'])
+  const image = new URL(meta['og:image'])
+  assert.equal(image.origin, 'https://prunetests.com')
+  const png = readFileSync(new URL('../public' + image.pathname, import.meta.url))
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  assert.equal(png.readUInt32BE(16), Number(meta['og:image:width']))
+  assert.equal(png.readUInt32BE(20), Number(meta['og:image:height']))
+  assert.ok(meta['og:image:alt'])
+  assert.equal(meta['twitter:image:alt'], meta['og:image:alt'])
+})
+
 test('the landing page shows both test mixes before the animation loads', () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   const figure = html.match(/<figure\b[^>]*id="test-mix"[^>]*>([\s\S]*?)<\/figure>/)?.[1]
