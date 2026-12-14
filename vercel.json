@@ -2,12 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
-  "buildCommand": "python3 scripts/site/build.py",
+  "buildCommand": "cp PRIVACY.md TERMS.md public/",
   "outputDirectory": "public",
   "functions": {
     "api/mcp.js": { "maxDuration": 30 },
     "api/fault.py": { "maxDuration": 15, "includeFiles": "scripts/*.py", "excludeFiles": "{node_modules/**,.agents/**,tests/**,assets/**}" }
   },
+  "redirects": [
+    { "source": "/", "destination": "https://prunetests.com/", "permanent": false },
+    { "source": "/index.html", "destination": "https://prunetests.com/", "permanent": false },
+    { "source": "/releases/:path*", "destination": "https://prunetests.com/releases/:path*", "permanent": false },
+    { "source": "/site/:path*", "destination": "https://prunetests.com/site/:path*", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/mcp", "destination": "/api/mcp" },
     { "source": "/privacy", "destination": "/PRIVACY.md" },
