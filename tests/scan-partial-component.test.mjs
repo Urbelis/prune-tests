@@ -26,7 +26,8 @@ after(() => fs.rmSync(snapshot, {recursive: true, force: true}))
 // Use the original checkout for every case. Only the supplied source changes differ.
 function traces(t, changes = {}) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-partial-'))
-  t.after(() => fs.rmSync(repo, {recursive: true, force: true}))
+  // Removal can meet a directory that the system is still writing to while other test files run.
+  t.after(() => fs.rmSync(repo, {recursive: true, force: true, maxRetries: 5}))
   fs.cpSync(path.join(snapshot, 'mattermost'), repo, {recursive: true})
   for (const [file, change] of Object.entries(changes)) {
     const target = path.join(repo, file)
