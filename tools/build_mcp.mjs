@@ -53,6 +53,6 @@ for (const directory of [...packages].sort()) {
 if (!check) await mkdir(output, { recursive: true })
 await include('index.cjs', bundle.outputFiles[0].contents)
 await include('THIRD-PARTY-NOTICES.txt', notices.join('\n'))
-for (const name of ['check_cuts.py', 'check_fault.py', 'mcp_fault.py']) {
+for (const name of ['check_cuts.py', 'check_fault.py', 'mcp_fault.py', 'rspec_cases.rb']) {
   await include(name, await readFile(path.join(root, 'scripts', name)))
 }

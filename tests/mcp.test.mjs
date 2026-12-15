@@ -108,6 +108,17 @@ test('a fresh stdio client lists the installed tools and verifies positive and n
   assert.equal(cli('query', '--index', index, '--kind', 'layer-overlap').total, 0)
   assert.equal(cli('query', '--index', index, '--kind', 'identical-body').total, 1)
   assert.equal(cli('query', '--index', index, '--view', 'warnings', '--level', 'high').total, 1)
+  await writeFile(path.join(temp, 'menu_spec.rb'), [
+    'RSpec.describe Menu do',
+    "  it('counts choices') { expect(menu.count).to eq(3) }",
+    "  it('counts choices again') { expect(menu.count).to eq(3) }",
+    'end',
+  ].join('\n'))
+  execFileSync('git', ['add', 'menu_spec.rb'], { cwd: temp })
+  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'RSpec'], { cwd: temp })
+  const rspecIndex = path.join(temp, 'rspec.json')
+  cli('index', '--repo', temp, '--out', rspecIndex)
+  assert.equal(cli('query', '--index', rspecIndex, '--runner', 'rspec', '--kind', 'identical-body').total, 1)
   const rejected = await client.callTool({ name: 'scan_tests', arguments: { files: [file], repo: temp } })
   assert.equal(rejected.isError, true)
 
