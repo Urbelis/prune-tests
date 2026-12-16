@@ -32,6 +32,8 @@ RSpec.describe Meter do
     it('unsafe') { expect(sensor.unit).to eq(1...2) }
     it_behaves_like 'a meter', :blue
     it_behaves_like 'a meter', :blue
+    it_should_behave_like 'a meter', :green
+    it_behaves_like 'a meter', :green
     it_behaves_like 'a meter', :red do
       it('inside the block') { align; expect(sensor).to eq('blue') }
     end
@@ -93,6 +95,7 @@ test('RSpec examples match on syntax within one group and one registration', () 
     ['spare', 'spare with parentheses'],
     ['named', 'specified'],
     ["it_behaves_like 'a meter', :blue", "it_behaves_like 'a meter', :blue"],
+    ["it_should_behave_like 'a meter', :green", "it_behaves_like 'a meter', :green"],
   ])
   assert.deepEqual(pairs('spec/meter_spec.rb', 'body-prefix'), [
     ['reads blue', 'reads twice'],

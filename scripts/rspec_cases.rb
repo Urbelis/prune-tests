@@ -102,7 +102,8 @@ module RspecCases
         inactive: state.inactive || DISABLED.include?(node.name) || skipped?(node) || skips_first?(body),
         eager: state.eager, resolved: inclusion || !block.nil?,
         context: JSON.generate([state.contexts, *registration(node, inclusion)]),
-        statements: body.map { |statement| digest(statement) }, assertions: assertions,
+        statements: inclusion ? [JSON.generate(arguments(node).map { |argument| digest(argument) })] : body.map { |statement| digest(statement) },
+        assertions: assertions,
         variedCalls: varied(calls)
       }
     end
