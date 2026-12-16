@@ -32,7 +32,9 @@ RSpec.describe Meter do
     it('unsafe') { expect(sensor.unit).to eq(1...2) }
     it_behaves_like 'a meter', :blue
     it_behaves_like 'a meter', :blue
-    it_behaves_like 'a meter', :red
+    it_behaves_like 'a meter', :red do
+      it('inside the block') { align; expect(sensor).to eq('blue') }
+    end
   end
   context 'spare' do
     it('spare') { align; expect(sensor).to eq('blue') }
@@ -110,6 +112,7 @@ test('RSpec inventory records skipped, pending, looped, and lazily registered ex
   const titled = Object.fromEntries(file.declarations.map((c) => [c.title, c]))
   assert.equal(file.runner, 'rspec')
   assert.equal(file.tableCases, 1)
+  assert.ok(titled['inside the block'], 'examples in an inclusion block are inventoried')
   assert.ok(titled.disabled.inactive && titled.skipped.inactive && !titled.tagged.inactive)
   assert.equal(titled['"converts #{unit}"'].parameterized, true)
   assert.equal(titled.pending.resolved, false)

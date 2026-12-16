@@ -44,7 +44,12 @@ module RspecCases
 
     def visit(node, state)
       if node.is_a?(Prism::CallNode)
-        return record(node, state) if test?(node) || inclusion?(node)
+        if test?(node) || inclusion?(node)
+          record(node, state)
+          # A block given to an inclusion holds examples of its own, which are inventoried but not paired.
+          return visit_block(node, state) if inclusion?(node) && node.block.is_a?(Prism::BlockNode)
+          return
+        end
         return visit_block(node, state) if node.block.is_a?(Prism::BlockNode)
       elsif node.is_a?(Prism::ForNode)
         state = state.enter(node.location.start_offset, parameterized: true)
