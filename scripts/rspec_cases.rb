@@ -101,8 +101,8 @@ module RspecCases
         parameterized: state.parameterized,
         inactive: state.inactive || DISABLED.include?(node.name) || skipped?(node) || skips_first?(body),
         eager: state.eager, resolved: inclusion || !block.nil?,
-        context: JSON.generate([state.contexts, *registration(node, inclusion)]),
-        statements: inclusion ? [JSON.generate(arguments(node).map { |argument| digest(argument) })] : body.map { |statement| digest(statement) },
+        context: JSON.generate([state.contexts, *(inclusion ? [nested?(node)] : registration(node, block))]),
+        statements: inclusion ? [included(node)] : body.map { |statement| digest(statement) },
         assertions: assertions,
         variedCalls: varied(calls)
       }
@@ -110,13 +110,18 @@ module RspecCases
 
     # Inputs other than the title that select how a declaration runs. The aliases of `it` register the
     # same example, while the first argument of `its` names what the example reads.
-    def registration(node, inclusion)
-      return [] if inclusion
-
+    def registration(node, block)
       attribute = node.name == :its
       selecting = arguments(node).drop(attribute ? 0 : 1)
-      [attribute, selecting.map { |argument| digest(argument) }, digest(node.block&.parameters)]
+      [attribute, selecting.map { |argument| digest(argument) }, digest(block&.parameters)]
     end
+
+    # `include_examples` adds the shared examples to the current group, the other inclusions to a group
+    # of their own, so the two are different registrations.
+    def nested?(node) = node.name != :include_examples
+
+    # The block customizes the included examples, so it is part of what the inclusion runs.
+    def included(node) = JSON.generate(digest([arguments(node), node.block]))
 
     def statements(block)
       case block&.body

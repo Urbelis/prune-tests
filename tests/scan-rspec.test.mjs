@@ -63,16 +63,44 @@ RSpec.describe Meter do
   it('plain') { expect(sensor).to eq('blue') }
 end
 `,
+  'spec/pricing_spec.rb': `
+RSpec.describe Pricing do
+  it_behaves_like 'pricing' do
+    let(:currency) { 'USD' }
+  end
+  it_behaves_like 'pricing' do
+    let(:currency) { 'EUR' }
+  end
+  it_should_behave_like 'pricing' do
+    let(:currency) { 'EUR' }
+  end
+  include_examples 'rounding', 2
+  it_behaves_like 'rounding', 2
+  it_should_behave_like 'rounding', 2
+end
+`,
+  'spec/forwarded_spec.rb': `
+RSpec.describe Meter do
+  handler = proc { expect(sensor).to eq('blue') }
+  it('uses a proc', &handler)
+  it('reads') { expect(sensor).to eq('blue') }
+  it('reads again') { expect(sensor).to eq('blue') }
+end
+`,
   'spec/unfinished_spec.rb': "RSpec.describe Meter do\n  it 'unfinished' do\n",
   'lib/meter.rb': "it('not a spec') { expect(1).to eq(1) }\n",
 }
 
-function commit(directory, files) {
+function write(directory, files) {
   for (const [file, text] of Object.entries(files)) {
     const target = path.join(directory, file)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, text)
   }
+}
+
+function commit(directory, files) {
+  write(directory, files)
   const git = (...args) => execFileSync('git', ['-C', directory, ...args], { stdio: 'pipe' })
   git('init', '-q')
   git('add', '.')
@@ -110,6 +138,19 @@ test('RSpec examples match on syntax within one group and one registration', () 
   assert.deepEqual([exact.matchedStatements, exact.matchedAssertions], [2, 1])
 })
 
+test('inclusions pair only with the same arguments, block, and scope', () => {
+  const lines = queryIndex(index, { paths: ['spec/pricing_spec.rb'], limit: 100 }).rows
+    .map((row) => [row.kind, ...row.cases.map((c) => c.line)])
+  assert.deepEqual(lines, [['identical-body', 6, 9], ['identical-body', 13, 14]])
+})
+
+test('an example given a forwarded block stays in inventory and keeps its file readable', () => {
+  const file = 'spec/forwarded_spec.rb'
+  assert.deepEqual(pairs(file, 'identical-body'), [['reads', 'reads again']])
+  const [row] = queryIndex(index, { view: 'inventory', paths: [file], details: true }).rows
+  assert.equal(row.declarations.find((c) => c.title === 'uses a proc').resolved, false)
+})
+
 test('RSpec inventory records skipped, pending, looped, and lazily registered examples', () => {
   const [file] = queryIndex(index, { view: 'inventory', paths: ['spec/meter_spec.rb'], details: true }).rows
   const titled = Object.fromEntries(file.declarations.map((c) => [c.title, c]))
@@ -129,7 +170,7 @@ test('RSpec inventory records skipped, pending, looped, and lazily registered ex
 
 test('only test files are read, and a file that fails to parse stays in inventory', () => {
   const inventory = queryIndex(index, { view: 'inventory', limit: 100 })
-  assert.deepEqual(inventory.counts, { rspec: 4 })
+  assert.deepEqual(inventory.counts, { rspec: 6 })
   const file = 'spec/unfinished_spec.rb'
   const row = inventory.rows.find((item) => item.path === file)
   assert.deepEqual([row.diagnostic, row.caseCount], ['Parse error', 0])
@@ -138,6 +179,28 @@ test('only test files are read, and a file that fails to parse stays in inventor
 
 test('a title with bytes that are not valid text keeps its file and the others readable', () => {
   assert.deepEqual(pairs('spec/bytes_spec.rb', 'identical-body'), [['caf\uFFFD', 'plain']])
+})
+
+test('a tracked path that leaves the checkout is reported and never read', () => {
+  const checkout = path.join(workspace, 'linked')
+  const outside = path.join(workspace, 'outside')
+  const example = (title) => `RSpec.describe Meter do\n  it('${title}') { expect(1).to eq(1) }\nend\n`
+  commit(checkout, {
+    'file_spec.rb': example('tracked file'),
+    'folder/inner_spec.rb': example('tracked folder'),
+    'kept_spec.rb': example('kept'),
+  })
+  write(outside, { 'secret.rb': example('outside file'), 'folder/inner_spec.rb': example('outside folder') })
+  fs.rmSync(path.join(checkout, 'file_spec.rb'))
+  fs.symlinkSync(path.join(outside, 'secret.rb'), path.join(checkout, 'file_spec.rb'))
+  fs.rmSync(path.join(checkout, 'folder'), { recursive: true })
+  fs.symlinkSync(path.join(outside, 'folder'), path.join(checkout, 'folder'))
+  const files = Object.fromEntries(buildIndex(checkout).files.map((file) => [file.path, file]))
+  for (const name of ['file_spec.rb', 'folder/inner_spec.rb']) {
+    assert.equal(files[name].diagnostic, 'Missing or non-regular tracked source')
+    assert.deepEqual(files[name].declarations, [])
+  }
+  assert.deepEqual(files['kept_spec.rb'].declarations.map((c) => c.title), ['kept'])
 })
 
 // Builds the index with only Git and the given ruby, if any, on PATH.

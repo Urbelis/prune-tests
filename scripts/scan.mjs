@@ -19,7 +19,7 @@ import { testWarnings } from './scan-warnings.mjs'
 import { playwrightFixtureResolver } from './scan-fixtures.mjs'
 import { unsuppressedWarnings } from './warning-suppressions.mjs'
 import { sourceReader, editBoundary, validateSourceEdit } from './scan-edit.mjs'
-import { rspecSources } from './scan-rspec.mjs'
+import { rspecSources, unreadable } from './scan-rspec.mjs'
 
 const sourceFile = /\.[cm]?[jt]sx?$/i
 const namedSpec = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
@@ -289,18 +289,16 @@ export function buildIndex(directory) {
     pathSet = new Set(tracked)
   const resolve = resolver(root, pathSet)
   const read = (filename) => fs.readFileSync(path.join(root, filename), 'utf8')
-  const readSource = (filename, maxBytes = Infinity) => {
+  const regular = (filename, maxBytes = Infinity) => {
     const absolute = path.join(root, filename)
     const stat = fs.lstatSync(absolute, { throwIfNoEntry: false })
-    if (
-      !stat?.isFile() || stat.size > maxBytes ||
-      path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
-    ) return undefined
-    return read(filename)
+    return Boolean(stat?.isFile()) && stat.size <= maxBytes &&
+      !path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
   }
+  const readSource = (filename, maxBytes) => (regular(filename, maxBytes) ? read(filename) : undefined)
   const index = indexCatalog(
     tracked, readSource, (specifier, importer) => resolve(specifier, path.join(root, importer)),
-    runnerDirectory(tracked, read), false, rspecSources(root, tracked)
+    runnerDirectory(tracked, read), false, rspecSources(root, tracked, regular)
   )
   return {
     version: index.version,
@@ -365,7 +363,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false, nat
   for (const filename of tracked.filter((p) => sourceFile.test(p))) {
     const content = read(filename)
     if (content === undefined) {
-      diagnostics.push({ path: filename, reason: 'Missing or non-regular tracked source' })
+      diagnostics.push({ path: filename, reason: unreadable })
       continue
     }
     if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')

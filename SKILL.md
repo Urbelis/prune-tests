@@ -7,7 +7,7 @@ From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The
 
 The same index covers RSpec files when `ruby` is on `PATH`. Their rows carry the runner `rspec` and the kinds `identical-body` and `body-prefix` only. Warnings, layer findings, the pyramid, and the Stryker checks remain JS/TS. An RSpec inventory row with a diagnostic was left unread, so report that those tests were outside the review.
 
-For RSpec, read every `let`, `subject`, and hook of the group and its ancestors, since sibling examples share them. A pair of identical `it_behaves_like` lines registers the same shared examples twice. Verify a cut by running the surviving example against the fault with `rspec`.
+For RSpec, read every `let`, `subject`, and hook of the group and its ancestors, since sibling examples share them. A pair of `it_behaves_like` inclusions with the same arguments and block registers the same shared examples twice. Verify a cut by running the surviving example against the fault with `rspec`.
 
 ## Review duplicate tests
 

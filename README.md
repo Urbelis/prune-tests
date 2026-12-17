@@ -243,7 +243,7 @@ await page.waitForTimeout(100)
 
 A local scan also reads RSpec files (`*_spec.rb` and Ruby files under `spec/`). It parses them with Ruby's Prism, so `ruby` 4.0 or later must be on `PATH`. The parser does not load the project. Without Ruby, the files appear in inventory with a diagnostic.
 
-These rows use the runner `rspec` and the kinds `identical-body` and `body-prefix`. Examples that share only their assertions are not reported, since RSpec examples usually differ in setup alone. Examples are compared within one example group and with the same metadata. Two identical `it_behaves_like` lines in a group form a pair. Hosted tools, warnings, layer findings, the pyramid, and mutation checks cover JS/TS only.
+These rows use the runner `rspec` and the kinds `identical-body` and `body-prefix`. Examples that share only their assertions are not reported, since RSpec examples usually differ in setup alone. Examples are compared within one example group and with the same metadata. Two `it_behaves_like` inclusions in a group form a pair when their arguments and blocks match. Hosted tools, warnings, layer findings, the pyramid, and mutation checks cover JS/TS only.
 
 ## Evaluate a change
 
