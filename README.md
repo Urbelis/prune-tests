@@ -239,6 +239,12 @@ await page.waitForTimeout(100)
 
 [Audit workflow](SKILL.md) · [Runnable examples](tests/test_pruning_examples.py)
 
+## RSpec
+
+A local scan also reads RSpec files (`*_spec.rb` and Ruby files under `spec/`). It parses them with Ruby's Prism, so `ruby` 4.0 or later must be on `PATH`. The parser does not load the project. Without Ruby, the files appear in inventory with a diagnostic.
+
+These rows use the runner `rspec` and the kinds `identical-body` and `body-prefix`. Examples that share only their assertions are not reported, since RSpec examples usually differ in setup alone. Examples are compared within one example group and with the same metadata. Two `it_behaves_like` inclusions in a group form a pair when their arguments and blocks match. Hosted tools, warnings, layer findings, the pyramid, and mutation checks cover JS/TS only.
+
 ## Evaluate a change
 
 Compare a change with its base on 34 labeled pruning decisions. Each PR runs the scanner and verifier on the same pinned inputs. The benchmark also supports blind agent reviews, twelve release questions, and a separate scan of six public test suites. [Run the benchmark](benchmarks/pruning/README.md)

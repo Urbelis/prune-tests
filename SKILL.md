@@ -1,9 +1,13 @@
 ---
 name: prune-tests
-description: Find test quality warnings and duplicate JS/TS tests, review checks for lower test layers, and verify proposed cuts with Jest and StrykerJS reports.
+description: Find test quality warnings and duplicate JS/TS and RSpec tests, review checks for lower test layers, and verify proposed cuts with Jest and StrykerJS reports.
 ---
 
 From the checkout, run `node "<skill-dir>/scripts/scan.mjs" index --repo .`. The scanner creates a fresh temporary index. Use its returned `indexPath` in `query --index "<indexPath>" --view candidates` to page through the results. For a repository audit, review shared test declarations, identical bodies, and body prefixes across all pages. Apply the duplicate review below before recommending a cut. Use the inventory view to inspect browser and integration suites for moves the scanner missed.
+
+The same index covers RSpec files when `ruby` is on `PATH`. Their rows carry the runner `rspec` and the kinds `identical-body` and `body-prefix` only. Warnings, layer findings, the pyramid, and the Stryker checks remain JS/TS. An RSpec inventory row with a diagnostic was left unread, so report that those tests were outside the review.
+
+For RSpec, read every `let`, `subject`, and hook of the group and its ancestors, since sibling examples share them. A pair of `it_behaves_like` inclusions with the same arguments and block registers the same shared examples twice. Verify a cut by running the surviving example against the fault with `rspec`.
 
 ## Review duplicate tests
 

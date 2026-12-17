@@ -62,12 +62,12 @@ def build(archive, mcp_url=None):
     else:
         for name in ("plugin.json", "mcp.json", "skills/prune-tests/SKILL.md",
                      "server/index.cjs", "server/THIRD-PARTY-NOTICES.txt", "server/check_cuts.py",
-                     "server/check_fault.py", "server/mcp_fault.py"):
+                     "server/check_fault.py", "server/mcp_fault.py", "server/rspec_cases.rb"):
             files[name] = plugin / name
         for name in ("SKILL.md", "package.json", "package-lock.json"):
             files["runtime/" + name] = root / name
         for path in (root / "scripts").iterdir():
-            if path.suffix in {".mjs", ".py"} and not path.name.startswith(("mcp-", "mcp_")):
+            if path.suffix in {".mjs", ".py", ".rb"} and not path.name.startswith(("mcp-", "mcp_")):
                 files["runtime/scripts/" + path.name] = path
 
     entries = {}

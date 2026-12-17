@@ -19,6 +19,7 @@ import { testWarnings } from './scan-warnings.mjs'
 import { playwrightFixtureResolver } from './scan-fixtures.mjs'
 import { unsuppressedWarnings } from './warning-suppressions.mjs'
 import { sourceReader, editBoundary, validateSourceEdit } from './scan-edit.mjs'
+import { rspecSources, unreadable } from './scan-rspec.mjs'
 
 const sourceFile = /\.[cm]?[jt]sx?$/i
 const namedSpec = /\.(?:test|spec)\.[cm]?[jt]sx?$/i
@@ -129,6 +130,18 @@ function comparison(left, right) {
 
 function caseRef(c) {
   return { title: c.title, line: c.line, end: c.end, suite: c.scope ?? c.suite, parameterized: c.parameterized }
+}
+
+function declaration(c) {
+  return {
+    ...caseRef(c),
+    inactive: c.inactive,
+    eager: c.eager,
+    resolved: c.resolved,
+    statements: c.statements.length,
+    assertions: c.assertions.length,
+    variedCalls: c.variedCalls,
+  }
 }
 
 function localCandidates(filename, runner, cases) {
@@ -276,18 +289,16 @@ export function buildIndex(directory) {
     pathSet = new Set(tracked)
   const resolve = resolver(root, pathSet)
   const read = (filename) => fs.readFileSync(path.join(root, filename), 'utf8')
-  const readSource = (filename, maxBytes = Infinity) => {
+  const regular = (filename, maxBytes = Infinity) => {
     const absolute = path.join(root, filename)
     const stat = fs.lstatSync(absolute, { throwIfNoEntry: false })
-    if (
-      !stat?.isFile() || stat.size > maxBytes ||
-      path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
-    ) return undefined
-    return read(filename)
+    return Boolean(stat?.isFile()) && stat.size <= maxBytes &&
+      !path.relative(root, fs.realpathSync(absolute)).startsWith('..' + path.sep)
   }
+  const readSource = (filename, maxBytes) => (regular(filename, maxBytes) ? read(filename) : undefined)
   const index = indexCatalog(
     tracked, readSource, (specifier, importer) => resolve(specifier, path.join(root, importer)),
-    runnerDirectory(tracked, read)
+    runnerDirectory(tracked, read), false, rspecSources(root, tracked, regular)
   )
   return {
     version: index.version,
@@ -327,7 +338,7 @@ export function buildSourceIndex(files) {
   return indexCatalog(tracked, read, resolve, runnerDirectory(tracked, read), true)
 }
 
-function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
+function indexCatalog(tracked, read, resolve, selectRunner, bounded = false, native = []) {
   const deadline = bounded ? Date.now() + 5000 : Infinity
   const isFixtureTest = playwrightFixtureResolver(read, resolve)
 
@@ -352,7 +363,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
   for (const filename of tracked.filter((p) => sourceFile.test(p))) {
     const content = read(filename)
     if (content === undefined) {
-      diagnostics.push({ path: filename, reason: 'Missing or non-regular tracked source' })
+      diagnostics.push({ path: filename, reason: unreadable })
       continue
     }
     if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
@@ -402,15 +413,7 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     }
     if (bounded && Date.now() > deadline) throw new RangeError('Scan exceeded its processing budget.')
     if (!isNamed && !result.cases.length) continue
-    const declarations = result.cases.map((c) => ({
-      ...caseRef(c),
-      inactive: c.inactive,
-      eager: c.eager,
-      resolved: c.resolved,
-      statements: c.statements.length,
-      assertions: c.assertions.length,
-      variedCalls: c.variedCalls,
-    }))
+    const declarations = result.cases.map(declaration)
     const file = { path: filename, runner, named: isNamed, declarations }
     files.push(file)
     const imports = new Map(
@@ -438,6 +441,18 @@ function indexCatalog(tracked, read, resolve, selectRunner, bounded = false) {
     }
     tests.push({ file, facts: result.cases.map((c) => c.navigation), imports })
     candidates.push(...localCandidates(filename, runner, result.cases))
+  }
+  for (const { path: filename, runner, named: isNamed, cases, reason, errors } of native) {
+    parsed++
+    if (!cases) {
+      diagnostics.push({ path: filename, reason, errors })
+      if (isNamed) files.push({ path: filename, runner, named: true, diagnostic: reason, declarations: [] })
+    } else if (isNamed || cases.length) {
+      files.push({ path: filename, runner, named: isNamed, declarations: cases.map(declaration) })
+      // RSpec examples reach their assertions through an implicit subject or response, so examples that
+      // differ only in setup are distinct tests that share their assertion text.
+      candidates.push(...localCandidates(filename, runner, cases).filter((row) => !indirect.includes(row.kind)))
+    }
   }
   for (const diagnostic of diagnostics) {
     if (namedSpec.test(diagnostic.path)) {
@@ -558,7 +573,7 @@ export function queryIndex(index, options = {}) {
   if (index.version !== 1) throw new Error('Unsupported index version.')
   const { view = 'candidates', runner, kind, level, paths, offset = 0, limit = 20, details = false } = options
   if (!['candidates', 'inventory', 'warnings'].includes(view)) throw new Error('Unknown view.')
-  if (runner && ![...runners, 'e2e', 'unknown'].includes(runner)) throw new Error('Unknown runner.')
+  if (runner && ![...runners, 'rspec', 'e2e', 'unknown'].includes(runner)) throw new Error('Unknown runner.')
   if (kind && view === 'inventory') throw new Error('--kind applies to candidates or warnings.')
   if (kind && !(view === 'warnings' ? warningKinds : candidateKinds).includes(kind))
     throw new Error(`Unknown kind for the ${view} view.`)
@@ -637,7 +652,7 @@ export function queryIndex(index, options = {}) {
   }
 }
 
-const help = `Review JavaScript and TypeScript tests without running project code.
+const help = `Review JavaScript, TypeScript, and RSpec tests without running project code.
 
   node scripts/scan.mjs index --repo DIR [--out FILE]
   node scripts/scan.mjs pyramid snapshot --repo DIR [--manifest FILE] > snapshot.json
@@ -645,7 +660,7 @@ const help = `Review JavaScript and TypeScript tests without running project cod
   node scripts/scan.mjs pyramid --counts FILE
   node scripts/scan.mjs check-edit --index BASELINE --repo PROPOSED --path TESTFILE --line CALLLINE
   node scripts/scan.mjs query --index FILE [--view candidates|inventory|warnings]
-      [--runner jest|playwright|vitest|e2e|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
+      [--runner jest|playwright|vitest|e2e|rspec|unknown] [--kind KIND] [--level high|medium|review] [--paths FILE]
       [--offset N] [--limit N] [--details]
 
   node scripts/scan.mjs stryker candidates --before REPORT [--offset N] [--limit N]
@@ -676,7 +691,12 @@ package test commands. By default, index creates a temporary file and reports it
 With --out, choose a new file outside Git metadata. Test declarations are static, not expanded runner results. Static
 imports can be conditional or type-erased. Pairs share a lexical scope and registration inputs.
 Matching assertion text can still exercise different setup or conditions. Follow helpers and
-requests before assigning service ownership or removing a check.`
+requests before assigning service ownership or removing a check.
+
+RSpec files (*_spec.rb and Ruby files under spec/) need Ruby 4.0 or later on PATH. They report the identical-body
+and body-prefix kinds only. An RSpec row can also pair two identical shared-example inclusions. Sibling RSpec
+examples share every let and hook of their group. Without Ruby, those files appear in inventory with a
+diagnostic.`
 
 function newIndexPath(repo, destination) {
   const parent = fs.realpathSync(path.dirname(path.resolve(destination)))
